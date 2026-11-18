@@ -1,0 +1,55 @@
+{
+  "module_id": "color_theory",
+  "name": "Color Theory",
+  "concepts": [
+    {"id": "color_wheel", "name": "Color Wheel", "description": "Visual organization of hues used to understand relationships between colors.", "tags": []},
+    {"id": "primary_colors", "name": "Primary Colors", "description": "Red, blue, and yellow; cannot be created by mixing other hues.", "tags": []},
+    {"id": "secondary_colors", "name": "Secondary Colors", "description": "Green, orange, and purple; created by mixing two primaries.", "tags": []},
+    {"id": "tertiary_colors", "name": "Tertiary Colors", "description": "Mixtures of primary and adjacent secondary colors.", "tags": []},
+    {"id": "warm_colors", "name": "Warm Colors", "description": "Reds, oranges, yellows, and earthy tones that advance visually.", "tags": []},
+    {"id": "cool_colors", "name": "Cool Colors", "description": "Blues, greens, purples, and blue-greys that recede visually.", "tags": []},
+    {"id": "neutral_colors", "name": "Neutral Colors", "description": "Black, white, grey, beige, navy, and camel; foundation of luxury dressing.", "tags": []},
+    {"id": "undertones", "name": "Undertones", "description": "Warm, cool, or neutral base within a color affecting harmony.", "tags": []},
+    {"id": "color_temperature", "name": "Color Temperature", "description": "Whether a palette reads warm, cool, or balanced.", "tags": []},
+    {"id": "value", "name": "Value", "description": "Lightness or darkness of a color.", "tags": []},
+    {"id": "saturation", "name": "Saturation", "description": "Intensity or purity of a hue.", "tags": []},
+    {"id": "contrast", "name": "Contrast", "description": "Difference in value or hue between garment colors.", "tags": []},
+    {"id": "brightness", "name": "Brightness", "description": "Perceived luminosity of a color in an outfit.", "tags": []}
+  ],
+  "principles": [
+    {"id": "monochromatic", "name": "Monochromatic Harmony", "description": "One hue in varied values and textures.", "tags": ["minimalist", "quiet luxury"]},
+    {"id": "analogous", "name": "Analogous Harmony", "description": "Adjacent hues on the color wheel for soft cohesion.", "tags": ["classic", "business"]},
+    {"id": "complementary", "name": "Complementary Harmony", "description": "Opposite hues for high contrast and energy.", "tags": ["editorial", "party"]},
+    {"id": "split_complementary", "name": "Split Complementary", "description": "Base hue with two adjacent complements for balanced contrast.", "tags": []},
+    {"id": "triadic", "name": "Triadic Harmony", "description": "Three evenly spaced hues for vibrant but controlled palettes.", "tags": ["editorial"]},
+    {"id": "tetradic", "name": "Tetradic Harmony", "description": "Two complementary pairs; best with one dominant hue.", "tags": []},
+    {"id": "neutral_harmony", "name": "Neutral Harmony", "description": "Neutrals as the backbone with restrained accent use.", "tags": ["quiet luxury", "old money", "business"]},
+    {"id": "603010", "name": "60-30-10 Rule", "description": "60% dominant color, 30% secondary, 10% accent.", "tags": ["classic", "business", "wedding"]},
+    {"id": "dominant_color", "name": "Dominant Color", "description": "The visual anchor of the outfit.", "tags": []},
+    {"id": "accent_color", "name": "Accent Color", "description": "Small-area color that adds focus without overpowering.", "tags": []}
+  ],
+  "practical_rules": [
+    {"id": "luxury_neutrals", "name": "Luxury Neutral Foundation", "description": "Build quiet luxury looks on navy, cream, camel, black, and white.", "tags": ["quiet luxury", "old money"]},
+    {"id": "business_palette", "name": "Business Color Palette", "description": "Prefer navy, grey, white, soft blue, and muted earth tones for office dressing.", "tags": ["work", "office", "business"]},
+    {"id": "wedding_palette", "name": "Wedding Palette Restraint", "description": "Avoid overpowering the occasion; favor refined neutrals with one elegant accent.", "tags": ["wedding", "formal"]},
+    {"id": "summer_palette", "name": "Summer Palette", "description": "Light values, breathable tones, and sun-friendly neutrals.", "tags": ["summer", "vacation"]},
+    {"id": "autumn_palette", "name": "Autumn Palette", "description": "Warm earthy tones, burgundy, olive, rust, and deep neutrals.", "tags": ["autumn"]},
+    {"id": "winter_palette", "name": "Winter Palette", "description": "High contrast, jewel tones, black, white, and deep navy.", "tags": ["winter"]},
+    {"id": "spring_palette", "name": "Spring Palette", "description": "Soft pastels, fresh greens, blush, and light neutrals.", "tags": ["spring"]}
+  ],
+  "evaluation_rules": [
+    {"id": "palette_cohesion", "name": "Palette Cohesion", "description": "Reject outfits with more than three competing hues unless editorial intent is clear.", "tags": []},
+    {"id": "neutral_anchor", "name": "Neutral Anchor", "description": "Strong outfits usually include at least one neutral anchor.", "tags": ["business", "quiet luxury"]},
+    {"id": "occasion_color_fit", "name": "Occasion Color Fit", "description": "Assess whether palette formality matches the occasion.", "tags": ["wedding", "work"]},
+    {"id": "season_color_fit", "name": "Season Color Fit", "description": "Heavy dark palettes may feel wrong for summer; icy brights may feel wrong for winter.", "tags": ["summer", "winter"]}
+  ],
+  "examples": [
+    {"id": "quiet_luxury_navy_cream", "name": "Navy and Cream Quiet Luxury", "description": "Navy blazer, cream trousers, brown leather loafers.", "tags": ["quiet luxury", "business"]},
+    {"id": "wedding_blush_neutral", "name": "Wedding Guest Neutrals", "description": "Soft blush dress with nude heels and minimal jewelry.", "tags": ["wedding"]},
+    {"id": "summer_linen_neutrals", "name": "Summer Linen Neutrals", "description": "White shirt, beige shorts, tan sandals.", "tags": ["summer", "vacation"]}
+  ],
+  "exceptions": [
+    {"id": "editorial_color_clash", "name": "Editorial Color Clash", "description": "Intentional clashing may be valid for high creativity editorial requests.", "tags": ["editorial"]},
+    {"id": "statement_single_color", "name": "Statement Monochrome", "description": "A single bold hue may dominate when the garment is the focal point.", "tags": ["party", "editorial"]}
+  ]
+}

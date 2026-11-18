@@ -1,0 +1,1 @@
+"""Styling intelligence contracts for Assorti V2."""

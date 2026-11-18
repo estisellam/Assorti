@@ -1,0 +1,40 @@
+.page {
+  display: grid;
+  gap: 28px;
+}
+
+.contentGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 0.46fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.mainColumn,
+.sideColumn {
+  display: grid;
+  gap: 24px;
+}
+
+.sideColumn {
+  position: sticky;
+  top: 28px;
+}
+
+.error {
+  padding: 18px 20px;
+  border: 1px solid rgba(201, 92, 92, 0.32);
+  border-radius: var(--radius-card);
+  background: rgba(201, 92, 92, 0.08);
+  color: var(--color-error);
+}
+
+@media (max-width: 1120px) {
+  .contentGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .sideColumn {
+    position: static;
+  }
+}

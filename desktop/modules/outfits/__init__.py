@@ -1,0 +1,1 @@
+"""Outfits desktop module."""

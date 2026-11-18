@@ -1,0 +1,9 @@
+{
+  "ignore_dirs": [
+    ".expo",
+    "node_modules",
+    "dist",
+    "web-build",
+    ".git"
+  ]
+}

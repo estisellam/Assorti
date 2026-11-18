@@ -1,0 +1,104 @@
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  min-height: 520px;
+  padding: 72px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(circle at 50% 28%, rgba(122, 132, 98, 0.12), transparent 32%),
+    linear-gradient(180deg, rgba(36, 36, 36, 0.6), rgba(23, 23, 23, 0.72));
+  text-align: center;
+}
+
+.illustration {
+  position: relative;
+  width: min(260px, 78vw);
+  height: 210px;
+}
+
+.rail,
+.hangerOne,
+.hangerTwo,
+.garment {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.rail {
+  top: 28px;
+  width: 210px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-olive-soft), transparent);
+}
+
+.hangerOne,
+.hangerTwo {
+  top: 48px;
+  width: 86px;
+  height: 58px;
+  border-top: 1px solid var(--color-blush);
+  border-left: 1px solid var(--color-blush);
+  border-radius: 50% 50% 0 0;
+  opacity: 0.55;
+}
+
+.hangerOne {
+  margin-left: -48px;
+  transform: translateX(-50%) rotate(-12deg);
+}
+
+.hangerTwo {
+  margin-left: 52px;
+  transform: translateX(-50%) rotate(10deg);
+}
+
+.garment {
+  top: 74px;
+  width: 118px;
+  height: 112px;
+  border: 1px solid rgba(167, 176, 138, 0.52);
+  border-radius: 58px 58px 8px 8px;
+  background: linear-gradient(145deg, rgba(122, 132, 98, 0.38), rgba(233, 201, 207, 0.1));
+  box-shadow: inset 0 0 40px rgba(15, 15, 16, 0.5);
+}
+
+.empty h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.empty p {
+  max-width: 440px;
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.7;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
+  color: #111;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-olive-soft);
+  outline-offset: 3px;
+}

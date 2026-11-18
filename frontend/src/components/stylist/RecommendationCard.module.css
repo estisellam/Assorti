@@ -1,0 +1,126 @@
+.card {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background:
+    linear-gradient(180deg, rgba(36, 36, 36, 0.78), rgba(23, 23, 23, 0.94));
+  box-shadow: var(--shadow-soft);
+  animation: cardIn 220ms var(--ease-standard) both;
+}
+
+.header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.header span,
+.confidence span {
+  color: var(--color-olive-soft);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.header h3 {
+  margin: 6px 0 0;
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.45rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.confidence {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.confidence strong {
+  color: var(--color-blush);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.meta,
+.items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.meta span,
+.item {
+  min-height: 30px;
+  padding: 6px 10px;
+  border: 1px solid rgba(122, 132, 98, 0.24);
+  border-radius: 999px;
+  background: rgba(122, 132, 98, 0.08);
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.reasoning {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.7;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+
+.actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border: 1px solid rgba(233, 201, 207, 0.22);
+  border-radius: var(--radius-control);
+  background: rgba(233, 201, 207, 0.08);
+  color: var(--color-blush);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    border-color 180ms var(--ease-standard),
+    transform 180ms var(--ease-standard);
+}
+
+.actions button:hover {
+  border-color: var(--color-blush);
+  transform: translateY(-1px);
+}
+
+.actionMessage {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(122, 132, 98, 0.24);
+  border-radius: var(--radius-control);
+  background: rgba(122, 132, 98, 0.08);
+  color: var(--color-olive-soft);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

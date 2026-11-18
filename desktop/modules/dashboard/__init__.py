@@ -1,0 +1,1 @@
+"""Dashboard desktop module."""

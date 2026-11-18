@@ -1,0 +1,79 @@
+{
+  "version": "1.0",
+  "cache_ttl_seconds": 21600,
+  "sources": [
+    {
+      "id": "vogue",
+      "name": "Vogue",
+      "authority": "Condé Nast editorial fashion coverage",
+      "feed_url": "https://www.vogue.com/feed/rss",
+      "tags": ["runway", "seasonal", "editorial"]
+    },
+    {
+      "id": "wwd",
+      "name": "WWD",
+      "authority": "Women's Wear Daily industry reporting",
+      "feed_url": "https://wwd.com/feed/",
+      "tags": ["industry", "runway", "forecasting"]
+    },
+    {
+      "id": "harpers_bazaar",
+      "name": "Harper's Bazaar",
+      "authority": "Hearst luxury fashion editorial",
+      "feed_url": "https://www.harpersbazaar.com/rss/all.xml/",
+      "tags": ["editorial", "seasonal"]
+    }
+  ],
+  "fallback_reports": [
+    {
+      "season": "FW 2025-26",
+      "color_trends": [
+        "burgundy",
+        "chocolate brown",
+        "slate grey",
+        "butter yellow",
+        "aubergine"
+      ],
+      "key_silhouettes": [
+        "longline coats",
+        "soft tailoring",
+        "column skirts",
+        "relaxed wide-leg trousers"
+      ],
+      "must_have_items": [
+        "cashmere knit",
+        "structured leather tote",
+        "heritage trench",
+        "pointed ankle boot"
+      ],
+      "mood": "refined ease",
+      "source": "WGSN / Pantone seasonal digest (curated fallback)",
+      "summary": "Fall-Winter 2025-26 favors grounded neutrals with one saturated accent, soft-shouldered tailoring, and investment outerwear over trend-led novelty."
+    },
+    {
+      "season": "SS 2026",
+      "color_trends": [
+        "optic white",
+        "sea glass",
+        "sun-bleached coral",
+        "desert sand",
+        "cobalt accent"
+      ],
+      "key_silhouettes": [
+        "fluid maxi dresses",
+        "boxy linen shirts",
+        "low-rise wide trousers",
+        "minimal slides"
+      ],
+      "must_have_items": [
+        "linen blazer",
+        "woven flat sandal",
+        "sheer overshirt",
+        "raffia bag"
+      ],
+      "mood": "coastal clarity",
+      "source": "Business of Fashion runway digest (curated fallback)",
+      "summary": "Spring-Summer 2026 emphasizes breathable linens, clean resort proportions, and a single bold cobalt or coral accent against sun-washed neutrals."
+    }
+  ]
+}

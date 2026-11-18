@@ -1,0 +1,8 @@
+.loader {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  color: var(--color-blush);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}

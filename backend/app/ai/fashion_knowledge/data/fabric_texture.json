@@ -1,0 +1,29 @@
+{
+  "module_id": "fabric_texture",
+  "name": "Fabric & Texture",
+  "concepts": [
+    {"id": "texture_harmony", "name": "Texture Harmony", "description": "Balanced combination of tactile surfaces within one outfit.", "tags": []},
+    {"id": "fabric_weight", "name": "Fabric Weight Balance", "description": "Mixing light and heavy fabrics without visual imbalance.", "tags": []},
+    {"id": "luxury_perception", "name": "Luxury Perception", "description": "How materials signal refinement and quality.", "tags": ["quiet luxury"]}
+  ],
+  "principles": [
+    {"id": "texture_contrast", "name": "Texture Contrast", "description": "Pair matte with sheen or smooth with tactile knit for depth.", "tags": []},
+    {"id": "seasonal_fabric", "name": "Seasonal Fabric Suitability", "description": "Match fabric weight to climate and season.", "tags": ["summer", "winter"]}
+  ],
+  "evaluation_rules": [
+    {"id": "material_compatibility", "name": "Material Compatibility", "description": "Reject combinations where fabric weights or formality clearly clash.", "tags": []},
+    {"id": "layering_quality", "name": "Layering Quality", "description": "Assess whether layered fabrics add refinement rather than bulk.", "tags": ["autumn", "winter"]}
+  ],
+  "fabrics": [
+    {"id": "cotton", "name": "Cotton", "seasons": ["spring", "summer", "autumn"], "luxury_perception": "Casual to smart depending on finish", "occasions": ["everyday", "casual", "smart casual"], "layering_compatible": ["denim", "knit", "linen"], "texture_pairings": ["denim", "leather", "wool"], "care_considerations": ["Wrinkles easily; prefer crisp cotton for polish"]},
+    {"id": "linen", "name": "Linen", "seasons": ["spring", "summer"], "luxury_perception": "Relaxed luxury and Mediterranean ease", "occasions": ["vacation", "casual", "dinner"], "layering_compatible": ["cotton", "silk"], "texture_pairings": ["leather", "cotton"], "care_considerations": ["Wrinkles are part of the aesthetic"]},
+    {"id": "silk", "name": "Silk", "seasons": ["spring", "summer", "autumn"], "luxury_perception": "High refinement and elegance", "occasions": ["dinner", "wedding", "business"], "layering_compatible": ["wool", "cashmere"], "texture_pairings": ["wool", "cashmere", "leather"], "care_considerations": ["Delicate care; avoid rough textures that catch"]},
+    {"id": "cashmere", "name": "Cashmere", "seasons": ["autumn", "winter"], "luxury_perception": "Quiet luxury staple", "occasions": ["office", "dinner", "travel"], "layering_compatible": ["silk", "wool", "cotton"], "texture_pairings": ["wool", "leather", "denim"], "care_considerations": ["Store folded; avoid excessive friction"]},
+    {"id": "denim", "name": "Denim", "seasons": ["spring", "summer", "autumn"], "luxury_perception": "Casual to elevated depending on wash and fit", "occasions": ["casual", "smart casual", "weekend"], "layering_compatible": ["cotton", "knit", "leather"], "texture_pairings": ["cashmere", "cotton", "suede"], "care_considerations": ["Dark wash reads more polished"]},
+    {"id": "leather", "name": "Leather", "seasons": ["autumn", "winter", "spring"], "luxury_perception": "Strong luxury signal in footwear and outerwear", "occasions": ["dinner", "office", "travel"], "layering_compatible": ["wool", "cashmere", "denim"], "texture_pairings": ["knit", "silk", "cotton"], "care_considerations": ["Condition regularly for longevity"]},
+    {"id": "suede", "name": "Suede", "seasons": ["autumn", "spring"], "luxury_perception": "Refined texture with tactile richness", "occasions": ["smart casual", "dinner"], "layering_compatible": ["denim", "wool"], "texture_pairings": ["denim", "cashmere"], "care_considerations": ["Avoid rain without protection"]},
+    {"id": "wool", "name": "Wool", "seasons": ["autumn", "winter", "spring"], "luxury_perception": "Professional and classic", "occasions": ["office", "wedding", "formal"], "layering_compatible": ["silk", "cotton", "cashmere"], "texture_pairings": ["silk", "leather", "knit"], "care_considerations": ["Tailored wool requires proper hanging"]},
+    {"id": "knit", "name": "Knit", "seasons": ["autumn", "winter", "spring"], "luxury_perception": "Comfortable refinement when fine-gauge", "occasions": ["casual", "office", "travel"], "layering_compatible": ["wool", "cotton", "denim"], "texture_pairings": ["leather", "wool", "silk"], "care_considerations": ["Fine gauge reads more polished than bulky knit"]},
+    {"id": "satin", "name": "Satin", "seasons": ["spring", "summer", "autumn"], "luxury_perception": "Evening and occasion elegance", "occasions": ["cocktail", "wedding", "dinner"], "layering_compatible": ["wool", "silk"], "texture_pairings": ["matte wool", "crepe"], "care_considerations": ["Best as focal piece; limit competing shine"]}
+  ]
+}

@@ -1,0 +1,82 @@
+.uploader {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+}
+
+.photo {
+  position: relative;
+  display: grid;
+  width: clamp(132px, 18vw, 172px);
+  height: clamp(132px, 18vw, 172px);
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid rgba(233, 201, 207, 0.28);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 60% 20%, rgba(122, 132, 98, 0.24), transparent 42%),
+    var(--color-surface-light);
+  color: var(--color-blush);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 4rem;
+}
+
+.photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.camera {
+  position: absolute;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  color: var(--color-olive-soft);
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.4));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.uploadButton,
+.removeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--radius-control);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.uploadButton {
+  border: 1px solid rgba(233, 201, 207, 0.24);
+  background: rgba(233, 201, 207, 0.08);
+  color: var(--color-blush);
+  cursor: pointer;
+}
+
+.uploadButton input {
+  display: none;
+}
+
+.removeButton {
+  border: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.uploadButton:focus-within,
+.removeButton:focus-visible {
+  outline: 2px solid var(--color-blush);
+  outline-offset: 3px;
+}

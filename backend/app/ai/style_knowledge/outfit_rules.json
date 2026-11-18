@@ -1,0 +1,48 @@
+{
+  "composition_rules": [
+    {
+      "id": "core_outfit_structure",
+      "name": "Core Outfit Structure",
+      "required_categories": ["top"],
+      "optional_categories": ["bottom", "outerwear", "footwear", "accessory"],
+      "description": "A complete outfit should include at least one top and ideally one bottom unless a one-piece item is used."
+    },
+    {
+      "id": "one_piece_substitute",
+      "name": "One-Piece Substitute",
+      "required_categories": ["dress"],
+      "optional_categories": ["outerwear", "footwear", "accessory"],
+      "description": "A dress may substitute for separate top and bottom pieces."
+    }
+  ],
+  "compatibility_rules": [
+    {
+      "id": "season_match",
+      "name": "Season Match",
+      "rule": "Prefer items with compatible seasons in the same outfit.",
+      "severity": "strong"
+    },
+    {
+      "id": "occasion_match",
+      "name": "Occasion Match",
+      "rule": "Do not combine formal and athletic categories in the same outfit unless the style profile supports it.",
+      "severity": "strong"
+    },
+    {
+      "id": "color_harmony",
+      "name": "Color Harmony",
+      "rule": "Apply color harmony pairings from the internal color database.",
+      "severity": "authoritative"
+    },
+    {
+      "id": "category_conflict",
+      "name": "Avoid Conflicting Categories",
+      "rule": "Avoid duplicate competing focal categories such as two outerwear statement pieces.",
+      "severity": "moderate"
+    }
+  ],
+  "recommendation_limits": {
+    "max_items_per_outfit": 6,
+    "max_dominant_colors": 3
+  }
+}

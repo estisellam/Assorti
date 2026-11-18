@@ -1,0 +1,67 @@
+{
+  "expo": {
+    "name": "Assorti",
+    "slug": "assorti-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "extra": {
+      "supportsRTL": false,
+      "apiUrl": null
+    },
+    "ios": {
+      "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "en",
+        "CFBundleLocalizations": [
+          "en"
+        ],
+        "NSCameraUsageDescription": "Assorti uses the camera to photograph clothing for your wardrobe.",
+        "NSPhotoLibraryUsageDescription": "Assorti uses your photo library to add clothing photos to your wardrobe."
+      }
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "CAMERA",
+        "READ_MEDIA_IMAGES"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "en"
+            ],
+            "android": [
+              "en"
+            ]
+          }
+        }
+      ],
+      "expo-font",
+      "expo-secure-store",
+      "expo-image",
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Assorti to select clothing photos for your wardrobe.",
+          "cameraPermission": "Allow Assorti to photograph clothing for your wardrobe."
+        }
+      ]
+    ]
+  }
+}

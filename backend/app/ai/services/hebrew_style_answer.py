@@ -1,0 +1,81 @@
+"""Deterministic Hebrew style-Q fallback when llama3.2 emits broken Hebrew."""
+
+from __future__ import annotations
+
+import re
+
+from app.ai.services.hebrew_outfit_caption import is_garbled_hebrew
+
+_UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
+_LEAK_MARKERS = (
+    "John Doe",
+    "recommended_item_ids",
+    "Active intent:",
+    "Fashion Knowledge",
+    "candidate_id",
+)
+_VALID_SHORT_HEBREW = frozenset(
+    {
+        "כן.",
+        "כן",
+        "לא.",
+        "לא",
+        "תלוי.",
+        "תלוי",
+    }
+)
+_REPEATED_FRAGMENT = re.compile(r"(.{4,30})\1{2,}", re.DOTALL)
+
+
+def hebrew_style_fallback(question: str) -> str:
+    """Recovery copy when llama Hebrew is unusable. Uses the same grounded composer."""
+    from app.ai.styling.knowledge_composer import compose_grounded_style_answer
+    from app.ai.styling.style_question import classify_style_question
+
+    plan = classify_style_question(question, locale="he")
+    grounded = compose_grounded_style_answer(question, plan)
+    if grounded is not None:
+        return grounded.text
+    return "אפשר לדייק: תגידי איזה פריט או אירוע, ואתן כיוון ברור בעברית."
+
+
+def english_style_fallback(question: str) -> str:
+    from app.ai.styling.knowledge_composer import compose_grounded_style_answer
+    from app.ai.styling.style_question import classify_style_question
+
+    plan = classify_style_question(question, locale="en")
+    grounded = compose_grounded_style_answer(question, plan)
+    if grounded is not None:
+        return grounded.text
+    return "Tell me the garment or occasion and I will give a clear styling direction."
+
+
+def style_answer_needs_fallback(message: str, *, user_message: str, expected_locale: str | None = None) -> bool:
+    stripped = (message or "").strip()
+    if not stripped:
+        return True
+    if is_garbled_hebrew(stripped):
+        return True
+    if any(marker in stripped for marker in _LEAK_MARKERS):
+        return True
+    if _UUID.search(stripped):
+        return True
+    if stripped.startswith("{") and "assistant_message" in stripped:
+        return True
+    if expected_locale != "en" and re.search(r"[^\u0000-\u007f\u0590-\u05ff\s.,!?'\"׳״\-—:()]", stripped):
+        return True
+    hebrew_chars = len(re.findall(r"[\u0590-\u05ff]", stripped))
+    if expected_locale == "en" and hebrew_chars:
+        return True
+    user_hebrew = expected_locale == "he" or (expected_locale is None and any("\u0590" <= char <= "\u05ff" for char in (user_message or "")))
+    if user_hebrew and stripped in _VALID_SHORT_HEBREW:
+        return False
+    if user_hebrew and stripped.startswith(("אני רוצה ", "רוצה ")):
+        return True
+    if _REPEATED_FRAGMENT.search(stripped):
+        return True
+    if user_hebrew and hebrew_chars < 12:
+        return True
+    if user_hebrew and stripped.endswith((",", '"', "\\", "של", "ו", "עם", "את", "ל")):
+        return True
+    return False

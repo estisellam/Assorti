@@ -1,0 +1,821 @@
+{
+  "profiles": [
+    {
+      "id": "quiet_luxury",
+      "name": "Quiet Luxury",
+      "preferred_colors": [
+        "black",
+        "white",
+        "ivory",
+        "camel",
+        "taupe",
+        "navy",
+        "grey",
+        "chocolate brown"
+      ],
+      "preferred_categories": [
+        "blazers",
+        "trousers",
+        "cashmere knits",
+        "coats",
+        "leather accessories"
+      ],
+      "preferred_materials": [
+        "cashmere",
+        "wool",
+        "silk",
+        "fine cotton",
+        "leather"
+      ],
+      "preferred_silhouettes": [
+        "tailored",
+        "structured",
+        "clean-lined"
+      ],
+      "preferred_occasions": [
+        "work",
+        "dinner",
+        "travel",
+        "weekend"
+      ],
+      "preferred_layering": [
+        "base layer",
+        "structured outer layer",
+        "minimal accessories"
+      ],
+      "styling_guidelines": [
+        "Prioritize quality fabrics and restrained palettes.",
+        "Avoid loud logos and overly trendy pieces.",
+        "Favor timeless combinations with subtle texture contrast."
+      ],
+      "aliases": [
+        "quiet luxury",
+        "stealth wealth"
+      ],
+      "acceptable_creativity_min": 1,
+      "acceptable_creativity_max": 4,
+      "style_conflicts": [
+        "streetwear",
+        "sporty"
+      ],
+      "description": "Understated luxury built on quality fabrics, neutral palettes, and clean lines."
+    },
+    {
+      "id": "old_money",
+      "name": "Old Money",
+      "preferred_colors": [
+        "navy",
+        "forest green",
+        "burgundy",
+        "cream",
+        "brown"
+      ],
+      "preferred_categories": [
+        "blazers",
+        "oxford shirts",
+        "chinos",
+        "loafers",
+        "knitwear"
+      ],
+      "preferred_materials": [
+        "wool",
+        "cotton",
+        "leather",
+        "tweed"
+      ],
+      "preferred_silhouettes": [
+        "classic",
+        "preppy",
+        "tailored"
+      ],
+      "preferred_occasions": [
+        "work",
+        "formal",
+        "weekend",
+        "travel"
+      ],
+      "preferred_layering": [
+        "shirt",
+        "knit or blazer",
+        "outerwear when needed"
+      ],
+      "styling_guidelines": [
+        "Use heritage-inspired combinations and polished classics.",
+        "Keep accessories understated and functional."
+      ],
+      "aliases": [
+        "old money",
+        "preppy classic"
+      ],
+      "acceptable_creativity_min": 1,
+      "acceptable_creativity_max": 3,
+      "style_conflicts": [
+        "streetwear",
+        "sporty"
+      ],
+      "description": "Heritage-inspired polish with navy, camel, burgundy, and timeless tailoring."
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "preferred_colors": [
+        "black",
+        "white",
+        "grey",
+        "beige",
+        "navy"
+      ],
+      "preferred_categories": [
+        "tees",
+        "trousers",
+        "coats",
+        "sneakers",
+        "simple knits"
+      ],
+      "preferred_materials": [
+        "cotton",
+        "wool",
+        "denim",
+        "leather"
+      ],
+      "preferred_silhouettes": [
+        "streamlined",
+        "boxy",
+        "straight"
+      ],
+      "preferred_occasions": [
+        "casual",
+        "work",
+        "travel"
+      ],
+      "preferred_layering": [
+        "simple base",
+        "one outer layer",
+        "few accessories"
+      ],
+      "styling_guidelines": [
+        "Limit palette and silhouette complexity.",
+        "Use fit and proportion as the main styling tool."
+      ],
+      "aliases": [
+        "minimalist",
+        "minimalism"
+      ],
+      "acceptable_creativity_min": 1,
+      "acceptable_creativity_max": 3,
+      "style_conflicts": [
+        "boho",
+        "romantic"
+      ],
+      "description": "Streamlined wardrobe with limited color, low print density, and clean proportion."
+    },
+    {
+      "id": "business",
+      "name": "Business",
+      "preferred_colors": [
+        "navy",
+        "charcoal",
+        "white",
+        "light blue",
+        "black"
+      ],
+      "preferred_categories": [
+        "blazers",
+        "dress shirts",
+        "trousers",
+        "pencil skirts",
+        "closed-toe shoes"
+      ],
+      "preferred_materials": [
+        "wool",
+        "cotton",
+        "silk"
+      ],
+      "preferred_silhouettes": [
+        "tailored",
+        "structured"
+      ],
+      "preferred_occasions": [
+        "work",
+        "formal",
+        "meetings"
+      ],
+      "preferred_layering": [
+        "shirt or blouse",
+        "blazer",
+        "optional coat"
+      ],
+      "styling_guidelines": [
+        "Maintain polished, office-appropriate combinations.",
+        "Avoid overly casual or sporty pieces in core looks."
+      ],
+      "aliases": [
+        "business professional",
+        "corporate"
+      ],
+      "acceptable_creativity_min": 1,
+      "acceptable_creativity_max": 2,
+      "style_conflicts": [
+        "streetwear",
+        "boho",
+        "sporty"
+      ],
+      "description": "Office-ready tailoring with restrained palettes and polished footwear."
+    },
+    {
+      "id": "casual",
+      "name": "Casual",
+      "preferred_colors": [
+        "denim blue",
+        "white",
+        "khaki",
+        "grey",
+        "olive"
+      ],
+      "preferred_categories": [
+        "jeans",
+        "tees",
+        "sneakers",
+        "casual jackets",
+        "knits"
+      ],
+      "preferred_materials": [
+        "denim",
+        "cotton",
+        "jersey",
+        "canvas"
+      ],
+      "preferred_silhouettes": [
+        "relaxed",
+        "easy",
+        "comfortable"
+      ],
+      "preferred_occasions": [
+        "weekend",
+        "travel",
+        "casual"
+      ],
+      "preferred_layering": [
+        "base top",
+        "light jacket or overshirt"
+      ],
+      "styling_guidelines": [
+        "Prioritize comfort without losing intention.",
+        "Balance relaxed pieces with one structured element."
+      ],
+      "aliases": [
+        "casual everyday"
+      ],
+      "acceptable_creativity_min": 2,
+      "acceptable_creativity_max": 4,
+      "style_conflicts": [
+        "evening"
+      ],
+      "description": "Comfort-first dressing with one intentional structure point."
+    },
+    {
+      "id": "streetwear",
+      "name": "Streetwear",
+      "preferred_colors": [
+        "black",
+        "white",
+        "grey",
+        "olive",
+        "earth tones"
+      ],
+      "preferred_categories": [
+        "hoodies",
+        "sneakers",
+        "cargo pants",
+        "caps",
+        "outerwear"
+      ],
+      "preferred_materials": [
+        "cotton fleece",
+        "denim",
+        "nylon",
+        "leather"
+      ],
+      "preferred_silhouettes": [
+        "oversized",
+        "layered",
+        "sport-inspired"
+      ],
+      "preferred_occasions": [
+        "casual",
+        "weekend",
+        "travel"
+      ],
+      "preferred_layering": [
+        "graphic or plain base",
+        "mid layer",
+        "statement outerwear"
+      ],
+      "styling_guidelines": [
+        "Use proportion play and layered textures.",
+        "Anchor bold pieces with neutral basics."
+      ],
+      "aliases": [
+        "street luxe"
+      ],
+      "acceptable_creativity_min": 3,
+      "acceptable_creativity_max": 5,
+      "style_conflicts": [
+        "business",
+        "evening"
+      ],
+      "description": "Proportion play, layered textures, and sneaker-led casual direction."
+    },
+    {
+      "id": "smart_casual",
+      "name": "Smart Casual",
+      "preferred_colors": [
+        "navy",
+        "white",
+        "beige",
+        "brown",
+        "olive"
+      ],
+      "preferred_categories": [
+        "blazers",
+        "chinos",
+        "knits",
+        "loafers",
+        "shirts"
+      ],
+      "preferred_materials": [
+        "cotton",
+        "wool",
+        "leather",
+        "denim"
+      ],
+      "preferred_silhouettes": [
+        "refined but relaxed",
+        "tailored casual"
+      ],
+      "preferred_occasions": [
+        "work",
+        "dinner",
+        "weekend"
+      ],
+      "preferred_layering": [
+        "shirt or knit",
+        "blazer or overshirt"
+      ],
+      "styling_guidelines": [
+        "Mix polished and relaxed pieces in balanced proportions.",
+        "Keep footwear and outerwear elevated."
+      ],
+      "aliases": [
+        "smart casual"
+      ],
+      "acceptable_creativity_min": 2,
+      "acceptable_creativity_max": 4,
+      "style_conflicts": [
+        "sporty"
+      ],
+      "description": "Polished casual mix of refined tops, denim or chinos, and elevated footwear."
+    },
+    {
+      "id": "romantic",
+      "name": "Romantic",
+      "preferred_colors": [
+        "blush",
+        "cream",
+        "lavender",
+        "soft pink",
+        "ivory"
+      ],
+      "preferred_categories": [
+        "dresses",
+        "blouses",
+        "skirts",
+        "soft knits",
+        "delicate accessories"
+      ],
+      "preferred_materials": [
+        "silk",
+        "chiffon",
+        "lace",
+        "fine cotton"
+      ],
+      "preferred_silhouettes": [
+        "soft",
+        "flowing",
+        "feminine"
+      ],
+      "preferred_occasions": [
+        "date night",
+        "evening",
+        "weekend"
+      ],
+      "preferred_layering": [
+        "light base",
+        "soft outer layer",
+        "refined accessories"
+      ],
+      "styling_guidelines": [
+        "Use soft textures and gentle color transitions.",
+        "Avoid overly sharp or harsh combinations unless contrast is intentional."
+      ],
+      "aliases": [
+        "romantic style"
+      ],
+      "acceptable_creativity_min": 2,
+      "acceptable_creativity_max": 4,
+      "style_conflicts": [
+        "streetwear",
+        "sporty"
+      ],
+      "description": "Soft palettes, delicate textures, and feminine proportion."
+    },
+    {
+      "id": "sporty",
+      "name": "Sporty",
+      "preferred_colors": [
+        "black",
+        "white",
+        "grey",
+        "navy",
+        "accent brights"
+      ],
+      "preferred_categories": [
+        "leggings",
+        "track jackets",
+        "sneakers",
+        "performance tops",
+        "shorts"
+      ],
+      "preferred_materials": [
+        "technical fabrics",
+        "jersey",
+        "mesh",
+        "cotton blends"
+      ],
+      "preferred_silhouettes": [
+        "athletic",
+        "streamlined",
+        "functional"
+      ],
+      "preferred_occasions": [
+        "casual",
+        "travel",
+        "weekend"
+      ],
+      "preferred_layering": [
+        "performance base",
+        "light outer layer"
+      ],
+      "styling_guidelines": [
+        "Prioritize comfort, movement, and clean athletic lines.",
+        "Use one fashion piece to elevate sporty basics when needed."
+      ],
+      "aliases": [
+        "athleisure"
+      ],
+      "acceptable_creativity_min": 2,
+      "acceptable_creativity_max": 4,
+      "style_conflicts": [
+        "business",
+        "evening"
+      ],
+      "description": "Functional athletic lines with optional fashion elevation."
+    },
+    {
+      "id": "evening",
+      "name": "Evening",
+      "preferred_colors": [
+        "black",
+        "midnight navy",
+        "emerald",
+        "burgundy",
+        "metallics"
+      ],
+      "preferred_categories": [
+        "dresses",
+        "blazers",
+        "heels",
+        "statement tops",
+        "evening coats"
+      ],
+      "preferred_materials": [
+        "silk",
+        "satin",
+        "velvet",
+        "wool",
+        "crepe"
+      ],
+      "preferred_silhouettes": [
+        "elevated",
+        "refined",
+        "statement"
+      ],
+      "preferred_occasions": [
+        "formal",
+        "date night",
+        "evening",
+        "events"
+      ],
+      "preferred_layering": [
+        "statement base",
+        "structured outer layer",
+        "polished accessories"
+      ],
+      "styling_guidelines": [
+        "Use richer textures and stronger contrast for after-dark looks.",
+        "Keep accessories intentional and refined."
+      ],
+      "aliases": [
+        "evening wear",
+        "formal"
+      ],
+      "acceptable_creativity_min": 2,
+      "acceptable_creativity_max": 5,
+      "style_conflicts": [
+        "sporty",
+        "streetwear"
+      ],
+      "description": "After-dark polish with richer texture and stronger contrast."
+    },
+    {
+      "id": "boho",
+      "name": "Boho",
+      "preferred_colors": [
+        "rust",
+        "mustard",
+        "cream",
+        "olive",
+        "terracotta"
+      ],
+      "preferred_categories": [
+        "maxi dresses",
+        "flowy blouses",
+        "wide-leg trousers",
+        "sandals",
+        "layered jewelry"
+      ],
+      "preferred_materials": [
+        "linen",
+        "cotton",
+        "suede",
+        "crochet",
+        "light wool"
+      ],
+      "preferred_silhouettes": [
+        "flowing",
+        "relaxed",
+        "layered"
+      ],
+      "preferred_occasions": [
+        "weekend",
+        "travel",
+        "casual",
+        "festivals"
+      ],
+      "preferred_layering": [
+        "textured base",
+        "light outer layer",
+        "accessory layering"
+      ],
+      "styling_guidelines": [
+        "Combine earthy tones with natural textures.",
+        "Use relaxed silhouettes and layered accessories for depth."
+      ],
+      "aliases": [
+        "bohemian"
+      ],
+      "acceptable_creativity_min": 3,
+      "acceptable_creativity_max": 5,
+      "style_conflicts": [
+        "business",
+        "minimal"
+      ],
+      "description": "Earth tones, natural textures, relaxed layers, and artisanal detail."
+    },
+    {
+      "id": "parisian_chic",
+      "name": "Parisian Chic",
+      "aliases": [
+        "parisian",
+        "french chic"
+      ],
+      "preferred_colors": [
+        "black",
+        "white",
+        "navy",
+        "red",
+        "beige"
+      ],
+      "preferred_categories": [
+        "striped tops",
+        "trench coats",
+        "straight jeans",
+        "blazers",
+        "ballet flats"
+      ],
+      "preferred_materials": [
+        "cotton",
+        "wool",
+        "denim",
+        "leather"
+      ],
+      "preferred_silhouettes": [
+        "straight",
+        "tailored",
+        "effortless"
+      ],
+      "preferred_occasions": [
+        "casual",
+        "work",
+        "weekend",
+        "travel"
+      ],
+      "preferred_layering": [
+        "striped base",
+        "blazer or trench",
+        "minimal jewelry"
+      ],
+      "styling_guidelines": [
+        "Keep the look polished but unfussy.",
+        "Use one subtle contrast point such as red lip, stripe, or structured jacket."
+      ],
+      "acceptable_creativity_min": 2,
+      "acceptable_creativity_max": 4,
+      "style_conflicts": [
+        "sporty",
+        "boho"
+      ],
+      "description": "Effortless French polish with navy, black, and confident simplicity."
+    },
+    {
+      "id": "classic",
+      "name": "Classic",
+      "aliases": [
+        "classic style",
+        "timeless"
+      ],
+      "preferred_colors": [
+        "navy",
+        "white",
+        "grey",
+        "camel",
+        "black"
+      ],
+      "preferred_categories": [
+        "button-down shirts",
+        "pencil skirts",
+        "blazers",
+        "wrap dresses"
+      ],
+      "preferred_materials": [
+        "cotton",
+        "wool",
+        "silk",
+        "crepe"
+      ],
+      "preferred_silhouettes": [
+        "tailored",
+        "structured",
+        "refined"
+      ],
+      "preferred_occasions": [
+        "work",
+        "formal",
+        "dinner"
+      ],
+      "preferred_layering": [
+        "shirt or dress base",
+        "blazer",
+        "coat when needed"
+      ],
+      "styling_guidelines": [
+        "Prioritize timeless combinations and reliable proportions.",
+        "Keep accessories refined rather than trend-led."
+      ],
+      "acceptable_creativity_min": 1,
+      "acceptable_creativity_max": 3,
+      "style_conflicts": [
+        "streetwear",
+        "sporty"
+      ],
+      "description": "Timeless polished dressing with navy, camel, and structured silhouettes."
+    },
+    {
+      "id": "scandinavian",
+      "name": "Scandinavian",
+      "preferred_colors": [
+        "white",
+        "grey",
+        "black",
+        "navy",
+        "oat",
+        "cream",
+        "soft blue"
+      ],
+      "preferred_categories": [
+        "coats",
+        "knitwear",
+        "trousers",
+        "minimal sneakers",
+        "wool layers"
+      ],
+      "preferred_materials": [
+        "wool",
+        "cashmere",
+        "cotton",
+        "denim",
+        "leather"
+      ],
+      "preferred_silhouettes": [
+        "relaxed tailored",
+        "clean-lined",
+        "layered"
+      ],
+      "preferred_occasions": [
+        "casual",
+        "work",
+        "weekend",
+        "travel"
+      ],
+      "preferred_layering": [
+        "base knit",
+        "outer coat",
+        "functional accessories"
+      ],
+      "styling_guidelines": [
+        "Favor functional layering and muted neutrals.",
+        "Balance comfort with clean proportions.",
+        "Keep textures matte and understated."
+      ],
+      "aliases": [
+        "scandinavian"
+      ],
+      "acceptable_creativity_min": 1,
+      "acceptable_creativity_max": 3,
+      "style_conflicts": [
+        "bold",
+        "streetwear"
+      ],
+      "description": "Functional minimal dressing with layered neutrals and clean Nordic proportions."
+    },
+    {
+      "id": "dark_academia",
+      "name": "Dark Academia",
+      "preferred_colors": [
+        "brown",
+        "burgundy",
+        "forest green",
+        "charcoal",
+        "cream",
+        "navy"
+      ],
+      "preferred_categories": [
+        "blazers",
+        "knitwear",
+        "tweed",
+        "oxford shirts",
+        "loafers",
+        "pleated skirts",
+        "trousers"
+      ],
+      "preferred_materials": [
+        "wool",
+        "tweed",
+        "corduroy",
+        "leather",
+        "cotton"
+      ],
+      "preferred_silhouettes": [
+        "structured",
+        "layered",
+        "scholarly"
+      ],
+      "preferred_occasions": [
+        "work",
+        "casual",
+        "dinner",
+        "evening"
+      ],
+      "preferred_layering": [
+        "shirt or knit base",
+        "blazer or cardigan",
+        "coat"
+      ],
+      "styling_guidelines": [
+        "Build scholarly layers in deep autumn tones.",
+        "Mix tweed, wool, and leather with restrained polish.",
+        "Favor vintage-leaning proportions over trend pieces."
+      ],
+      "aliases": [
+        "dark academia"
+      ],
+      "acceptable_creativity_min": 1,
+      "acceptable_creativity_max": 4,
+      "style_conflicts": [
+        "sporty",
+        "streetwear"
+      ],
+      "description": "Scholarly layered dressing with tweed, deep tones, and vintage-leaning structure."
+    }
+  ]
+}

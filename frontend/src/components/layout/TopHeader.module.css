@@ -1,0 +1,83 @@
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 18px;
+}
+
+.eyebrow {
+  margin: 6px 0 4px;
+  color: var(--color-olive-soft);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin: 0;
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(3.4rem, 7vw, 5rem);
+  font-weight: 400;
+  line-height: 0.98;
+}
+
+.spark {
+  color: var(--color-blush);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding-top: 8px;
+}
+
+.iconButton {
+  position: relative;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  transition:
+    color 180ms var(--ease-standard),
+    transform 180ms var(--ease-standard);
+}
+
+.iconButton:hover {
+  color: var(--color-olive-soft);
+  transform: translateY(-1px);
+}
+
+.iconButton svg {
+  stroke-width: 1.6;
+}
+
+.notificationDot {
+  position: absolute;
+  top: 0;
+  right: 3px;
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--color-background);
+  border-radius: 50%;
+  background: var(--color-olive);
+}
+
+@media (max-width: 760px) {
+  .header {
+    align-items: stretch;
+  }
+
+  .actions {
+    gap: 10px;
+  }
+}

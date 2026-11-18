@@ -1,0 +1,364 @@
+{
+  "version": "1.0",
+  "archetypes": [
+    {
+      "id": "classic_timeless",
+      "name": "Classic / Timeless",
+      "aliases": [
+        "classic",
+        "timeless",
+        "classic style",
+        "old money",
+        "quiet luxury"
+      ],
+      "authoritative_sources": [
+        "Vogue Styling: The Fundamentals of Timeless Dressing",
+        "Harper's Bazaar: Investment Dressing Principles",
+        "CFDA Professional Styling Guidelines"
+      ],
+      "silhouette_rules": [
+        {
+          "id": "classic_rule_of_thirds",
+          "name": "Rule of Thirds Proportion",
+          "architectural_rule": "Rule of thirds silhouette",
+          "balance_type": "rule_of_thirds",
+          "description": "Divide the body visually into upper, middle, and lower thirds; anchor tailoring at natural waist or hip break.",
+          "cues": ["tailored", "structured", "refined", "blazer", "pencil skirt", "trousers", "wrap dress"]
+        },
+        {
+          "id": "classic_structured_layering",
+          "name": "Structured Layering",
+          "architectural_rule": "Structured layering",
+          "balance_type": "volume_contrast",
+          "description": "Layer fitted bases under structured outer pieces; avoid competing volumes at shoulders and hips.",
+          "cues": ["blazer", "coat", "shirt", "button-down", "cardigan"]
+        }
+      ],
+      "color_harmony_rules": [
+        {
+          "id": "classic_neutral_palette",
+          "name": "Neutral Palette Balance",
+          "architectural_rule": "Neutral palette balance",
+          "harmony_type": "tonal",
+          "description": "Build outfits from navy, camel, white, grey, and black with one accent at most.",
+          "palette_cues": ["navy", "camel", "white", "grey", "gray", "black", "cream", "ivory"]
+        },
+        {
+          "id": "classic_monochrome_restraint",
+          "name": "Monochromatic Restraint",
+          "architectural_rule": "Monochromatic restraint",
+          "harmony_type": "monochromatic",
+          "description": "Stay within one color family with texture shifts rather than hue jumps.",
+          "palette_cues": ["navy", "midnight", "denim", "cream", "ivory", "oat", "taupe"]
+        }
+      ],
+      "texture_pairing_rules": [
+        {
+          "id": "classic_refined_texture",
+          "name": "Refined Texture Contrast",
+          "architectural_rule": "Refined texture contrast",
+          "description": "Pair smooth wovens with matte knits or polished leather; avoid loud mixed finishes.",
+          "preferred_pairings": ["wool", "cotton", "silk", "crepe", "leather", "cashmere"],
+          "avoid_pairings": ["vinyl", "neon", "sequin", "mesh"]
+        }
+      ],
+      "occasion_matching_rules": [
+        {
+          "id": "classic_formal_work",
+          "name": "Formal and Professional Occasions",
+          "architectural_rule": "Occasion-appropriate polish",
+          "appropriate_occasions": ["work", "office", "business", "formal", "dinner", "wedding"],
+          "inappropriate_occasions": ["gym", "beach", "festival"],
+          "description": "Prioritize polished separates and closed-toe footwear for professional and formal settings."
+        }
+      ]
+    },
+    {
+      "id": "bold_avant_garde",
+      "name": "Bold / Avant-Garde",
+      "aliases": [
+        "bold",
+        "avant-garde",
+        "avant garde",
+        "avant_garde",
+        "editorial",
+        "experimental"
+      ],
+      "authoritative_sources": [
+        "Business of Fashion: Runway Direction Reports",
+        "Vogue Runway Seasonal Analysis",
+        "Pantone Fashion Color Trend Reports"
+      ],
+      "silhouette_rules": [
+        {
+          "id": "bold_volume_contrast",
+          "name": "Extreme Volume Contrast",
+          "architectural_rule": "Volume contrast",
+          "balance_type": "volume_contrast",
+          "description": "Pair oversized volumes with compressed silhouettes; one dramatic proportion per look.",
+          "cues": ["oversized", "sculptural", "asymmetric", "wide leg", "cocoon", "architectural"]
+        },
+        {
+          "id": "bold_rule_of_thirds_break",
+          "name": "Intentional Proportion Break",
+          "architectural_rule": "Rule of thirds disruption",
+          "balance_type": "rule_of_thirds",
+          "description": "Deliberately shift visual weight off-center while keeping one anchoring line.",
+          "cues": ["asymmetric", "draped", "one-shoulder", "high-low"]
+        }
+      ],
+      "color_harmony_rules": [
+        {
+          "id": "bold_complementary_clash",
+          "name": "Complementary Color Tension",
+          "architectural_rule": "Complementary color tension",
+          "harmony_type": "complementary",
+          "description": "Use high-contrast complementary pairs as a deliberate focal point.",
+          "palette_cues": ["red", "green", "blue", "orange", "purple", "yellow", "magenta", "cobalt"]
+        },
+        {
+          "id": "bold_chromatic_statement",
+          "name": "Chromatic Statement",
+          "architectural_rule": "Chromatic statement",
+          "harmony_type": "complementary",
+          "description": "Let one saturated hue dominate with a secondary contrast accent.",
+          "palette_cues": ["fuchsia", "electric", "neon", "cobalt", "crimson", "chartreuse"]
+        }
+      ],
+      "texture_pairing_rules": [
+        {
+          "id": "bold_mixed_media",
+          "name": "Mixed Media Texture Play",
+          "architectural_rule": "Mixed media texture play",
+          "description": "Combine matte, patent, shearling, and technical fabrics for editorial depth.",
+          "preferred_pairings": ["leather", "vinyl", "sheer", "metallic", "wool", "neoprene"],
+          "avoid_pairings": []
+        }
+      ],
+      "occasion_matching_rules": [
+        {
+          "id": "bold_editorial_events",
+          "name": "Editorial and Creative Occasions",
+          "architectural_rule": "Creative occasion alignment",
+          "appropriate_occasions": ["party", "cocktail", "gallery", "fashion event", "night out"],
+          "inappropriate_occasions": ["conservative office", "funeral", "court"],
+          "description": "Reserve statement proportions for settings that welcome visual experimentation."
+        }
+      ]
+    },
+    {
+      "id": "minimalist",
+      "name": "Minimalist",
+      "aliases": [
+        "minimalist",
+        "minimal",
+        "modern",
+        "scandinavian"
+      ],
+      "authoritative_sources": [
+        "Kinfolk: Scandinavian Minimal Styling",
+        "Architectural Digest Fashion: Reduction Principles",
+        "Jil Sander Design Philosophy (public interviews)"
+      ],
+      "silhouette_rules": [
+        {
+          "id": "minimal_clean_line",
+          "name": "Clean-Line Silhouette",
+          "architectural_rule": "Clean-line silhouette",
+          "balance_type": "rule_of_thirds",
+          "description": "Maintain uninterrupted vertical lines with minimal seam interruption and no excess volume.",
+          "cues": ["straight", "column", "clean-lined", "relaxed tailored", "minimal"]
+        },
+        {
+          "id": "minimal_negative_space",
+          "name": "Negative Space Balance",
+          "architectural_rule": "Negative space balance",
+          "balance_type": "volume_contrast",
+          "description": "Use skin or plain fabric breaks as compositional negative space.",
+          "cues": ["slip dress", "tank", "wide leg", "coat"]
+        }
+      ],
+      "color_harmony_rules": [
+        {
+          "id": "minimal_monochrome",
+          "name": "Monochromatic Palette",
+          "architectural_rule": "Monochromatic palette",
+          "harmony_type": "monochromatic",
+          "description": "Restrict to two to three closely related neutrals with texture as the only contrast.",
+          "palette_cues": ["white", "black", "grey", "gray", "oat", "stone", "ecru", "charcoal"]
+        },
+        {
+          "id": "minimal_tonal_neutrals",
+          "name": "Tonal Neutral Harmony",
+          "architectural_rule": "Tonal neutral harmony",
+          "harmony_type": "tonal",
+          "description": "Layer near-identical neutrals in stepped value shifts.",
+          "palette_cues": ["cream", "sand", "taupe", "greige", "ivory"]
+        }
+      ],
+      "texture_pairing_rules": [
+        {
+          "id": "minimal_matte_pairing",
+          "name": "Matte Texture Restraint",
+          "architectural_rule": "Matte texture restraint",
+          "description": "Favor matte cotton, wool, and cashmere; limit shine to one accessory.",
+          "preferred_pairings": ["cotton", "wool", "cashmere", "linen", "matte leather"],
+          "avoid_pairings": ["sequin", "lamé", "glitter", "busy print"]
+        }
+      ],
+      "occasion_matching_rules": [
+        {
+          "id": "minimal_versatile_day",
+          "name": "Versatile Day-to-Evening",
+          "architectural_rule": "Versatile occasion simplicity",
+          "appropriate_occasions": ["work", "casual", "travel", "dinner", "everyday"],
+          "inappropriate_occasions": ["black tie", "costume party"],
+          "description": "Minimal looks travel across casual and smart settings through fabric quality, not embellishment."
+        }
+      ]
+    },
+    {
+      "id": "casual_chic",
+      "name": "Casual Chic",
+      "aliases": [
+        "casual chic",
+        "casual_chic",
+        "smart casual",
+        "parisian chic",
+        "effortless"
+      ],
+      "authoritative_sources": [
+        "Harper's Bazaar: French Girl Style Guide",
+        "Elle: Smart Casual Dress Codes",
+        "GQ: Elevated Casual Principles"
+      ],
+      "silhouette_rules": [
+        {
+          "id": "casual_relaxed_structure",
+          "name": "Relaxed Structure Balance",
+          "architectural_rule": "Relaxed structure balance",
+          "balance_type": "volume_contrast",
+          "description": "Pair one relaxed piece with one tailored anchor — e.g. slouchy knit with straight denim.",
+          "cues": ["denim", "blazer", "trench", "knit", "loafer", "sneaker"]
+        },
+        {
+          "id": "casual_rule_of_thirds",
+          "name": "Effortless Thirds Proportion",
+          "architectural_rule": "Effortless thirds proportion",
+          "balance_type": "rule_of_thirds",
+          "description": "Tuck or half-tuck to define waist; keep hemlines in clear upper/middle/lower zones.",
+          "cues": ["tucked", "cropped jacket", "midi", "ankle"]
+        }
+      ],
+      "color_harmony_rules": [
+        {
+          "id": "casual_tonal_neutrals",
+          "name": "Tonal Neutral Base",
+          "architectural_rule": "Tonal neutral base",
+          "harmony_type": "tonal",
+          "description": "Build from denim, navy, white, and tan with a single accent accessory.",
+          "palette_cues": ["denim", "navy", "white", "tan", "camel", "stripe"]
+        },
+        {
+          "id": "casual_soft_contrast",
+          "name": "Soft Complementary Accent",
+          "architectural_rule": "Soft complementary accent",
+          "harmony_type": "complementary",
+          "description": "Add one low-saturation contrast — red lip, burgundy bag, or striped tee.",
+          "palette_cues": ["burgundy", "red", "navy", "stripe", "camel"]
+        }
+      ],
+      "texture_pairing_rules": [
+        {
+          "id": "casual_denim_knit",
+          "name": "Denim and Knit Pairing",
+          "architectural_rule": "Denim and knit pairing",
+          "description": "Combine washed denim with fine-gauge knit or crisp cotton for elevated casual texture.",
+          "preferred_pairings": ["denim", "cotton", "knit", "leather", "suede", "linen"],
+          "avoid_pairings": ["athletic mesh", "logo overload"]
+        }
+      ],
+      "occasion_matching_rules": [
+        {
+          "id": "casual_weekend_brunch",
+          "name": "Weekend and Brunch Settings",
+          "architectural_rule": "Elevated casual occasion match",
+          "appropriate_occasions": ["casual", "weekend", "brunch", "travel", "date", "everyday"],
+          "inappropriate_occasions": ["black tie", "formal gala"],
+          "description": "Polish casual staples with structured outerwear or refined footwear."
+        }
+      ]
+    },
+    {
+      "id": "romantic",
+      "name": "Romantic",
+      "aliases": [
+        "romantic",
+        "feminine",
+        "soft romantic",
+        "cottagecore"
+      ],
+      "authoritative_sources": [
+        "Vogue: Romantic Dressing Through the Decades",
+        "Marie Claire: Soft Feminine Styling",
+        "Valentino Public Runway Notes (romantic proportion)"
+      ],
+      "silhouette_rules": [
+        {
+          "id": "romantic_soft_volume",
+          "name": "Soft Volume Distribution",
+          "architectural_rule": "Soft volume distribution",
+          "balance_type": "volume_contrast",
+          "description": "Place volume at sleeves, skirt, or bodice — never all three at full volume simultaneously.",
+          "cues": ["puff sleeve", "midi", "maxi", "wrap", "flowing", "a-line", "ruffle"]
+        },
+        {
+          "id": "romantic_waist_emphasis",
+          "name": "Waist Emphasis Proportion",
+          "architectural_rule": "Waist emphasis proportion",
+          "balance_type": "rule_of_thirds",
+          "description": "Define the middle third with belts, wraps, or fitted bodices above fuller skirts.",
+          "cues": ["wrap", "belted", "fit and flare", "corset", "peplum"]
+        }
+      ],
+      "color_harmony_rules": [
+        {
+          "id": "romantic_tonal_pastels",
+          "name": "Tonal Pastel Harmony",
+          "architectural_rule": "Tonal pastel harmony",
+          "harmony_type": "tonal",
+          "description": "Layer blush, lavender, cream, and rose in stepped tonal values.",
+          "palette_cues": ["blush", "rose", "lavender", "lilac", "cream", "powder", "peach", "mauve"]
+        },
+        {
+          "id": "romantic_soft_contrast",
+          "name": "Soft Complementary Bloom",
+          "architectural_rule": "Soft complementary bloom",
+          "harmony_type": "complementary",
+          "description": "Pair dusty rose with sage or mauve with soft gold for gentle contrast.",
+          "palette_cues": ["rose", "sage", "mauve", "gold", "burgundy", "forest"]
+        }
+      ],
+      "texture_pairing_rules": [
+        {
+          "id": "romantic_delicate_texture",
+          "name": "Delicate Texture Layering",
+          "architectural_rule": "Delicate texture layering",
+          "description": "Combine lace, chiffon, silk, and fine knit; avoid harsh technical fabrics.",
+          "preferred_pairings": ["lace", "chiffon", "silk", "satin", "crochet", "velvet"],
+          "avoid_pairings": ["neoprene", "vinyl", "cargo"]
+        }
+      ],
+      "occasion_matching_rules": [
+        {
+          "id": "romantic_date_wedding",
+          "name": "Date and Celebration Occasions",
+          "architectural_rule": "Romantic occasion alignment",
+          "appropriate_occasions": ["date", "wedding", "garden party", "dinner", "cocktail"],
+          "inappropriate_occasions": ["gym", "construction", "hiking"],
+          "description": "Soft silhouettes and refined fabrics suit intimate and celebratory gatherings."
+        }
+      ]
+    }
+  ]
+}

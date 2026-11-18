@@ -1,0 +1,12 @@
+{
+  "ignore_dirs": [
+    ".git",
+    "backend",
+    "database",
+    "docs",
+    "frontend",
+    "mobile/node_modules",
+    "mobile/.expo",
+    "scripts"
+  ]
+}

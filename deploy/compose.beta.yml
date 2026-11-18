@@ -1,0 +1,123 @@
+name: assorti-beta
+services:
+  backend:
+    image: assorti-backend:${BETA_RELEASE:?Set an immutable release identifier}
+    build:
+      context: ..
+      dockerfile: backend/Dockerfile
+      args:
+        PYTHON_IMAGE: ${BETA_PYTHON_IMAGE:?Set approved Python 3.12 image with sha256 digest}
+    container_name: assorti-beta-backend
+    scale: 1
+    deploy:
+      replicas: 1
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 1536m
+    cpus: 1.5
+    pids_limit: 128
+    stop_grace_period: 410s
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=64m']
+    environment:
+      ENVIRONMENT: production
+      DEBUG: 'false'
+      LOG_LEVEL: INFO
+      POSTGRES_HOST: postgres
+      POSTGRES_DB: assorti_beta
+      POSTGRES_USER: assorti
+      POSTGRES_PASSWORD_FILE: /run/secrets/app_db_password
+      SECRET_KEY_FILE: /run/secrets/jwt_secret
+      ALLOW_PUBLIC_UPLOADS: 'false'
+      ALLOW_MODEL_TRAINING_EXPORT: 'false'
+      RAG_VECTOR_STORE_PATH: /opt/assorti/database/shared_fashion.json
+      OLLAMA_BASE_URL: ${BETA_OLLAMA_BASE_URL:?Set the approved private Ollama endpoint}
+      OLLAMA_MODEL: llama3.2
+      OLLAMA_VISION_MODEL: qwen3-vl:2b-instruct
+      OLLAMA_EMBEDDING_MODEL: nomic-embed-text
+      OLLAMA_LOCK_WAIT_TIMEOUT_SECONDS: '30'
+      CORS_ORIGINS: https://${BETA_DOMAIN:?Set the API hostname}
+      BETA_RESTORE_MODE: ${BETA_RESTORE_MODE:-0}
+    secrets: [app_db_password, jwt_secret]
+    volumes:
+      - uploads:/opt/assorti/uploads
+      - shared_knowledge:/opt/assorti/database
+    networks: [edge, database]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging: &logs
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '3'
+
+  postgres:
+    image: ${BETA_POSTGRES_IMAGE:?Set approved postgres:16 image with sha256 digest}
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_admin_password
+    secrets: [postgres_admin_password, app_db_password]
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./init-postgres.sh:/docker-entrypoint-initdb.d/10-assorti.sh:ro
+    networks: [database]
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, assorti, -d, assorti_beta]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    mem_limit: 1024m
+    cpus: 1.0
+    pids_limit: 128
+    logging: *logs
+
+  caddy:
+    image: ${BETA_CADDY_IMAGE:?Set approved caddy:2 image with sha256 digest}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    environment:
+      BETA_DOMAIN: ${BETA_DOMAIN:?Set the API hostname}
+      ACME_EMAIL: ${BETA_ACME_EMAIL:?Set the certificate contact email}
+    ports: ['80:80', '443:443']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    tmpfs: ['/tmp:rw,noexec,nosuid,size=16m']
+    networks: [edge]
+    mem_limit: 128m
+    pids_limit: 64
+    depends_on: [backend]
+    logging: *logs
+
+networks:
+  edge: {}
+  database:
+    internal: true
+volumes:
+  postgres_data: {}
+  uploads: {}
+  shared_knowledge: {}
+  caddy_data: {}
+  caddy_config: {}
+secrets:
+  postgres_admin_password:
+    file: ${BETA_SECRETS_DIR:?Set a protected absolute secrets directory}/postgres_admin_password
+  app_db_password:
+    file: ${BETA_SECRETS_DIR:?Set a protected absolute secrets directory}/app_db_password
+  jwt_secret:
+    file: ${BETA_SECRETS_DIR:?Set a protected absolute secrets directory}/jwt_secret

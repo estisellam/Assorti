@@ -1,0 +1,1 @@
+"""Stylist desktop module."""

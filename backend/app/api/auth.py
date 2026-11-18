@@ -1,0 +1,155 @@
+"""Authentication API controllers (MVC Controller layer).
+
+Routes validate HTTP input, dispatch CQRS commands/queries, and return
+response schemas. Business logic remains in the service layer.
+"""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, File, UploadFile, status
+
+from app.core.dependencies import CurrentUser, get_command_dispatcher, get_query_dispatcher
+from app.cqrs.commands.auth import (
+    ChangePasswordCommand,
+    DeleteAvatarCommand,
+    LoginUserCommand,
+    RegisterUserCommand,
+    UpdateProfileCommand,
+    UploadAvatarCommand,
+)
+from app.cqrs.dispatchers.command_dispatcher import CommandDispatcher
+from app.cqrs.dispatchers.query_dispatcher import QueryDispatcher
+from app.cqrs.queries.auth import GetCurrentUserQuery
+from app.schemas.auth import (
+    ChangePasswordRequest,
+    LoginRequest,
+    RegisterRequest,
+    TokenResponse,
+    UpdateProfileRequest,
+    UserResponse,
+)
+
+router = APIRouter(prefix="/auth", tags=["auth"])
+
+
+@router.post(
+    "/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Register a new user account",
+)
+def register_user(
+    payload: RegisterRequest,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> UserResponse:
+    """Create a new user account."""
+    user = command_dispatcher.execute(RegisterUserCommand(payload=payload))
+    return UserResponse.model_validate(user)
+
+
+@router.post(
+    "/login",
+    response_model=TokenResponse,
+    summary="Authenticate user and receive JWT access token",
+)
+def login_user(
+    payload: LoginRequest,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> TokenResponse:
+    """Authenticate with email and password."""
+    return command_dispatcher.execute(LoginUserCommand(payload=payload))
+
+
+@router.get(
+    "/me",
+    response_model=UserResponse,
+    summary="Get the current authenticated user",
+)
+def get_current_user_profile(
+    current_user: CurrentUser,
+    query_dispatcher: Annotated[QueryDispatcher, Depends(get_query_dispatcher)],
+) -> UserResponse:
+    """Return the profile of the authenticated user."""
+    return query_dispatcher.execute(GetCurrentUserQuery(user=current_user))
+
+
+@router.post(
+    "/me/avatar",
+    response_model=UserResponse,
+    summary="Upload or replace the current user's profile image",
+)
+async def upload_current_user_avatar(
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+    image: Annotated[UploadFile, File(...)],
+) -> UserResponse:
+    """Upload a profile image for the authenticated user."""
+    content = await image.read()
+    return command_dispatcher.execute(
+        UploadAvatarCommand(
+            user=current_user,
+            filename=image.filename,
+            content_type=image.content_type,
+            content=content,
+        )
+    )
+
+
+@router.delete(
+    "/me/avatar",
+    response_model=UserResponse,
+    summary="Remove the current user's profile image",
+)
+def delete_current_user_avatar(
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> UserResponse:
+    """Remove the authenticated user's profile image."""
+    return command_dispatcher.execute(DeleteAvatarCommand(user=current_user))
+
+
+@router.put(
+    "/me",
+    response_model=UserResponse,
+    summary="Update the current authenticated user's profile",
+)
+def update_current_user_profile(
+    payload: UpdateProfileRequest,
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> UserResponse:
+    """Update profile details for the authenticated user."""
+    return command_dispatcher.execute(
+        UpdateProfileCommand(user=current_user, payload=payload)
+    )
+
+
+@router.put(
+    "/me/password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Change the current authenticated user's password",
+)
+def change_current_user_password(
+    payload: ChangePasswordRequest,
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> None:
+    """Change the password for the authenticated user."""
+    command_dispatcher.execute(
+        ChangePasswordCommand(user=current_user, payload=payload)
+    )
+
+
+@router.delete(
+    "/me",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Permanently delete the current user account",
+)
+def delete_current_user_account(
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> None:
+    """Delete the account, wardrobe, images, conversations, and related personal data."""
+    from app.cqrs.commands.auth import DeleteAccountCommand
+
+    command_dispatcher.execute(DeleteAccountCommand(user=current_user))

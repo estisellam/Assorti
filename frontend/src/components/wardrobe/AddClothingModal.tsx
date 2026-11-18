@@ -1,0 +1,365 @@
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FormEvent,
+} from "react";
+import { Heart, ImagePlus, X } from "lucide-react";
+
+import type { Category } from "../../types/category";
+import type { ClothingItem, ClothingItemPayload } from "../../types/clothingItem";
+import { resolveMediaUrl } from "../../utils/imageUrl";
+import { normalizeOptional, occasionOptions, seasonOptions } from "./wardrobeOptions";
+import styles from "./AddClothingModal.module.css";
+
+interface AddClothingModalProps {
+  categories: Category[];
+  initialItem?: ClothingItem | null;
+  isOpen: boolean;
+  isSaving: boolean;
+  onClose: () => void;
+  onSubmit: (payload: ClothingItemPayload, imageFile: File | null) => Promise<void>;
+}
+
+interface FormState {
+  brand: string;
+  categoryId: string;
+  color: string;
+  imagePath: string;
+  isFavorite: boolean;
+  name: string;
+  notes: string;
+  occasion: string;
+  season: string;
+}
+
+interface FormErrors {
+  categoryId?: string;
+  name?: string;
+}
+
+const emptyForm: FormState = {
+  brand: "",
+  categoryId: "",
+  color: "",
+  imagePath: "",
+  isFavorite: false,
+  name: "",
+  notes: "",
+  occasion: "",
+  season: "",
+};
+
+function formFromItem(item: ClothingItem | null | undefined): FormState {
+  if (!item) {
+    return emptyForm;
+  }
+
+  return {
+    brand: item.brand ?? "",
+    categoryId: item.category_id,
+    color: item.color ?? "",
+    imagePath: item.image_path ?? "",
+    isFavorite: item.is_favorite,
+    name: item.name,
+    notes: item.notes ?? "",
+    occasion: item.occasion ?? "",
+    season: item.season ?? "",
+  };
+}
+
+export function AddClothingModal({
+  categories,
+  initialItem,
+  isOpen,
+  isSaving,
+  onClose,
+  onSubmit,
+}: AddClothingModalProps) {
+  const [form, setForm] = useState<FormState>(emptyForm);
+  const [errors, setErrors] = useState<FormErrors>({});
+  const [droppedImageName, setDroppedImageName] = useState("");
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const firstFieldRef = useRef<HTMLInputElement | null>(null);
+
+  const isEditing = Boolean(initialItem);
+  const existingImageUrl = useMemo(
+    () => resolveMediaUrl(form.imagePath || null),
+    [form.imagePath],
+  );
+  const visiblePreviewUrl = previewUrl ?? existingImageUrl;
+
+  useEffect(() => {
+    if (!isOpen) {
+      return;
+    }
+
+    setForm(formFromItem(initialItem));
+    setErrors({});
+    setDroppedImageName("");
+    setSelectedImageFile(null);
+    setPreviewUrl(null);
+    window.setTimeout(() => firstFieldRef.current?.focus(), 0);
+  }, [initialItem, isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) {
+      return undefined;
+    }
+
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        onClose();
+      }
+    }
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen, onClose]);
+
+  useEffect(
+    () => () => {
+      if (previewUrl) {
+        URL.revokeObjectURL(previewUrl);
+      }
+    },
+    [previewUrl],
+  );
+
+  if (!isOpen) {
+    return null;
+  }
+
+  function updateField<Field extends keyof FormState>(
+    field: Field,
+    value: FormState[Field],
+  ): void {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  function validate(): FormErrors {
+    const nextErrors: FormErrors = {};
+
+    if (!form.name.trim()) {
+      nextErrors.name = "Name is required.";
+    }
+
+    if (!form.categoryId) {
+      nextErrors.categoryId = "Category is required.";
+    }
+
+    return nextErrors;
+  }
+
+  function applyPreviewFile(file: File): void {
+    if (!file.type.startsWith("image/")) {
+      return;
+    }
+
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+    }
+
+    setDroppedImageName(file.name);
+    setSelectedImageFile(file);
+    setPreviewUrl(URL.createObjectURL(file));
+  }
+
+  function handleFileChange(event: ChangeEvent<HTMLInputElement>): void {
+    const [file] = Array.from(event.target.files ?? []);
+    if (file) {
+      applyPreviewFile(file);
+    }
+  }
+
+  function handleDrop(event: DragEvent<HTMLLabelElement>): void {
+    event.preventDefault();
+    const [file] = Array.from(event.dataTransfer.files);
+    if (file) {
+      applyPreviewFile(file);
+    }
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    const nextErrors = validate();
+    setErrors(nextErrors);
+
+    if (Object.keys(nextErrors).length > 0) {
+      return;
+    }
+
+    await onSubmit(
+      {
+        brand: normalizeOptional(form.brand),
+        category_id: form.categoryId,
+        color: normalizeOptional(form.color),
+        image_path: normalizeOptional(form.imagePath),
+        is_favorite: form.isFavorite,
+        name: form.name.trim(),
+        notes: normalizeOptional(form.notes),
+        occasion: normalizeOptional(form.occasion),
+        season: normalizeOptional(form.season),
+        size: null,
+      },
+      selectedImageFile,
+    );
+  }
+
+  return (
+    <div className={styles.backdrop} role="presentation">
+      <section
+        aria-labelledby="clothing-modal-title"
+        aria-modal="true"
+        className={styles.dialog}
+        role="dialog"
+      >
+        <div className={styles.header}>
+          <div>
+            <span className={styles.kicker}>{isEditing ? "Refine" : "New piece"}</span>
+            <h2 id="clothing-modal-title">
+              {isEditing ? "Edit clothing" : "Add clothing"}
+            </h2>
+          </div>
+          <button aria-label="Close modal" className={styles.closeButton} onClick={onClose} type="button">
+            <X aria-hidden="true" size={20} />
+          </button>
+        </div>
+
+        <form className={styles.form} noValidate onSubmit={handleSubmit}>
+          <label
+            className={styles.upload}
+            onDragOver={(event) => event.preventDefault()}
+            onDrop={handleDrop}
+          >
+            <span className="srOnly">Upload clothing image</span>
+            {visiblePreviewUrl ? (
+              <img alt="Clothing preview" className={styles.preview} src={visiblePreviewUrl} />
+            ) : (
+              <span className={styles.uploadPlaceholder}>
+                <ImagePlus aria-hidden="true" size={30} />
+                <span>Drag image here or browse</span>
+              </span>
+            )}
+            <input accept="image/*" onChange={handleFileChange} type="file" />
+          </label>
+
+          {droppedImageName ? (
+            <p className={styles.imageNote}>{droppedImageName} selected for preview</p>
+          ) : null}
+
+          <div className={styles.twoColumn}>
+            <label className={styles.field}>
+              <span>Name</span>
+              <input
+                aria-invalid={Boolean(errors.name)}
+                ref={firstFieldRef}
+                onChange={(event) => updateField("name", event.target.value)}
+                value={form.name}
+              />
+              {errors.name ? <span className={styles.error}>{errors.name}</span> : null}
+            </label>
+
+            <label className={styles.field}>
+              <span>Category</span>
+              <select
+                aria-invalid={Boolean(errors.categoryId)}
+                onChange={(event) => updateField("categoryId", event.target.value)}
+                value={form.categoryId}
+              >
+                <option value="">Select category</option>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+              </select>
+              {errors.categoryId ? (
+                <span className={styles.error}>{errors.categoryId}</span>
+              ) : null}
+            </label>
+
+            <label className={styles.field}>
+              <span>Season</span>
+              <select
+                onChange={(event) => updateField("season", event.target.value)}
+                value={form.season}
+              >
+                <option value="">Any season</option>
+                {seasonOptions.map((season) => (
+                  <option key={season} value={season}>
+                    {season}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className={styles.field}>
+              <span>Occasion</span>
+              <select
+                onChange={(event) => updateField("occasion", event.target.value)}
+                value={form.occasion}
+              >
+                <option value="">Any occasion</option>
+                {occasionOptions.map((occasion) => (
+                  <option key={occasion} value={occasion}>
+                    {occasion}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className={styles.field}>
+              <span>Brand</span>
+              <input
+                onChange={(event) => updateField("brand", event.target.value)}
+                value={form.brand}
+              />
+            </label>
+
+            <label className={styles.field}>
+              <span>Color</span>
+              <input
+                onChange={(event) => updateField("color", event.target.value)}
+                placeholder="Ivory, black, olive..."
+                value={form.color}
+              />
+            </label>
+          </div>
+
+          <label className={styles.field}>
+            <span>Notes</span>
+            <textarea
+              onChange={(event) => updateField("notes", event.target.value)}
+              rows={4}
+              value={form.notes}
+            />
+          </label>
+
+          <label className={styles.favorite}>
+            <input
+              checked={form.isFavorite}
+              onChange={(event) => updateField("isFavorite", event.target.checked)}
+              type="checkbox"
+            />
+            <Heart aria-hidden="true" size={18} />
+            Mark as favorite
+          </label>
+
+          <div className={styles.actions}>
+            <button className={styles.secondaryButton} onClick={onClose} type="button">
+              Cancel
+            </button>
+            <button className={styles.primaryButton} disabled={isSaving} type="submit">
+              {isSaving ? "Saving" : isEditing ? "Save changes" : "Add clothing"}
+            </button>
+          </div>
+        </form>
+      </section>
+    </div>
+  );
+}

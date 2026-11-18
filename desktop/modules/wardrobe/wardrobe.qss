@@ -1,0 +1,680 @@
+#wardrobeView,
+#wardrobeScroll,
+#wardrobePage,
+#pageContent,
+#titleGroup,
+#wardrobeControls,
+#itemBody,
+#cardTitleGroup,
+#filterField,
+#filterActionField,
+#wardrobeGrid,
+#skeletonGrid,
+#section,
+#sectionHeader,
+#categoryCards,
+#modalScroll,
+#modalForm,
+#modalActions,
+#modalField,
+#favoriteIconButton,
+#lineIcon {
+    background: transparent;
+}
+
+#wardrobeView,
+QDialog#clothingDialog,
+QDialog#deleteDialog {
+    color: #f8f8f8;
+    font-family: Inter, Arial, sans-serif;
+    font-size: 12px;
+}
+
+#wardrobeScroll {
+    border: 0;
+}
+
+#modalScroll {
+    border: 0;
+}
+
+QScrollBar:horizontal {
+    height: 0;
+    max-height: 0;
+}
+
+QScrollBar:vertical {
+    width: 6px;
+    margin: 4px 0;
+    border: 0;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.025);
+}
+
+QScrollBar::handle:vertical {
+    min-height: 44px;
+    border-radius: 3px;
+    background: rgba(167, 176, 138, 0.42);
+}
+
+QScrollBar::add-line:vertical,
+QScrollBar::sub-line:vertical,
+QScrollBar::add-page:vertical,
+QScrollBar::sub-page:vertical {
+    height: 0;
+    background: transparent;
+}
+
+#wardrobeKicker,
+#filterLabel,
+#modalFieldLabel {
+    color: #e9c9cf;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+#wardrobeKicker {
+    color: #a7b08a;
+}
+
+#wardrobeTitle {
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 62px;
+    font-weight: 400;
+    line-height: 0.95;
+}
+
+#wardrobeSubtitle {
+    color: #b9b9b9;
+    font-size: 15px;
+}
+
+#toolbarSearch,
+QComboBox#toolbarSelect,
+QComboBox#filterSelect,
+QLineEdit#modalInput,
+QComboBox#modalInput,
+QTextEdit#modalTextArea {
+    min-height: 52px;
+    max-height: 52px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.035);
+    color: #ffffff;
+}
+
+#toolbarSearch:focus-within,
+QComboBox#toolbarSelect:focus,
+QComboBox#filterSelect:focus,
+QLineEdit#modalInput:focus,
+QComboBox#modalInput:focus,
+QTextEdit#modalTextArea:focus {
+    border-color: rgba(233, 201, 207, 0.42);
+    background: rgba(255, 255, 255, 0.055);
+}
+
+QLineEdit#wardrobeSearchInput {
+    min-height: 48px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #ffffff;
+    font-size: 15px;
+    selection-background-color: rgba(233, 201, 207, 0.28);
+}
+
+QLineEdit#wardrobeSearchInput::placeholder,
+QLineEdit#modalInput::placeholder {
+    color: rgba(248, 248, 248, 0.46);
+}
+
+QComboBox#toolbarSelect,
+QComboBox#filterSelect,
+QComboBox#modalInput {
+    padding: 0 16px;
+    font-size: 16px;
+}
+
+QComboBox#toolbarSelect {
+    min-width: 140px;
+}
+
+QComboBox#filterSelect {
+    min-width: 150px;
+}
+
+QDialog#clothingDialog QLineEdit#modalInput,
+QDialog#clothingDialog QComboBox#modalInput {
+    min-width: 0;
+}
+
+QComboBox QAbstractItemView {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background: #242424;
+    color: #ffffff;
+    font-size: 16px;
+    selection-background-color: #7a8462;
+}
+
+QPushButton#iconButton {
+    min-width: 48px;
+    max-width: 48px;
+    min-height: 48px;
+    max-height: 48px;
+    padding: 0;
+    border: 1px solid rgba(122, 132, 98, 0.28);
+    border-radius: 9px;
+    background: rgba(122, 132, 98, 0.1);
+}
+
+QPushButton#iconButton:hover {
+    border-color: rgba(122, 132, 98, 0.4);
+    background: rgba(122, 132, 98, 0.16);
+}
+
+QPushButton#primaryButton,
+QPushButton#emptyButton,
+QPushButton#secondaryButton,
+QPushButton#clearButton,
+QPushButton#dangerButton,
+QPushButton#statsAddButton {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+QPushButton#primaryButton,
+QPushButton#emptyButton,
+QPushButton#statsAddButton {
+    min-height: 48px;
+    padding: 0 20px;
+    border: 1px solid transparent;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #e9c9cf, stop:1 #f0d7dc);
+    color: #111111;
+}
+
+QDialog#clothingDialog QPushButton#primaryButton,
+QDialog#clothingDialog QPushButton#secondaryButton {
+    min-height: 44px;
+}
+
+QPushButton#primaryButton:hover,
+QPushButton#emptyButton:hover,
+QPushButton#statsAddButton:hover {
+    background: #f0d7dc;
+}
+
+QPushButton#primaryButton:disabled {
+    opacity: 0.58;
+}
+
+QPushButton#secondaryButton,
+QPushButton#clearButton {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: transparent;
+    color: #b9b9b9;
+}
+
+QPushButton#secondaryButton:hover,
+QPushButton#clearButton:hover {
+    border-color: rgba(233, 201, 207, 0.24);
+    color: #e9c9cf;
+}
+
+QPushButton#dangerButton {
+    border: 1px solid rgba(201, 92, 92, 0.42);
+    background: rgba(201, 92, 92, 0.12);
+    color: #c95c5c;
+}
+
+#filtersPanel {
+    border: 1px solid rgba(122, 132, 98, 0.2);
+    border-radius: 10px;
+    background: rgba(23, 23, 23, 0.86);
+}
+
+#filterLabelSpacer {
+    min-height: 13px;
+    max-height: 13px;
+}
+
+QPushButton#favoriteToggle {
+    min-height: 42px;
+    padding: 0 16px 0 42px;
+    border: 1px solid rgba(122, 132, 98, 0.24);
+    border-radius: 21px;
+    background: rgba(122, 132, 98, 0.1);
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+QPushButton#favoriteToggle:hover,
+QPushButton#favoriteToggle:checked {
+    border-color: rgba(167, 176, 138, 0.38);
+    background: rgba(122, 132, 98, 0.14);
+}
+
+QPushButton#favoriteIconButton {
+    min-width: 50px;
+    max-width: 50px;
+    min-height: 50px;
+    max-height: 50px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+QLabel#errorBanner,
+QLabel#fieldError {
+    color: #c95c5c;
+}
+
+QLabel#errorBanner {
+    padding: 18px 20px;
+    border: 1px solid rgba(201, 92, 92, 0.32);
+    border-radius: 10px;
+    background: rgba(201, 92, 92, 0.08);
+}
+
+QLabel#fieldError {
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+QLabel {
+    background: transparent;
+}
+
+#wardrobeStats {
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: transparent;
+}
+
+#statBlock {
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+    background: transparent;
+}
+
+#statBlock[first="true"] {
+    border-left: 0;
+}
+
+#statNumber {
+    color: #a7b08a;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 34px;
+    font-weight: 400;
+}
+
+#statLabel {
+    color: #ffffff;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+#sectionHeader {
+    min-height: 20px;
+}
+
+#sectionTitle {
+    color: #e9c9cf;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+}
+
+QPushButton#sectionAction,
+QPushButton#discoverAction {
+    min-height: 22px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: #e9c9cf;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+QPushButton#sectionAction:hover,
+QPushButton#discoverAction:hover {
+    color: #a7b08a;
+}
+
+#categoryCard {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(255, 255, 255, 0.055), stop:1 rgba(255, 255, 255, 0.0)), #171717;
+}
+
+#categoryMedia {
+    min-height: 112px;
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    background: qradialgradient(cx:0.5, cy:0.24, radius:0.5, stop:0 rgba(122, 132, 98, 0.14), stop:1 transparent),
+        qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(233, 201, 207, 0.12), stop:1 rgba(255, 255, 255, 0.04)),
+        #202020;
+}
+
+#categoryBody {
+    background: transparent;
+}
+
+#categoryName {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+#categoryMeta,
+#sectionEmptyText {
+    color: #b9b9b9;
+    font-size: 14px;
+}
+
+#discoverBanner {
+    min-height: 78px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(255, 255, 255, 0.055), stop:1 rgba(255, 255, 255, 0.0)), #171717;
+}
+
+#discoverText {
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 19px;
+    font-style: italic;
+}
+
+#cardTitleGroup {
+    min-width: 0;
+}
+
+QLabel#itemName {
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 15px;
+    font-weight: 400;
+    line-height: 1.25;
+}
+
+QLabel#itemBrand {
+    color: #b9b9b9;
+    font-size: 12px;
+    line-height: 1.25;
+}
+
+#clothingCard,
+#skeletonCard {
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(36, 36, 36, 0.82), stop:1 rgba(23, 23, 23, 0.95));
+}
+
+#clothingCard:hover {
+    border-color: rgba(122, 132, 98, 0.4);
+}
+
+#imageWrap,
+#skeletonImage {
+    border-top-left-radius: 10px;
+    border-top-right-radius: 10px;
+    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 rgba(233, 201, 207, 0.08), stop:1 transparent),
+        #242424;
+}
+
+#itemImageFrame {
+    border: 0;
+    background: transparent;
+}
+
+#itemBody {
+    background: transparent;
+}
+
+#skeletonBody {
+    background: transparent;
+}
+
+#colorChip {
+    max-width: 100px;
+    padding: 6px 9px;
+    border: 1px solid rgba(233, 201, 207, 0.2);
+    border-radius: 12px;
+    color: #e9c9cf;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+#metaChip {
+    min-height: 34px;
+    border-left: 1px solid rgba(122, 132, 98, 0.32);
+    background: transparent;
+}
+
+#metaLabel {
+    color: rgba(248, 248, 248, 0.46);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+#metaValue {
+    color: #ffffff;
+    font-size: 12px;
+    line-height: 1.25;
+}
+
+QPushButton#editButton,
+QPushButton#deleteButton {
+    min-height: 32px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+QPushButton#editButton {
+    border: 1px solid rgba(233, 201, 207, 0.24);
+    background: rgba(233, 201, 207, 0.08);
+    color: #e9c9cf;
+}
+
+QPushButton#deleteButton {
+    border: 1px solid rgba(201, 92, 92, 0.28);
+    background: transparent;
+    color: #b9b9b9;
+}
+
+QPushButton#editButton:hover {
+    border-color: #e9c9cf;
+}
+
+QPushButton#deleteButton:hover {
+    border-color: #c95c5c;
+    color: #c95c5c;
+}
+
+#emptyState {
+    min-height: 520px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    background: qradialgradient(cx:0.5, cy:0.28, radius:0.32, stop:0 rgba(122, 132, 98, 0.12), stop:1 transparent),
+        qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(36, 36, 36, 0.6), stop:1 rgba(23, 23, 23, 0.72));
+}
+
+#emptyTitle {
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 38px;
+    font-weight: 400;
+}
+
+#emptyBody {
+    max-width: 440px;
+    color: #b9b9b9;
+    font-size: 15px;
+    line-height: 1.7;
+}
+
+#emptyIllustration {
+    background: transparent;
+}
+
+#skeletonLineLarge,
+#skeletonLineSmall,
+#skeletonMeta {
+    border-radius: 9px;
+    background: rgba(233, 201, 207, 0.08);
+}
+
+#skeletonLineLarge {
+    min-height: 14px;
+    max-height: 14px;
+    max-width: 180px;
+}
+
+#skeletonLineSmall {
+    min-height: 14px;
+    max-height: 14px;
+    max-width: 120px;
+}
+
+#skeletonMeta {
+    min-height: 34px;
+}
+
+QDialog#clothingDialog,
+QDialog#deleteDialog {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+    background: #171717;
+}
+
+#modalHeader {
+    background: transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#modalKicker {
+    color: #a7b08a;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+}
+
+#modalTitle,
+#deleteTitle {
+    color: #ffffff;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 31px;
+    font-weight: 400;
+}
+
+QPushButton#modalCloseButton {
+    min-width: 42px;
+    max-width: 42px;
+    min-height: 42px;
+    max-height: 42px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 9px;
+    background: transparent;
+}
+
+#uploadPreview {
+    border: 1px dashed rgba(167, 176, 138, 0.34);
+    border-radius: 10px;
+    background: qradialgradient(cx:0.5, cy:0.42, radius:0.32, stop:0 rgba(122, 132, 98, 0.14), stop:1 transparent), #202020;
+    color: #b9b9b9;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+#imageNote {
+    color: #a7b08a;
+    font-size: 12px;
+}
+
+QTextEdit#modalTextArea {
+    min-height: 112px;
+    max-height: 112px;
+}
+
+#toolbarSearch {
+    min-width: 180px;
+}
+
+#wardrobeControls {
+    min-height: 52px;
+    max-height: 52px;
+}
+
+QComboBox#toolbarSelect,
+QComboBox#filterSelect {
+    min-height: 52px;
+    max-height: 52px;
+}
+
+QLineEdit#wardrobeSearchInput {
+    max-height: 48px;
+}
+
+QComboBox QAbstractItemView {
+    max-height: 240px;
+}
+
+QComboBox QAbstractItemView QScrollBar:vertical {
+    width: 6px;
+}
+
+QComboBox QAbstractItemView QScrollBar::handle:vertical {
+    border-radius: 3px;
+    background: rgba(167, 176, 138, 0.42);
+}
+
+QTextEdit#modalTextArea {
+    padding: 16px;
+}
+
+#deleteIconWrap {
+    min-width: 58px;
+    max-width: 58px;
+    min-height: 58px;
+    max-height: 58px;
+    border: 1px solid rgba(212, 163, 95, 0.22);
+    border-radius: 29px;
+    background: rgba(212, 163, 95, 0.08);
+}
+
+#deleteBody {
+    color: #b9b9b9;
+    line-height: 1.7;
+}
+#emptyStateIcon {
+    min-width: 72px;
+    min-height: 72px;
+    max-width: 72px;
+    max-height: 72px;
+    margin-bottom: 18px;
+}

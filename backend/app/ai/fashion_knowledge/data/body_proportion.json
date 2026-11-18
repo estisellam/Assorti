@@ -1,0 +1,16 @@
+{
+  "module_id": "body_proportion",
+  "name": "Body Proportion",
+  "enabled": false,
+  "future_capability": true,
+  "concepts": [
+    {"id": "visual_balance", "name": "Visual Balance", "description": "Future module for proportion-aware styling recommendations.", "tags": []},
+    {"id": "silhouette_balance", "name": "Silhouette Balance", "description": "Future support for balancing volume between upper and lower body.", "tags": []}
+  ],
+  "principles": [
+    {"id": "future_body_aware_styling", "name": "Future Body-Aware Styling", "description": "Reserved for upcoming body proportion and Kibbe integrations.", "tags": []}
+  ],
+  "evaluation_rules": [],
+  "examples": [],
+  "exceptions": []
+}

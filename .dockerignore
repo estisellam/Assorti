@@ -1,0 +1,16 @@
+# Deny by default: never send real uploads, DBs, secrets, QA evidence or .git.
+**
+!backend/
+!backend/Dockerfile
+!backend/requirements.beta.txt
+!backend/app/
+!backend/app/**
+!backend/alembic/
+!backend/alembic/**
+!backend/alembic.ini
+!deploy/
+!deploy/entrypoint.py
+!deploy/restore_guard.py
+**/__pycache__/**
+**/*.pyc
+**/.env*

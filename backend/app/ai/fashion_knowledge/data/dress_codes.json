@@ -1,0 +1,26 @@
+{
+  "module_id": "dress_code",
+  "name": "Dress Code",
+  "concepts": [
+    {"id": "formality_scale", "name": "Formality Scale", "description": "Scale from casual (1) to black tie (10) used to assess outfit appropriateness.", "tags": []}
+  ],
+  "principles": [
+    {"id": "dress_above_occasion", "name": "Dress Slightly Above the Occasion", "description": "When uncertain, choose the more polished option within the same dress code family.", "tags": []}
+  ],
+  "evaluation_rules": [
+    {"id": "forbidden_garment_check", "name": "Forbidden Garment Check", "description": "Reject outfits containing explicitly forbidden garments for the dress code.", "tags": []},
+    {"id": "footwear_formality", "name": "Footwear Formality", "description": "Shoes often determine whether an outfit reads polished or casual.", "tags": []}
+  ],
+  "dress_codes": [
+    {"id": "casual", "name": "Casual", "formality_level": 2, "acceptable_garments": ["Jeans", "T-shirts", "Sneakers", "Casual knits"], "forbidden_garments": ["Ball gowns", "Black tie suiting"], "acceptable_shoes": ["Sneakers", "Sandals", "Flat boots"], "accessories": ["Casual bag", "Simple jewelry"], "practical_rules": ["Prioritize comfort and ease"]},
+    {"id": "smart_casual", "name": "Smart Casual", "formality_level": 4, "acceptable_garments": ["Blazer", "Dark denim", "Knit", "Chinos"], "forbidden_garments": ["Athletic wear", "Beachwear"], "acceptable_shoes": ["Loafers", "Clean sneakers", "Ankle boots"], "accessories": ["Leather belt", "Structured bag"], "practical_rules": ["Look polished but not corporate"]},
+    {"id": "business_casual", "name": "Business Casual", "formality_level": 5, "acceptable_garments": ["Trousers", "Blouse", "Knit blazer", "Midi skirt"], "forbidden_garments": ["Shorts", "Flip flops"], "acceptable_shoes": ["Loafers", "Flats", "Low heels"], "accessories": ["Professional bag"], "practical_rules": ["Avoid overly casual denim unless office permits"]},
+    {"id": "business_professional", "name": "Business Professional", "formality_level": 7, "acceptable_garments": ["Suit", "Blazer", "Sheath dress", "Tailored trousers"], "forbidden_garments": ["Sneakers", "Distressed denim"], "acceptable_shoes": ["Closed-toe pumps", "Loafers", "Oxfords"], "accessories": ["Structured bag", "Minimal jewelry"], "practical_rules": ["Fit and polish are essential"]},
+    {"id": "cocktail", "name": "Cocktail", "formality_level": 7, "acceptable_garments": ["Cocktail dress", "Dressy separates", "Statement blazer"], "forbidden_garments": ["Casual denim", "Athletic shoes"], "acceptable_shoes": ["Heels", "Dressy flats", "Evening loafers"], "accessories": ["Evening bag", "Jewelry"], "practical_rules": ["Elevated fabric and silhouette expected"]},
+    {"id": "black_tie", "name": "Black Tie", "formality_level": 10, "acceptable_garments": ["Floor-length gown", "Tuxedo", "Formal evening separates"], "forbidden_garments": ["Casual separates", "Daywear fabrics"], "acceptable_shoes": ["Formal heels", "Evening shoes"], "accessories": ["Evening clutch", "Fine jewelry"], "practical_rules": ["Maximum formality and refinement"]},
+    {"id": "wedding", "name": "Wedding Guest", "formality_level": 8, "acceptable_garments": ["Dress", "Tailored suit", "Refined separates"], "forbidden_garments": ["White dress competing with bride", "Casual sneakers", "Beachwear unless stated"], "acceptable_shoes": ["Heels", "Elegant flats", "Dress loafers"], "accessories": ["Refined jewelry", "Structured bag"], "practical_rules": ["Respect venue and cultural formality"]},
+    {"id": "vacation", "name": "Vacation", "formality_level": 3, "acceptable_garments": ["Linen", "Sundress", "Relaxed shorts", "Resort wear"], "forbidden_garments": ["Heavy wool suiting"], "acceptable_shoes": ["Sandals", "Espadrilles", "Clean sneakers"], "accessories": ["Sun hat", "Crossbody bag"], "practical_rules": ["Prioritize comfort, climate, and ease"]},
+    {"id": "dinner", "name": "Dinner", "formality_level": 6, "acceptable_garments": ["Dress", "Smart separates", "Silk blouse with trousers"], "forbidden_garments": ["Gym wear"], "acceptable_shoes": ["Heels", "Loafers", "Dress boots"], "accessories": ["Evening bag", "Jewelry"], "practical_rules": ["Elevate beyond daytime casual"]},
+    {"id": "formal_event", "name": "Formal Event", "formality_level": 9, "acceptable_garments": ["Gown", "Formal suit", "Refined evening wear"], "forbidden_garments": ["Denim", "Sneakers"], "acceptable_shoes": ["Formal heels", "Evening shoes"], "accessories": ["Clutch", "Fine jewelry"], "practical_rules": ["Match venue formality closely"]}
+  ]
+}

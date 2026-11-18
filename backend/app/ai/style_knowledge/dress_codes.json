@@ -1,0 +1,39 @@
+{
+  "dress_codes": [
+    {
+      "id": "casual",
+      "name": "Casual",
+      "allowed_categories": ["tees", "jeans", "sneakers", "casual jackets", "knits"],
+      "avoid_categories": ["formal gowns", "white tie accessories"],
+      "guidance": "Relaxed, comfortable, and practical combinations."
+    },
+    {
+      "id": "smart_casual",
+      "name": "Smart Casual",
+      "allowed_categories": ["shirts", "blazers", "chinos", "loafers", "knits"],
+      "avoid_categories": ["athletic shorts", "gym wear"],
+      "guidance": "Polished but not formal; refined everyday dressing."
+    },
+    {
+      "id": "business",
+      "name": "Business",
+      "allowed_categories": ["blazers", "trousers", "dress shirts", "closed-toe shoes"],
+      "avoid_categories": ["flip flops", "graphic tees", "sportswear"],
+      "guidance": "Professional office-appropriate combinations."
+    },
+    {
+      "id": "formal",
+      "name": "Formal",
+      "allowed_categories": ["suits", "formal dresses", "dress shirts", "formal shoes"],
+      "avoid_categories": ["sneakers", "casual denim", "sportswear"],
+      "guidance": "Elevated silhouettes and refined fabrics for formal events."
+    },
+    {
+      "id": "evening",
+      "name": "Evening",
+      "allowed_categories": ["dresses", "statement tops", "blazers", "heels", "evening coats"],
+      "avoid_categories": ["sportswear", "casual shorts"],
+      "guidance": "After-dark looks with richer texture and stronger contrast."
+    }
+  ]
+}

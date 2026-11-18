@@ -1,0 +1,156 @@
+#appShell,
+#appBody,
+#contentHost,
+#sidebarNav,
+#sidebarProfileButton {
+    background: transparent;
+    border: none;
+    text-align: left;
+}
+
+#sidebarProfileButton:hover {
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 10px;
+}
+
+#sidebarFooter,
+#sidebarProfileButton {
+    background: transparent;
+}
+
+#appShell {
+    background: #0f0f10;
+    color: #f8f8f8;
+    font-family: Inter, Arial, sans-serif;
+}
+
+#contentHost {
+    border-left: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#sidebar {
+    background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 rgba(15, 15, 16, 0.84), stop:1 rgba(15, 15, 16, 0.64));
+    border: 0;
+}
+
+#sidebarBrand {
+    background: transparent;
+    color: #e9c9cf;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 35px;
+    font-weight: 400;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+QPushButton#navButton {
+    min-height: 52px;
+    padding: 0 16px 0 18px;
+    border: 1px solid transparent;
+    border-top-right-radius: 10px;
+    border-bottom-right-radius: 10px;
+    background: transparent;
+    color: #ffffff;
+}
+
+QPushButton#navButton:hover {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.035);
+}
+
+QPushButton#navButton[active="true"] {
+    border-color: rgba(122, 132, 98, 0.20);
+    background: rgba(122, 132, 98, 0.11);
+    color: #e9c9cf;
+}
+
+#navIcon {
+    background: transparent;
+}
+
+QPushButton#navButton QLabel {
+    background: transparent;
+    color: #ffffff;
+    font-size: 14px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+QPushButton#navButton[active="true"] QLabel {
+    color: #e9c9cf;
+}
+
+QPushButton#navButton[thinking="true"] QLabel {
+    color: #a7b08a;
+    font-style: italic;
+}
+
+#luxuryToast {
+    border: 1px solid rgba(167, 176, 138, 0.22);
+    border-radius: 12px;
+    background: rgba(22, 22, 24, 0.94);
+}
+
+#luxuryToastLabel {
+    color: #ececec;
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+#sidebarDivider {
+    min-height: 1px;
+    max-height: 1px;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+#sidebarAvatar {
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+#sidebarProfileButton {
+    min-height: 60px;
+    border: none;
+    border-radius: 10px;
+}
+
+#sidebarProfileName {
+    background: transparent;
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+#sidebarProfileEmail {
+    background: transparent;
+    color: #9a9692;
+    font-size: 11px;
+}
+
+#sidebarProfileLink {
+    background: transparent;
+    color: #b9b9b9;
+    font-size: 11px;
+}
+
+QPushButton#sidebarSignOutButton {
+    min-height: 34px;
+    padding: 0 12px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 8px;
+    background: transparent;
+    color: #b9b9b9;
+    font-family: Inter, Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+}
+
+QPushButton#sidebarSignOutButton:hover {
+    border-color: rgba(233, 201, 207, 0.24);
+    color: #e9c9cf;
+    background: rgba(255, 255, 255, 0.03);
+}

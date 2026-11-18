@@ -1,0 +1,63 @@
+"""Authenticated serving of wardrobe and avatar files."""
+
+from __future__ import annotations
+
+from uuid import UUID
+
+from fastapi import APIRouter, Header, HTTPException, status
+from fastapi.responses import FileResponse
+
+from app.config.settings import settings
+from app.core.security import decode_access_token
+from app.utils.clothing_item_image_storage import (
+    CLOTHING_ITEMS_UPLOAD_SUBDIR,
+    USER_AVATARS_UPLOAD_SUBDIR,
+    resolve_local_image_path,
+    resolve_owned_image_path,
+)
+
+router = APIRouter(tags=["uploads"])
+
+
+def _subject_from_authorization(authorization: str | None) -> UUID | None:
+    if not authorization or not authorization.lower().startswith("bearer "):
+        return None
+    token = authorization.split(" ", 1)[1].strip()
+    try:
+        payload = decode_access_token(token)
+        return UUID(payload["sub"])
+    except (ValueError, KeyError):
+        return None
+
+
+@router.get("/uploads/{rest:path}")
+def serve_upload(
+    rest: str,
+    authorization: str | None = Header(default=None),
+) -> FileResponse:
+    """Serve a stored file. Production requires the owner JWT unless public uploads are enabled."""
+    public_path = f"/uploads/{rest}"
+    resolved = resolve_local_image_path(public_path)
+    if resolved is None or not resolved.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    from app.storage.file_inventory import tracked_file_available
+    if not tracked_file_available(resolved):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    if settings.allow_public_uploads:
+        return FileResponse(resolved)
+    parts = rest.split("/")
+    owner_id: UUID | None = None
+    if len(parts) >= 2 and parts[0] in {CLOTHING_ITEMS_UPLOAD_SUBDIR, USER_AVATARS_UPLOAD_SUBDIR}:
+        try:
+            owner_id = UUID(parts[1])
+        except ValueError:
+            owner_id = None
+    subject = _subject_from_authorization(authorization)
+    if subject is None or owner_id is None or subject != owner_id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authorized")
+    from app.ai.cache.account_erasure import require_snapshot_access
+    require_snapshot_access(subject)
+    owned = resolve_owned_image_path(public_path, user_id=subject, subdir=parts[0])
+    if owned is None or not owned.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")
+    return FileResponse(owned)

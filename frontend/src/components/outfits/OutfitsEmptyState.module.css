@@ -1,0 +1,100 @@
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  min-height: 520px;
+  padding: 72px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background:
+    radial-gradient(circle at 50% 28%, rgba(122, 132, 98, 0.12), transparent 32%),
+    linear-gradient(180deg, rgba(36, 36, 36, 0.6), rgba(23, 23, 23, 0.72));
+  text-align: center;
+}
+
+.illustration {
+  position: relative;
+  width: min(260px, 78vw);
+  height: 210px;
+}
+
+.frame,
+.cardOne,
+.cardTwo,
+.line {
+  position: absolute;
+}
+
+.frame {
+  inset: 26px 42px;
+  border: 1px solid rgba(233, 201, 207, 0.24);
+  border-radius: var(--radius-card);
+}
+
+.cardOne,
+.cardTwo {
+  width: 78px;
+  height: 112px;
+  border: 1px solid rgba(167, 176, 138, 0.45);
+  border-radius: var(--radius-card);
+  background: linear-gradient(145deg, rgba(122, 132, 98, 0.34), rgba(233, 201, 207, 0.1));
+}
+
+.cardOne {
+  top: 54px;
+  left: 62px;
+  transform: rotate(-8deg);
+}
+
+.cardTwo {
+  top: 44px;
+  right: 62px;
+  transform: rotate(8deg);
+}
+
+.line {
+  left: 50%;
+  bottom: 38px;
+  width: 168px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-olive-soft), transparent);
+  transform: translateX(-50%);
+}
+
+.empty h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(2rem, 4vw, 3.35rem);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.empty p {
+  max-width: 440px;
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.7;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 24px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
+  color: #111;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-olive-soft);
+  outline-offset: 3px;
+}

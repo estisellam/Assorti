@@ -1,0 +1,24 @@
+import type { ClothingItem } from "../../types/clothingItem";
+import { WardrobeCard } from "./WardrobeCard";
+import styles from "./WardrobeGrid.module.css";
+
+interface WardrobeGridProps {
+  items: ClothingItem[];
+  onDelete: (item: ClothingItem) => void;
+  onEdit: (item: ClothingItem) => void;
+}
+
+export function WardrobeGrid({ items, onDelete, onEdit }: WardrobeGridProps) {
+  return (
+    <section className={styles.grid} aria-label="Clothing items">
+      {items.map((item) => (
+        <WardrobeCard
+          item={item}
+          key={item.id}
+          onDelete={() => onDelete(item)}
+          onEdit={() => onEdit(item)}
+        />
+      ))}
+    </section>
+  );
+}

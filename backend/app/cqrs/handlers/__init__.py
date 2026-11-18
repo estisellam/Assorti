@@ -1,0 +1,1 @@
+"""CQRS handler package."""

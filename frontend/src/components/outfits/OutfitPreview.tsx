@@ -1,0 +1,62 @@
+import { X } from "lucide-react";
+
+import type { ClothingItem } from "../../types/clothingItem";
+import { resolveMediaUrl } from "../../utils/imageUrl";
+import { getPreviewSlot, previewSlots } from "./outfitOptions";
+import styles from "./OutfitPreview.module.css";
+
+interface OutfitPreviewProps {
+  selectedItems: ClothingItem[];
+  onRemove: (itemId: string) => void;
+}
+
+export function OutfitPreview({ selectedItems, onRemove }: OutfitPreviewProps) {
+  return (
+    <section className={styles.preview} aria-label="Outfit preview">
+      <div className={styles.header}>
+        <span>Live preview</span>
+        <strong>{selectedItems.length} pieces</strong>
+      </div>
+
+      <div className={styles.slots}>
+        {previewSlots.map((slot) => {
+          const slotItems = selectedItems.filter((item) => getPreviewSlot(item) === slot);
+
+          return (
+            <div className={styles.slot} key={slot}>
+              <span className={styles.slotLabel}>{slot}</span>
+              {slotItems.length > 0 ? (
+                <div className={styles.slotItems}>
+                  {slotItems.map((item) => {
+                    const imageUrl = resolveMediaUrl(item.image_path);
+
+                    return (
+                      <article className={styles.previewItem} key={item.id}>
+                        {imageUrl ? (
+                          <img alt="" className={styles.previewImage} src={imageUrl} />
+                        ) : (
+                          <span className={styles.previewFallback} aria-hidden="true" />
+                        )}
+                        <span className={styles.previewName}>{item.name}</span>
+                        <button
+                          aria-label={`Remove ${item.name}`}
+                          className={styles.removeButton}
+                          onClick={() => onRemove(item.id)}
+                          type="button"
+                        >
+                          <X aria-hidden="true" size={14} />
+                        </button>
+                      </article>
+                    );
+                  })}
+                </div>
+              ) : (
+                <div className={styles.placeholder}>Awaiting piece</div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}

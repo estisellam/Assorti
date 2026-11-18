@@ -1,0 +1,62 @@
+import { lazy, Suspense } from "react";
+import { Navigate, Route, Routes } from "react-router-dom";
+
+import { FullPageLoader } from "../components/common/FullPageLoader";
+import { AppLayout } from "../components/layout/AppLayout";
+import { ProtectedRoute } from "./ProtectedRoute";
+import { routes } from "./paths";
+
+const LoginPage = lazy(() =>
+  import("../pages/LoginPage").then((module) => ({ default: module.LoginPage })),
+);
+const DashboardPage = lazy(() =>
+  import("../pages/DashboardPage").then((module) => ({
+    default: module.DashboardPage,
+  })),
+);
+const WardrobePage = lazy(() =>
+  import("../pages/WardrobePage").then((module) => ({
+    default: module.WardrobePage,
+  })),
+);
+const OutfitsPage = lazy(() =>
+  import("../pages/OutfitsPage").then((module) => ({
+    default: module.OutfitsPage,
+  })),
+);
+const StylistPage = lazy(() =>
+  import("../pages/StylistPage").then((module) => ({
+    default: module.StylistPage,
+  })),
+);
+const ProfilePage = lazy(() =>
+  import("../pages/ProfilePage").then((module) => ({
+    default: module.ProfilePage,
+  })),
+);
+
+export function AppRoutes() {
+  return (
+    <Suspense fallback={<FullPageLoader label="Preparing Assorté" />}>
+      <Routes>
+        <Route path={routes.login} element={<LoginPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AppLayout />}>
+            <Route index element={<DashboardPage />} />
+            <Route path="wardrobe" element={<WardrobePage />} />
+            <Route path="wardrobe/new" element={<WardrobePage />} />
+            <Route path="wardrobe/:id" element={<WardrobePage />} />
+            <Route path="wardrobe/:id/edit" element={<WardrobePage />} />
+            <Route path="outfits" element={<OutfitsPage />} />
+            <Route path="outfits/new" element={<OutfitsPage />} />
+            <Route path="outfits/:id" element={<OutfitsPage />} />
+            <Route path="outfits/:id/edit" element={<OutfitsPage />} />
+            <Route path="stylist" element={<StylistPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+            <Route path="*" element={<Navigate to={routes.dashboard} replace />} />
+          </Route>
+        </Route>
+      </Routes>
+    </Suspense>
+  );
+}

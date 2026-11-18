@@ -1,0 +1,67 @@
+{
+  "harmonies": [
+    {
+      "id": "neutral_base",
+      "name": "Neutral Base",
+      "colors": ["black", "white", "grey", "beige", "camel", "navy", "charcoal"],
+      "pairings": [
+        ["black", "white"],
+        ["navy", "white"],
+        ["camel", "cream"],
+        ["charcoal", "ivory"],
+        ["beige", "brown"]
+      ],
+      "guidance": "Neutral bases are versatile anchors and pair safely with most wardrobe palettes."
+    },
+    {
+      "id": "earth_tones",
+      "name": "Earth Tones",
+      "colors": ["olive", "rust", "terracotta", "brown", "khaki", "cream"],
+      "pairings": [
+        ["olive", "cream"],
+        ["rust", "beige"],
+        ["brown", "white"],
+        ["terracotta", "khaki"]
+      ],
+      "guidance": "Earth tones create warm, grounded combinations suitable for casual and boho styles."
+    },
+    {
+      "id": "cool_contrast",
+      "name": "Cool Contrast",
+      "colors": ["navy", "light blue", "grey", "white", "charcoal"],
+      "pairings": [
+        ["navy", "light blue"],
+        ["charcoal", "white"],
+        ["grey", "navy"]
+      ],
+      "guidance": "Cool contrast pairings work well for business and smart casual outfits."
+    },
+    {
+      "id": "soft_romantic",
+      "name": "Soft Romantic",
+      "colors": ["blush", "cream", "lavender", "soft pink", "ivory"],
+      "pairings": [
+        ["blush", "cream"],
+        ["lavender", "ivory"],
+        ["soft pink", "beige"]
+      ],
+      "guidance": "Soft romantic palettes should stay tonal and avoid harsh contrast."
+    },
+    {
+      "id": "classic_formal",
+      "name": "Classic Formal",
+      "colors": ["black", "white", "midnight navy", "burgundy", "charcoal"],
+      "pairings": [
+        ["black", "white"],
+        ["midnight navy", "white"],
+        ["charcoal", "burgundy"]
+      ],
+      "guidance": "Classic formal harmonies are authoritative for evening and business contexts."
+    }
+  ],
+  "rules": [
+    "Prefer pairings listed in this database over improvised color combinations.",
+    "When a user style profile is known, prioritize harmonies that overlap with that profile.",
+    "Avoid combining more than three dominant colors in one outfit unless the style profile supports it."
+  ]
+}

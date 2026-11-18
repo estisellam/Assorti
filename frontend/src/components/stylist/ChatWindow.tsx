@@ -1,0 +1,118 @@
+import { ArrowUp, Plus } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+
+import type { StylistConversation } from "../../services/aiService";
+import { ChatMessage } from "./ChatMessage";
+import { EmptyConversation } from "./EmptyConversation";
+import { TypingIndicator } from "./TypingIndicator";
+import styles from "./ChatWindow.module.css";
+
+interface ChatWindowProps {
+  conversation: StylistConversation;
+  error: string | null;
+  isTyping: boolean;
+  onNewConversation: () => void;
+  onSendMessage: (message: string) => Promise<void>;
+}
+
+export function ChatWindow({
+  conversation,
+  error,
+  isTyping,
+  onNewConversation,
+  onSendMessage,
+}: ChatWindowProps) {
+  const [draft, setDraft] = useState("");
+  const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const hasUserMessages = conversation.messages.some(
+    (message) => message.role === "user",
+  );
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [conversation.messages, isTyping]);
+
+  async function submitDraft(): Promise<void> {
+    const message = draft.trim();
+
+    if (!message) {
+      return;
+    }
+
+    setDraft("");
+    await onSendMessage(message);
+  }
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    await submitDraft();
+  }
+
+  return (
+    <section
+      aria-busy={isTyping}
+      aria-label="Stylist conversation"
+      className={styles.chat}
+    >
+      <header className={styles.header}>
+        <div>
+          <span className={styles.kicker}>AI Stylist</span>
+          <h1>{conversation.title}</h1>
+        </div>
+        <button className={styles.newButton} onClick={onNewConversation} type="button">
+          <Plus aria-hidden="true" size={17} />
+          New Session
+        </button>
+      </header>
+
+      <div className={styles.messages}>
+        {hasUserMessages ? (
+          conversation.messages.map((message) => (
+            <ChatMessage key={message.id} message={message} />
+          ))
+        ) : (
+          <EmptyConversation onPrompt={onSendMessage} />
+        )}
+
+        {isTyping ? (
+          <div className={styles.typingRow}>
+            <TypingIndicator />
+          </div>
+        ) : null}
+        <div ref={messagesEndRef} />
+      </div>
+
+      {error ? (
+        <div className={styles.error} role="alert">
+          {error}
+        </div>
+      ) : null}
+
+      <form aria-busy={isTyping} className={styles.composer} onSubmit={handleSubmit}>
+        <label className={styles.inputWrap}>
+          <span className="srOnly">Message your stylist</span>
+          <textarea
+            onChange={(event) => setDraft(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                void submitDraft();
+              }
+            }}
+            placeholder="Tell your stylist where you are going..."
+            rows={1}
+            value={draft}
+          />
+        </label>
+        <button
+          aria-label="Send message"
+          className={styles.sendButton}
+          disabled={!draft.trim() || isTyping}
+          type="submit"
+        >
+          <ArrowUp aria-hidden="true" size={18} />
+        </button>
+      </form>
+    </section>
+  );
+}

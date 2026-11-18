@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  test-and-lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run Ruff lint
+        run: ruff check backend/app/cqrs tests/cqrs --ignore E501
+
+      - name: Run tests
+        env:
+          PYTHONPATH: backend:desktop
+        run: |
+          pytest tests/ \
+            --ignore=tests/ai/test_ollama_gateway.py \
+            --ignore=tests/ai/test_rag_pipeline.py \
+            -q

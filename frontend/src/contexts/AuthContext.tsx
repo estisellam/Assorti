@@ -1,0 +1,126 @@
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+
+import * as authService from "../services/authService";
+import { getApiErrorMessage, setUnauthorizedHandler } from "../services/http";
+import type { LoginRequest, User } from "../types/auth";
+import { isTokenExpired, tokenStorage } from "../utils/token";
+
+interface AuthContextValue {
+  user: User | null;
+  token: string | null;
+  isAuthenticated: boolean;
+  isInitializing: boolean;
+  login: (payload: LoginRequest) => Promise<void>;
+  logout: () => void;
+  refreshUser: () => Promise<User>;
+}
+
+const AuthContext = createContext<AuthContextValue | null>(null);
+
+interface AuthProviderProps {
+  children: ReactNode;
+}
+
+export function AuthProvider({ children }: AuthProviderProps) {
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(() => tokenStorage.get());
+  const [isInitializing, setIsInitializing] = useState(true);
+
+  const logout = useCallback(() => {
+    tokenStorage.clear();
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(logout);
+    return () => setUnauthorizedHandler(null);
+  }, [logout]);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function restoreSession(): Promise<void> {
+      const savedToken = tokenStorage.get();
+
+      if (!savedToken || isTokenExpired(savedToken)) {
+        logout();
+        if (isMounted) {
+          setIsInitializing(false);
+        }
+        return;
+      }
+
+      try {
+        const currentUser = await authService.getMe();
+        if (isMounted) {
+          setUser(currentUser);
+          setToken(savedToken);
+        }
+      } catch {
+        logout();
+      } finally {
+        if (isMounted) {
+          setIsInitializing(false);
+        }
+      }
+    }
+
+    void restoreSession();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [logout]);
+
+  const handleLogin = useCallback(async (payload: LoginRequest) => {
+    try {
+      const response = await authService.login(payload);
+      tokenStorage.set(response.access_token);
+      setToken(response.access_token);
+      const currentUser = await authService.getMe();
+      setUser(currentUser);
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error));
+    }
+  }, []);
+
+  const refreshUser = useCallback(async (): Promise<User> => {
+    const currentUser = await authService.getMe();
+    setUser(currentUser);
+    return currentUser;
+  }, []);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      user,
+      token,
+      isAuthenticated: Boolean(user && token),
+      isInitializing,
+      login: handleLogin,
+      logout,
+      refreshUser,
+    }),
+    [handleLogin, isInitializing, logout, refreshUser, token, user],
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+export function useAuth(): AuthContextValue {
+  const context = useContext(AuthContext);
+
+  if (!context) {
+    throw new Error("useAuth must be used within AuthProvider.");
+  }
+
+  return context;
+}

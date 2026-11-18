@@ -1,0 +1,1 @@
+"""Profile desktop module."""

@@ -1,0 +1,101 @@
+.panel {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(150px, 1fr)) max-content max-content;
+  gap: 12px;
+  align-items: end;
+  padding: 18px;
+  border: 1px solid rgba(122, 132, 98, 0.2);
+  border-radius: var(--radius-card);
+  background: rgba(23, 23, 23, 0.86);
+  animation: reveal 220ms var(--ease-standard) both;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  color: var(--color-blush);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.field select {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  outline: 0;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.field select:focus {
+  border-color: var(--color-blush);
+}
+
+.field option {
+  color: #111;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(122, 132, 98, 0.24);
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: rgba(122, 132, 98, 0.1);
+  white-space: nowrap;
+}
+
+.check input {
+  accent-color: var(--color-olive);
+}
+
+.clearButton {
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.clearButton:focus-visible,
+.check:focus-within {
+  outline: 2px solid var(--color-blush);
+  outline-offset: 3px;
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 980px) {
+  .panel {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .panel {
+    grid-template-columns: 1fr;
+  }
+}

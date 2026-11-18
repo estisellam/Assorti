@@ -1,0 +1,44 @@
+{
+  "seasons": [
+    {
+      "id": "spring",
+      "name": "Spring",
+      "preferred_layers": ["light knits", "trench coats", "light jackets"],
+      "preferred_materials": ["cotton", "light wool", "denim"],
+      "palette": ["pastels", "soft neutrals", "light blue", "sage"],
+      "guidance": "Use transitional layers and lighter tones."
+    },
+    {
+      "id": "summer",
+      "name": "Summer",
+      "preferred_layers": ["single layers", "light overshirts"],
+      "preferred_materials": ["linen", "cotton", "light silk"],
+      "palette": ["white", "sand", "sky blue", "soft coral"],
+      "guidance": "Prioritize breathable fabrics and minimal layering."
+    },
+    {
+      "id": "autumn",
+      "name": "Autumn",
+      "preferred_layers": ["knits", "blazers", "coats"],
+      "preferred_materials": ["wool", "cashmere", "denim", "leather"],
+      "palette": ["rust", "olive", "camel", "burgundy"],
+      "guidance": "Build depth with texture and warm tones."
+    },
+    {
+      "id": "winter",
+      "name": "Winter",
+      "preferred_layers": ["knits", "coats", "structured outerwear"],
+      "preferred_materials": ["wool", "cashmere", "down", "leather"],
+      "palette": ["charcoal", "navy", "cream", "deep green"],
+      "guidance": "Use warm layers and protective outerwear."
+    },
+    {
+      "id": "all_season",
+      "name": "All Season",
+      "preferred_layers": ["versatile layers"],
+      "preferred_materials": ["cotton", "wool blends", "denim"],
+      "palette": ["neutrals"],
+      "guidance": "Suitable year-round with flexible layering."
+    }
+  ]
+}

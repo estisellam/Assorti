@@ -1,0 +1,149 @@
+#calendarView {
+    background: transparent;
+}
+
+#calendarScroll QScrollBar:vertical {
+    width: 6px;
+    margin: 10px 2px 10px 0;
+    border: 0;
+    border-radius: 3px;
+    background: transparent;
+}
+
+#calendarScroll QScrollBar::handle:vertical {
+    min-height: 40px;
+    margin: 2px 1px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+#calendarScroll QScrollBar::handle:vertical:hover {
+    background: rgba(233, 201, 207, 0.34);
+}
+
+#calendarEventCard {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 18px;
+}
+
+#calendarEventDate {
+    color: #a7b08a;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+}
+
+#calendarEventTitle {
+    color: #f5f1ea;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+#calendarEventMeta {
+    color: #b9b9b9;
+    font-size: 13px;
+}
+
+#calendarEventOutfit {
+    color: #e9c9cf;
+    font-size: 13px;
+}
+
+#calendarEventOutfitPending {
+    color: #8f8f8f;
+    font-size: 13px;
+}
+
+#calendarEventNotes {
+    color: #a8a8a8;
+    font-size: 12px;
+    font-style: italic;
+}
+
+#calendarEmptyState {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px dashed rgba(255, 255, 255, 0.08);
+    border-radius: 20px;
+}
+
+#calendarEmptyTitle {
+    color: #f3ecee;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+#calendarEmptyText {
+    color: #b9b9b9;
+    font-size: 14px;
+    max-width: 420px;
+}
+
+#calendarNewEventButton,
+#calendarCreateEventButton,
+#calendarGenerateOutfitButton,
+#calendarViewOutfitButton {
+    min-height: 42px;
+}
+
+QDialog#calendarEventDialog {
+    background: #151516;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 22px;
+}
+
+#calendarModalHeader,
+#calendarModalFooter {
+    background: transparent;
+}
+
+#calendarModalKicker {
+    color: #e9c9cf;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+}
+
+#calendarModalTitle {
+    color: #f5ecee;
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 28px;
+}
+
+#calendarModalSubtitle {
+    color: #b9b9b9;
+    font-size: 13px;
+}
+
+#calendarModalLabel {
+    color: #d8d8d8;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+#calendarModalInput,
+#calendarModalTextArea {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    color: #f5f5f5;
+    padding: 10px 12px;
+}
+
+#calendarModalTextArea {
+    padding-top: 12px;
+}
+
+#calendarFieldError {
+    color: #e9a7b0;
+    font-size: 12px;
+}
+
+#calendarModalCheck {
+    color: #d8d8d8;
+}
+
+#calendarModalScroll {
+    background: transparent;
+    border: 0;
+}

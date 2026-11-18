@@ -1,0 +1,175 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment variables
+.env
+
+# SQLite databases
+*.db
+*.sqlite3
+
+# macOS
+.DS_Store
+
+# IDEs
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Test / cache
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Build artifacts
+build/
+dist/
+*.egg-info/
+
+# Misc
+.coverage
+htmlcov/
+
+# Node / frontend
+frontend/node_modules/
+node_modules/
+
+# Beta deployment private material
+deploy/secrets/
+deploy/beta.env
+deploy/backups/
+
+# Local environment variants; only reviewed examples belong in Git.
+.env.*
+!.env.example
+!.env.*.example
+
+# Private runtime storage (UI assets elsewhere remain eligible).
+/uploads/
+/database/*
+!/database/.gitkeep
+/backend/database/*
+!/backend/database/.gitkeep
+*.sqlite
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite-journal
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
+*.db.backup*
+*.db.bak*
+*.sqlite*.backup*
+*.sql.gz
+*.dump
+/backups/
+
+# Saved experiments and local QA evidence: preserve on disk, review before sharing.
+/scripts/benchmark_output/
+/artifacts/
+/docs/qa/
+/benchmarks/private/
+/benchmarks/**/private/
+/benchmarks/**/results/
+/evaluation/private/
+
+# Local model stores and weights.
+.ollama/
+/models/local/
+*.gguf
+*.ggml
+*.safetensors
+*.pt
+*.pth
+*.onnx
+*.ckpt
+
+# Expo / Metro / JavaScript generated artifacts.
+.expo/
+web-build/
+.expo-shared/
+.metro-health-check*
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+coverage/
+
+# Credentials and signing material.
+.aws/
+credentials.json
+service-account*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.p8
+*.jks
+*.keystore
+*.mobileprovision
+
+# Tool caches and local agent/editor state.
+.cache/
+.tox/
+.nox/
+.hypothesis/
+.cursor/
+.codex/
+.agents/
+# Publication safety: local configuration and credentials
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.keystore
+
+# User and runtime data
+uploads/
+**/uploads/
+*.db
+*.sqlite
+*.sqlite3
+*.log
+**/rag_vectors*.json
+**/benchmark_output/
+scripts/benchmark_output/
+
+# Generated application state and build output
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+node_modules/
+**/node_modules/
+dist/
+build/
+.expo/
+ios/
+android/
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Local pre-publication audit report; do not commit.
+PUBLICATION_REPORT.md

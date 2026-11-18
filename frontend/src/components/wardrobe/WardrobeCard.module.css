@@ -1,0 +1,188 @@
+.card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: linear-gradient(180deg, rgba(36, 36, 36, 0.82), rgba(23, 23, 23, 0.95));
+  box-shadow: var(--shadow-soft);
+  transition:
+    border-color 220ms var(--ease-standard),
+    box-shadow 220ms var(--ease-standard),
+    transform 220ms var(--ease-standard);
+}
+
+.card:hover {
+  border-color: rgba(122, 132, 98, 0.4);
+  box-shadow: var(--shadow-strong);
+  transform: translateY(-4px);
+}
+
+.imageFrame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background:
+    linear-gradient(135deg, rgba(233, 201, 207, 0.08), transparent),
+    var(--color-surface-light);
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.imageFallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: var(--color-olive-soft);
+}
+
+.favoriteBadge {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 10px;
+  border: 1px solid rgba(167, 176, 138, 0.28);
+  border-radius: 999px;
+  background: rgba(15, 15, 16, 0.72);
+  color: var(--color-olive-soft);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  backdrop-filter: blur(14px);
+}
+
+.favoriteBadge svg {
+  fill: currentColor;
+}
+
+.body {
+  display: grid;
+  gap: 18px;
+  padding: 20px;
+}
+
+.headingRow {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.name {
+  margin: 0;
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.brand {
+  margin: 6px 0 0;
+  color: var(--color-muted);
+  font-size: 0.86rem;
+}
+
+.colorChip {
+  align-self: start;
+  max-width: 100px;
+  padding: 6px 9px;
+  border: 1px solid rgba(233, 201, 207, 0.2);
+  border-radius: 999px;
+  overflow: hidden;
+  color: var(--color-blush);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.meta div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding-left: 10px;
+  border-left: 1px solid rgba(122, 132, 98, 0.32);
+}
+
+.meta dt {
+  color: var(--color-soft);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.meta dd {
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 0.82rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.editButton,
+.deleteButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  border-radius: var(--radius-control);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    border-color 180ms var(--ease-standard),
+    background 180ms var(--ease-standard),
+    color 180ms var(--ease-standard);
+}
+
+.editButton {
+  border: 1px solid rgba(233, 201, 207, 0.24);
+  background: rgba(233, 201, 207, 0.08);
+  color: var(--color-blush);
+}
+
+.deleteButton {
+  border: 1px solid rgba(201, 92, 92, 0.28);
+  background: transparent;
+  color: var(--color-muted);
+}
+
+.editButton:hover {
+  border-color: var(--color-blush);
+}
+
+.deleteButton:hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.editButton:focus-visible,
+.deleteButton:focus-visible {
+  outline: 2px solid var(--color-blush);
+  outline-offset: 3px;
+}

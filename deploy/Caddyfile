@@ -1,0 +1,21 @@
+{$BETA_DOMAIN} {
+    tls {$ACME_EMAIL}
+    request_body {
+        max_size 8MB
+    }
+    # All paths, including /uploads/, go through FastAPI. No file_server/root,
+    # uploads mount, media redirect, public bucket or response cache.
+    reverse_proxy backend:8000 {
+        flush_interval -1
+        transport http {
+            dial_timeout 5s
+            response_header_timeout 400s
+        }
+    }
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        Strict-Transport-Security "max-age=31536000"
+    }
+    # Access logging intentionally not enabled: media locators are private.
+}

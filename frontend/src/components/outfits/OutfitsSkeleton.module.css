@@ -1,0 +1,73 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 24px;
+}
+
+.card {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.image,
+.lineLarge,
+.lineSmall,
+.meta span {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(233, 201, 207, 0.09),
+    rgba(122, 132, 98, 0.07),
+    rgba(255, 255, 255, 0.05)
+  );
+  background-size: 240% 100%;
+  animation: shimmer 1.5s var(--ease-standard) infinite;
+}
+
+.image {
+  aspect-ratio: 16 / 12;
+}
+
+.body {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+}
+
+.lineLarge,
+.lineSmall {
+  display: block;
+  height: 14px;
+  border-radius: 999px;
+}
+
+.lineLarge {
+  width: 72%;
+}
+
+.lineSmall {
+  width: 46%;
+}
+
+.meta {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.meta span {
+  height: 34px;
+  border-radius: var(--radius-control);
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+
+  to {
+    background-position: -120% 0;
+  }
+}

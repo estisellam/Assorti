@@ -1,0 +1,74 @@
+.panel {
+  display: grid;
+  gap: 16px;
+}
+
+.header span {
+  color: var(--color-olive-soft);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.header h2 {
+  margin: 6px 0 0;
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.55rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.empty,
+.skeletonStack {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  min-height: 220px;
+  padding: 28px 18px;
+  place-content: center;
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.empty span {
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(122, 132, 98, 0.26);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(122, 132, 98, 0.2), transparent 68%);
+}
+
+.empty p {
+  max-width: 280px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.skeletonCard {
+  width: 100%;
+  min-height: 180px;
+  border-radius: var(--radius-card);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.05),
+    rgba(233, 201, 207, 0.09),
+    rgba(122, 132, 98, 0.07),
+    rgba(255, 255, 255, 0.05)
+  );
+  background-size: 240% 100%;
+  animation: shimmer 1.5s var(--ease-standard) infinite;
+}
+
+@keyframes shimmer {
+  from {
+    background-position: 120% 0;
+  }
+
+  to {
+    background-position: -120% 0;
+  }
+}

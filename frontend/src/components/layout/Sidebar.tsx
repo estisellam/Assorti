@@ -1,0 +1,69 @@
+import {
+  ChevronRight,
+  Home,
+  MessageCircleHeart,
+  Shirt,
+  Sparkles,
+} from "lucide-react";
+import { NavLink } from "react-router-dom";
+
+import { useAuth } from "../../contexts/AuthContext";
+import { routes } from "../../routes/paths";
+import { resolveMediaUrl } from "../../utils/imageUrl";
+import styles from "./Sidebar.module.css";
+
+const navItems = [
+  { label: "Overview", path: routes.dashboard, icon: Home },
+  { label: "Wardrobe", path: routes.wardrobe, icon: Shirt },
+  { label: "Outfits", path: routes.outfits, icon: Sparkles },
+  { label: "AI Stylist", path: routes.stylist, icon: MessageCircleHeart },
+];
+
+export function Sidebar() {
+  const { user } = useAuth();
+  const displayName = user?.display_name ?? "Assorté";
+  const initial = displayName.charAt(0).toUpperCase();
+  const avatarUrl = resolveMediaUrl(user?.avatar_url ?? null);
+
+  return (
+    <aside className={styles.sidebar} aria-label="Primary navigation">
+      <h1 className={styles.brand}>Assorté</h1>
+
+      <nav className={styles.nav}>
+        {navItems.map((item) => {
+          const Icon = item.icon;
+          return (
+            <NavLink
+              aria-label={item.label}
+              className={({ isActive }) =>
+                [styles.navLink, isActive ? styles.navLinkActive : ""]
+                  .filter(Boolean)
+                  .join(" ")
+              }
+              key={item.label}
+              end={item.path === routes.dashboard}
+              to={item.path}
+            >
+              <Icon aria-hidden="true" size={25} />
+              <span>{item.label}</span>
+            </NavLink>
+          );
+        })}
+      </nav>
+
+      <div className={styles.footer}>
+        <div className={styles.divider} />
+        <NavLink className={styles.profile} to={routes.profile}>
+          <span className={styles.avatar}>
+            {avatarUrl ? <img alt={`${displayName} profile`} src={avatarUrl} /> : initial}
+          </span>
+          <span>
+            <span className={styles.profileName}>{displayName}</span>
+            <span className={styles.profileLink}>View profile</span>
+          </span>
+          <ChevronRight aria-hidden="true" color="var(--color-blush)" size={18} />
+        </NavLink>
+      </div>
+    </aside>
+  );
+}

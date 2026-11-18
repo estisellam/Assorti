@@ -1,0 +1,16 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Dependencies and build output
+node_modules/
+dist/
+build/
+
+# Logs and local tooling
+*.log
+.vite/
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,332 @@
+.rail {
+  display: grid;
+  gap: 18px;
+}
+
+.quote {
+  position: relative;
+  overflow: hidden;
+  min-height: 402px;
+  padding: 34px 28px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.62), rgba(0, 0, 0, 0.08)),
+    radial-gradient(circle at 78% 32%, rgba(233, 201, 207, 0.14), transparent 26%),
+    radial-gradient(circle at 22% 20%, rgba(122, 132, 98, 0.12), transparent 28%),
+    linear-gradient(135deg, #111, #242424 52%, #070707);
+}
+
+.quoteText {
+  max-width: 190px;
+  margin: 118px 0 0;
+  color: var(--color-text);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.65rem;
+  font-style: italic;
+  line-height: 1.48;
+}
+
+.quoteText span {
+  color: var(--color-blush);
+}
+
+.quoteLine,
+.calendarLine {
+  width: 48px;
+  height: 2px;
+  margin-top: 28px;
+  background: var(--color-olive);
+}
+
+.filterCard,
+.calendar {
+  padding: 24px;
+}
+
+.filterHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.filterTitle,
+.calendarTitle {
+  margin: 0;
+  color: var(--color-olive-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.filterList {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+.field,
+.colorGroup {
+  display: grid;
+  gap: 9px;
+  color: var(--color-blush);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.field select {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  outline: 0;
+  background: var(--color-surface-light);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+  transition:
+    border-color 180ms var(--ease-standard),
+    background 180ms var(--ease-standard),
+    box-shadow 180ms var(--ease-standard);
+}
+
+.field select:focus {
+  border-color: var(--color-blush);
+  box-shadow: 0 0 0 4px rgba(233, 201, 207, 0.06);
+}
+
+.field option {
+  color: #111;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  border: 1px solid rgba(122, 132, 98, 0.28);
+  border-radius: var(--radius-control);
+  background: rgba(122, 132, 98, 0.1);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.check input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--color-olive);
+}
+
+.groupLabel {
+  display: block;
+}
+
+.clearButton,
+.calendarAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.clearButton {
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    border-color 180ms var(--ease-standard),
+    color 180ms var(--ease-standard),
+    opacity 180ms var(--ease-standard);
+}
+
+.clearButton:not(:disabled):hover {
+  border-color: rgba(233, 201, 207, 0.34);
+  color: var(--color-blush);
+}
+
+.clearButton:disabled {
+  cursor: not-allowed;
+  opacity: 0.44;
+}
+
+.colorGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.colorButton {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 0.78rem;
+  transition:
+    border-color 180ms var(--ease-standard),
+    background 180ms var(--ease-standard);
+}
+
+.colorButton:hover,
+.colorButtonActive {
+  border-color: rgba(122, 132, 98, 0.46);
+  background: rgba(122, 132, 98, 0.13);
+}
+
+.colorButtonActive {
+  color: var(--color-olive-soft);
+}
+
+.clearButton:focus-visible,
+.calendarAction:focus-visible,
+.colorButton:focus-visible,
+.check:focus-within {
+  outline: 2px solid var(--color-blush);
+  outline-offset: 3px;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+}
+
+.dotBlack {
+  background: #0b0b0b;
+}
+
+.dotWhite {
+  background: #f7f7f7;
+}
+
+.dotGray {
+  background: #777;
+}
+
+.dotBrown {
+  background: #6b442e;
+}
+
+.dotBeige {
+  background: #c8b79f;
+}
+
+.dotRed {
+  background: #d11f1f;
+}
+
+.dotOrange {
+  background: #ff7a1a;
+}
+
+.dotYellow {
+  background: #ffd21f;
+}
+
+.dotGreen {
+  background: #168a3a;
+}
+
+.dotBlue {
+  background: #006dfc;
+}
+
+.dotNavy {
+  background: #001f54;
+}
+
+.dotPurple {
+  background: #7b2cbf;
+}
+
+.dotPink {
+  background: #e83e8c;
+}
+
+.dotGold {
+  background: linear-gradient(135deg, #8d6b1e, #f1d27b 52%, #9d7423);
+}
+
+.dotSilver {
+  background: linear-gradient(135deg, #70757b, #e0e2e4 52%, #8b9096);
+}
+
+.dotMulti {
+  background: conic-gradient(
+    #0b0b0b,
+    #f7f7f7,
+    #d11f1f,
+    #ffd21f,
+    #168a3a,
+    #006dfc,
+    #e83e8c,
+    #0b0b0b
+  );
+}
+
+.calendarHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.calendarAction {
+  border: 0;
+  background: transparent;
+  color: var(--color-blush);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: color 180ms var(--ease-standard);
+}
+
+.calendarAction:hover {
+  color: var(--color-olive-soft);
+}
+
+.calendarBody {
+  display: grid;
+  min-height: 172px;
+  margin-top: 20px;
+  padding: 30px 18px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  color: var(--color-muted);
+  text-align: center;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+@media (max-width: 980px) {
+  .quote {
+    min-height: 280px;
+  }
+
+  .quoteText {
+    margin-top: 40px;
+  }
+}
