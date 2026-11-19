@@ -1,6 +1,6 @@
 import { Lock, Mail } from "lucide-react";
 import { FormEvent, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import { Button } from "../components/common/Button";
 import { Card } from "../components/common/Card";
@@ -99,6 +99,9 @@ export function LoginPage() {
             {isSubmitting ? "Signing in" : "Sign in"}
           </Button>
         </form>
+        <p className={styles.switchPrompt}>
+          Don&apos;t have an account? <Link to={routes.register}>Create one</Link>
+        </p>
       </Card>
     </main>
   );

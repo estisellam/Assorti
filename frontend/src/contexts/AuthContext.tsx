@@ -10,7 +10,7 @@ import {
 
 import * as authService from "../services/authService";
 import { getApiErrorMessage, setUnauthorizedHandler } from "../services/http";
-import type { LoginRequest, User } from "../types/auth";
+import type { LoginRequest, RegisterRequest, User } from "../types/auth";
 import { isTokenExpired, tokenStorage } from "../utils/token";
 
 interface AuthContextValue {
@@ -19,6 +19,7 @@ interface AuthContextValue {
   isAuthenticated: boolean;
   isInitializing: boolean;
   login: (payload: LoginRequest) => Promise<void>;
+  register: (payload: RegisterRequest) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<User>;
 }
@@ -93,6 +94,15 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, []);
 
+  const handleRegister = useCallback(async (payload: RegisterRequest) => {
+    await authService.register(payload);
+    try {
+      await handleLogin({ email: payload.email, password: payload.password });
+    } catch {
+      throw new Error("Your account was created, but automatic sign-in failed. Please sign in.");
+    }
+  }, [handleLogin]);
+
   const refreshUser = useCallback(async (): Promise<User> => {
     const currentUser = await authService.getMe();
     setUser(currentUser);
@@ -106,10 +116,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isAuthenticated: Boolean(user && token),
       isInitializing,
       login: handleLogin,
+      register: handleRegister,
       logout,
       refreshUser,
     }),
-    [handleLogin, isInitializing, logout, refreshUser, token, user],
+    [handleLogin, handleRegister, isInitializing, logout, refreshUser, token, user],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -59,6 +59,39 @@
   font-size: 0.9rem;
 }
 
+.fieldGroup {
+  display: grid;
+  gap: 7px;
+}
+
+.fieldError {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.8rem;
+}
+
+.hint {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+}
+
+.switchPrompt {
+  margin: 24px 0 0;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.switchPrompt a {
+  color: var(--color-blush);
+  text-decoration: none;
+}
+
+.switchPrompt a:hover {
+  text-decoration: underline;
+}
+
 .submit {
   margin-top: 10px;
 }

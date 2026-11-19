@@ -9,6 +9,9 @@ import { routes } from "./paths";
 const LoginPage = lazy(() =>
   import("../pages/LoginPage").then((module) => ({ default: module.LoginPage })),
 );
+const RegisterPage = lazy(() =>
+  import("../pages/RegisterPage").then((module) => ({ default: module.RegisterPage })),
+);
 const DashboardPage = lazy(() =>
   import("../pages/DashboardPage").then((module) => ({
     default: module.DashboardPage,
@@ -40,6 +43,7 @@ export function AppRoutes() {
     <Suspense fallback={<FullPageLoader label="Preparing Assorté" />}>
       <Routes>
         <Route path={routes.login} element={<LoginPage />} />
+        <Route path={routes.register} element={<RegisterPage />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route index element={<DashboardPage />} />

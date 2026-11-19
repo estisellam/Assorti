@@ -1,5 +1,6 @@
 export const routes = {
   login: "/login",
+  register: "/register",
   dashboard: "/",
   wardrobe: "/wardrobe",
   outfits: "/outfits",

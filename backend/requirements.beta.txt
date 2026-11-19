@@ -2,7 +2,7 @@
 # Exact versions derive from the verified local environment, except Linux-only
 # greenlet. Linux wheel installation/build remains a release verification gate.
 # No dependency resolver drift: Docker installs with --no-deps, then pip check.
-alembic==1.20.0
+alembic==1.20.1
 annotated-doc==0.0.5
 annotated-types==0.8.0
 anyio==4.15.1

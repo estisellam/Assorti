@@ -44,15 +44,16 @@ Create environment files **only when they do not already exist**:
 
 ```sh
 [ -e .env ] || cp .env.example .env
-[ -e frontend/.env ] || cp frontend/.env.example frontend/.env
+[ -e frontend/.env.local ] || cp frontend/.env.example frontend/.env.local
 [ -e mobile/.env ] || cp mobile/.env.example mobile/.env
 ```
 
 Edit your private root `.env`: replace the `SECRET_KEY` placeholder with a locally generated random signing secret. The example uses SQLite; do not change an existing database URL or overwrite an existing environment as part of setup. Review `OLLAMA_BASE_URL`, chat/Vision/embedding model names and provider selections against your installed services. `VISION_PROVIDER=none` disables Vision; fashion reasoning defaults to the existing deterministic provider. Ordinary backend startup still attempts Ollama chat warmup.
 
-For a **new disposable local database**, initialize the schema from repository root:
+The backend does **not** create tables on startup. For a fresh local SQLite database, set the same `DATABASE_URL` for the migration and backend, then initialize the schema from the repository root:
 
 ```sh
+export DATABASE_URL="sqlite:///./database/assorti.db"
 PYTHONPATH=backend python -m alembic -c backend/alembic.ini upgrade head
 ```
 
@@ -72,16 +73,18 @@ Web, in a separate terminal:
 
 ```sh
 cd frontend
+[ -e .env.local ] || cp .env.example .env.local
 npm ci
 npm run dev
 ```
 
-`frontend/.env` uses `VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1`.
+`frontend/.env.local` sets `VITE_API_BASE_URL=http://127.0.0.1:8000/api/v1`. Open `http://127.0.0.1:5173/register` to create an account; registration signs in automatically and redirects to the dashboard. `/login` is available for returning users.
 
 Mobile, using a supported Node runtime:
 
 ```sh
 cd mobile
+[ -e .env ] || cp .env.example .env
 npm ci
 npm start
 ```
