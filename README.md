@@ -93,6 +93,8 @@ Set `EXPO_PUBLIC_API_URL` in `mobile/.env`. On a physical phone use your own rea
 
 Desktop, from root:
 
+> **Desktop client: frozen** — it is not maintained and will receive no new features; it is kept for reference.
+
 ```sh
 PYTHONPATH=desktop python desktop/app.py
 ```

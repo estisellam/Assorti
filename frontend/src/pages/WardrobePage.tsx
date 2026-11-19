@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { AddClothingModal } from "../components/wardrobe/AddClothingModal";
+import { GarmentAnalysisDialog } from "../components/wardrobe/GarmentAnalysisDialog";
 import { DeleteClothingModal } from "../components/wardrobe/DeleteClothingModal";
 import { WardrobeEmptyState } from "../components/wardrobe/WardrobeEmptyState";
 import { WardrobeFilters } from "../components/wardrobe/WardrobeFilters";
@@ -14,6 +15,7 @@ import {
 } from "../hooks/useWardrobeData";
 import { routes } from "../routes/paths";
 import { getApiErrorMessage } from "../services/http";
+import { BUCKET_TO_CATEGORY_SLUG } from "../components/wardrobe/garmentTaxonomy";
 import type { ClothingItem, ClothingItemPayload } from "../types/clothingItem";
 import styles from "./WardrobePage.module.css";
 
@@ -36,18 +38,28 @@ export function WardrobePage() {
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
+  const [analysisItem, setAnalysisItem] = useState<ClothingItem | null>(null);
+  const [analysisBusy, setAnalysisBusy] = useState(false);
 
   const {
     categories,
+    confirmFashionMetadata,
     createItem,
     deleteItem,
     error,
     isLoading,
     items,
+    reanalyzeItem,
     total,
     updateItem,
     uploadItemImage,
   } = useWardrobeData(filters);
+
+  useEffect(() => {
+    if (!analysisItem) return;
+    const fresh = items.find((item) => item.id === analysisItem.id);
+    if (fresh) setAnalysisItem(fresh);
+  }, [analysisItem, items]);
 
   const activeRouteItem = useMemo(
     () => (id ? items.find((item) => item.id === id) ?? null : null),
@@ -112,14 +124,25 @@ export function WardrobePage() {
     try {
       let savedItem: ClothingItem;
 
+      if (!activeRouteItem && imageFile) {
+        const placeholder = await createItem({ ...payload, name: "New item" });
+        setAnalysisItem({ ...placeholder, analysis_status: "uploading" });
+        try {
+          savedItem = await uploadItemImage(placeholder.id, imageFile);
+        } catch (uploadError) {
+          await deleteItem(placeholder.id).catch(() => undefined);
+          setAnalysisItem(null);
+          throw uploadError;
+        }
+        setAnalysisItem(savedItem);
+        closeForm();
+        return;
+      }
+
       if (activeRouteItem) {
         savedItem = await updateItem(activeRouteItem.id, payload);
       } else {
         savedItem = await createItem(payload);
-      }
-
-      if (imageFile) {
-        await uploadItemImage(savedItem.id, imageFile);
       }
 
       closeForm();
@@ -127,6 +150,38 @@ export function WardrobePage() {
       setMutationError(getApiErrorMessage(submitError));
     } finally {
       setIsSaving(false);
+    }
+  }
+
+  async function handleConfirmAnalysis(item: ClothingItem, metadata: NonNullable<ClothingItem["fashion_metadata"]>): Promise<void> {
+    setAnalysisBusy(true);
+    setMutationError(null);
+    try {
+      const predictedCategorySlug = BUCKET_TO_CATEGORY_SLUG[metadata.engine_bucket ?? ""] ?? metadata.category;
+      await updateItem(item.id, {
+        name: metadata.display_name || item.name || "New item",
+        category_id: categories.find((category) => category.slug === predictedCategorySlug)?.id ?? item.category_id,
+        color: metadata.primary_color ?? item.color,
+      });
+      await confirmFashionMetadata(item.id, metadata);
+      setAnalysisItem(null);
+    } catch (error) {
+      setMutationError(getApiErrorMessage(error));
+      throw error;
+    } finally {
+      setAnalysisBusy(false);
+    }
+  }
+
+  async function handleReanalyze(item: ClothingItem): Promise<void> {
+    setAnalysisBusy(true);
+    try {
+      setAnalysisItem(await reanalyzeItem(item.id));
+    } catch (error) {
+      setMutationError(getApiErrorMessage(error));
+      throw error;
+    } finally {
+      setAnalysisBusy(false);
     }
   }
 
@@ -190,6 +245,7 @@ export function WardrobePage() {
           items={visibleItems}
           onDelete={setItemToDelete}
           onEdit={(item) => navigate(`${routes.wardrobe}/${item.id}/edit`)}
+          onReview={setAnalysisItem}
         />
       ) : null}
 
@@ -207,7 +263,25 @@ export function WardrobePage() {
         isSaving={isSaving}
         onClose={closeForm}
         onSubmit={handleSubmit}
+        onReanalyze={(item) => handleReanalyze(item).catch(() => undefined)}
       />
+
+      {analysisItem ? (
+        <GarmentAnalysisDialog
+          item={analysisItem}
+          items={items}
+          categories={categories}
+          busy={analysisBusy}
+          error={mutationError}
+          onClose={() => setAnalysisItem(null)}
+          onConfirm={handleConfirmAnalysis}
+          onReanalyze={handleReanalyze}
+          onDelete={async (item) => {
+            await deleteItem(item.id);
+            setAnalysisItem(null);
+          }}
+        />
+      ) : null}
 
       <DeleteClothingModal
         isDeleting={isDeleting}

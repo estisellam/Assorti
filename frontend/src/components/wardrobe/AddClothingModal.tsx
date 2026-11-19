@@ -22,6 +22,7 @@ interface AddClothingModalProps {
   isSaving: boolean;
   onClose: () => void;
   onSubmit: (payload: ClothingItemPayload, imageFile: File | null) => Promise<void>;
+  onReanalyze?: (item: ClothingItem) => Promise<void>;
 }
 
 interface FormState {
@@ -78,12 +79,14 @@ export function AddClothingModal({
   isSaving,
   onClose,
   onSubmit,
+  onReanalyze,
 }: AddClothingModalProps) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [droppedImageName, setDroppedImageName] = useState("");
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
 
   const isEditing = Boolean(initialItem);
@@ -102,6 +105,7 @@ export function AddClothingModal({
     setErrors({});
     setDroppedImageName("");
     setSelectedImageFile(null);
+    setPreviewError(null);
     setPreviewUrl(null);
     window.setTimeout(() => firstFieldRef.current?.focus(), 0);
   }, [initialItem, isOpen]);
@@ -157,6 +161,7 @@ export function AddClothingModal({
 
   function applyPreviewFile(file: File): void {
     if (!file.type.startsWith("image/")) {
+      setPreviewError("Choose a supported image file. HEIC previews may not be supported by this browser.");
       return;
     }
 
@@ -165,6 +170,7 @@ export function AddClothingModal({
     }
 
     setDroppedImageName(file.name);
+    setPreviewError(null);
     setSelectedImageFile(file);
     setPreviewUrl(URL.createObjectURL(file));
   }
@@ -238,7 +244,7 @@ export function AddClothingModal({
           >
             <span className="srOnly">Upload clothing image</span>
             {visiblePreviewUrl ? (
-              <img alt="Clothing preview" className={styles.preview} src={visiblePreviewUrl} />
+              <img alt="Clothing preview" className={styles.preview} onError={() => setPreviewError("This browser cannot preview this image format (often HEIC). You may still try uploading it, or choose a JPEG or PNG.")} src={visiblePreviewUrl} />
             ) : (
               <span className={styles.uploadPlaceholder}>
                 <ImagePlus aria-hidden="true" size={30} />
@@ -251,6 +257,8 @@ export function AddClothingModal({
           {droppedImageName ? (
             <p className={styles.imageNote}>{droppedImageName} selected for preview</p>
           ) : null}
+          {previewError ? <p className={styles.error} role="status">{previewError}</p> : null}
+          {!isEditing && !selectedImageFile ? <p className={styles.imageNote}>Add without photo, or choose a photo to run garment analysis.</p> : null}
 
           <div className={styles.twoColumn}>
             <label className={styles.field}>
@@ -355,8 +363,9 @@ export function AddClothingModal({
               Cancel
             </button>
             <button className={styles.primaryButton} disabled={isSaving} type="submit">
-              {isSaving ? "Saving" : isEditing ? "Save changes" : "Add clothing"}
+              {isSaving ? "Saving" : isEditing ? "Save changes" : selectedImageFile ? "Analyze photo" : "Add without photo"}
             </button>
+            {isEditing && initialItem && onReanalyze ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => void onReanalyze(initialItem)} type="button">Reanalyze image</button> : null}
           </div>
         </form>
       </section>

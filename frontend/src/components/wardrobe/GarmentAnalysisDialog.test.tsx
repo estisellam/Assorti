@@ -1,0 +1,52 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import type { Category } from "../../types/category";
+import type { ClothingItem } from "../../types/clothingItem";
+import { GarmentAnalysisDialog } from "./GarmentAnalysisDialog";
+
+const category: Category = { id: "category-1", name: "Tops", slug: "tops", icon: null, sort_order: 1, is_system: true, created_at: "2026-01-01" };
+const suggested = {
+  id: "item-1", name: "New item", category_id: "category-1", category_name: "Tops", image_path: null,
+  color: null, brand: null, size: null, season: null, occasion: null, notes: null,
+  is_favorite: false, created_at: "2026-01-01", updated_at: "2026-01-01", analysis_status: "pending_review", review_needed: true,
+  fashion_metadata: { engine_bucket: "top", subcategory: "blouse", primary_color: "blue", pattern: "solid", material: "cotton", fit: "regular", suitable_seasons: ["Summer"], occasions: ["Work"], field_confidence: { primary_color: 0.91 } },
+} satisfies ClothingItem;
+
+function renderDialog(item: ClothingItem, items = [item], handlers = {}) {
+  return render(<GarmentAnalysisDialog item={item} items={items} categories={[category]} onClose={vi.fn()} onConfirm={vi.fn().mockResolvedValue(undefined)} onReanalyze={vi.fn().mockResolvedValue(undefined)} onDelete={vi.fn().mockResolvedValue(undefined)} {...handlers} />);
+}
+
+describe("GarmentAnalysisDialog", () => {
+  it("moves from queued to review and confirms edited suggestions", async () => {
+    const onConfirm = vi.fn().mockResolvedValue(undefined);
+    const { rerender } = renderDialog({ ...suggested, analysis_status: "queued", fashion_metadata: null }, undefined, { onConfirm });
+    expect(screen.getByText("Your photo is queued for analysis.")).toBeTruthy();
+    rerender(<GarmentAnalysisDialog item={suggested} items={[suggested]} categories={[category]} onClose={vi.fn()} onConfirm={onConfirm} onReanalyze={vi.fn()} onDelete={vi.fn()} />);
+    fireEvent.change(screen.getByLabelText("Primary color"), { target: { value: "red" } });
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
+    expect(await screen.findByText("Garment details saved to your wardrobe.")).toBeTruthy();
+    expect(onConfirm).toHaveBeenCalledWith(suggested, expect.objectContaining({ primary_color: "red" }));
+  });
+
+  it("shows a failure message and offers retry", () => {
+    const onReanalyze = vi.fn().mockResolvedValue(undefined);
+    renderDialog({ ...suggested, analysis_status: "failed", analysis_failed: true }, undefined, { onReanalyze });
+    expect(screen.getByText(/could not analyze this image/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Retry analysis" }));
+    expect(onReanalyze).toHaveBeenCalled();
+  });
+
+  it("blocks scene review and asks for one garment", () => {
+    renderDialog({ ...suggested, analysis_status: "scene_review", fashion_metadata: { scene_type: "worn_outfit" } });
+    expect(screen.getByText(/multiple garments or a person wearing an outfit/i)).toBeTruthy();
+  });
+
+  it("shows a possible duplicate and lets the owner keep the new item", () => {
+    const duplicate = { ...suggested, id: "item-2", name: "Blue blouse" };
+    renderDialog({ ...suggested, fashion_metadata: { ...suggested.fashion_metadata, possible_duplicate_item_id: "item-2" } }, [suggested, duplicate]);
+    expect(screen.getByText("Blue blouse · Tops")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Keep anyway" }));
+    expect(screen.getByText(/check the suggested details/i)).toBeTruthy();
+  });
+});

@@ -49,12 +49,22 @@ export class ClothingService {
     const response = await http.post<ClothingItem>(
       `/clothing-items/${id}/image`,
       formData,
-      {
-        headers: {
-          "Content-Type": "multipart/form-data",
-        },
-      },
     );
+    return response.data;
+  }
+
+  static async confirmFashionMetadata(
+    id: string,
+    fashion_metadata: NonNullable<ClothingItem["fashion_metadata"]>,
+  ): Promise<ClothingItem> {
+    const response = await http.put<ClothingItem>(`/clothing-items/${id}/fashion-metadata`, {
+      fashion_metadata,
+    });
+    return response.data;
+  }
+
+  static async reanalyze(id: string): Promise<ClothingItem> {
+    const response = await http.post<ClothingItem>(`/clothing-items/${id}/reanalyze`, {});
     return response.data;
   }
 }

@@ -4,11 +4,7 @@ import { getCategories } from "../services/categoryService";
 import { ClothingService } from "../services/clothingItemService";
 import { getApiErrorMessage } from "../services/http";
 import type { Category } from "../types/category";
-import type {
-  ClothingItem,
-  ClothingItemPayload,
-  ClothingItemSort,
-} from "../types/clothingItem";
+import type { ClothingItem, ClothingItemPayload, ClothingItemSort } from "../types/clothingItem";
 
 export interface WardrobeFiltersState {
   categoryId: string;
@@ -25,11 +21,10 @@ interface WardrobeState {
   isLoading: boolean;
   error: string | null;
   createItem: (payload: ClothingItemPayload) => Promise<ClothingItem>;
-  updateItem: (
-    id: string,
-    payload: Partial<ClothingItemPayload>,
-  ) => Promise<ClothingItem>;
+  updateItem: (id: string, payload: Partial<ClothingItemPayload>) => Promise<ClothingItem>;
   uploadItemImage: (id: string, image: File) => Promise<ClothingItem>;
+  confirmFashionMetadata: (id: string, metadata: NonNullable<ClothingItem["fashion_metadata"]>) => Promise<ClothingItem>;
+  reanalyzeItem: (id: string) => Promise<ClothingItem>;
   deleteItem: (id: string) => Promise<void>;
   refresh: () => Promise<void>;
 }
@@ -40,23 +35,21 @@ export function useWardrobeData(filters: WardrobeFiltersState): WardrobeState {
   const [total, setTotal] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const isAnalyzing = items.some((item) => ["queued", "analyzing"].includes(item.analysis_status ?? ""));
+
+  const listParams = useMemo(() => ({
+    category: filters.categoryId || undefined,
+    season: filters.season || undefined,
+    occasion: filters.occasion || undefined,
+    favorites_only: filters.favoritesOnly || undefined,
+    sort: filters.sort,
+  }), [filters.categoryId, filters.favoritesOnly, filters.occasion, filters.season, filters.sort]);
 
   const loadWardrobe = useCallback(async (): Promise<void> => {
     setIsLoading(true);
     setError(null);
-
     try {
-      const [categoryList, clothingList] = await Promise.all([
-        getCategories(),
-        ClothingService.list({
-          category: filters.categoryId || undefined,
-          season: filters.season || undefined,
-          occasion: filters.occasion || undefined,
-          favorites_only: filters.favoritesOnly || undefined,
-          sort: filters.sort,
-        }),
-      ]);
-
+      const [categoryList, clothingList] = await Promise.all([getCategories(), ClothingService.list(listParams)]);
       setCategories(categoryList.items);
       setItems(clothingList.items);
       setTotal(clothingList.total);
@@ -65,126 +58,57 @@ export function useWardrobeData(filters: WardrobeFiltersState): WardrobeState {
     } finally {
       setIsLoading(false);
     }
-  }, [
-    filters.categoryId,
-    filters.favoritesOnly,
-    filters.occasion,
-    filters.season,
-    filters.sort,
-  ]);
+  }, [listParams]);
+
+  useEffect(() => { void loadWardrobe(); }, [loadWardrobe]);
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function guardedLoad(): Promise<void> {
-      setIsLoading(true);
-      setError(null);
-
-      try {
-        const [categoryList, clothingList] = await Promise.all([
-          getCategories(),
-          ClothingService.list({
-            category: filters.categoryId || undefined,
-            season: filters.season || undefined,
-            occasion: filters.occasion || undefined,
-            favorites_only: filters.favoritesOnly || undefined,
-            sort: filters.sort,
-          }),
-        ]);
-
-        if (!isMounted) {
-          return;
+    if (!isAnalyzing) return undefined;
+    let active = true;
+    const timer = window.setInterval(() => {
+      void ClothingService.list(listParams).then((response) => {
+        if (active) {
+          setItems(response.items);
+          setTotal(response.total);
         }
+      }).catch(() => undefined);
+    }, 5000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [isAnalyzing, listParams]);
 
-        setCategories(categoryList.items);
-        setItems(clothingList.items);
-        setTotal(clothingList.total);
-      } catch (loadError) {
-        if (isMounted) {
-          setError(getApiErrorMessage(loadError));
-        }
-      } finally {
-        if (isMounted) {
-          setIsLoading(false);
-        }
-      }
-    }
+  const createItem = useCallback(async (payload: ClothingItemPayload) => {
+    const item = await ClothingService.create(payload);
+    await loadWardrobe();
+    return item;
+  }, [loadWardrobe]);
+  const updateItem = useCallback(async (id: string, payload: Partial<ClothingItemPayload>) => {
+    const item = await ClothingService.update(id, payload);
+    await loadWardrobe();
+    return item;
+  }, [loadWardrobe]);
+  const uploadItemImage = useCallback(async (id: string, image: File) => {
+    const item = await ClothingService.uploadImage(id, image);
+    await loadWardrobe();
+    return item;
+  }, [loadWardrobe]);
+  const confirmFashionMetadata = useCallback(async (id: string, metadata: NonNullable<ClothingItem["fashion_metadata"]>) => {
+    const item = await ClothingService.confirmFashionMetadata(id, metadata);
+    await loadWardrobe();
+    return item;
+  }, [loadWardrobe]);
+  const reanalyzeItem = useCallback(async (id: string) => {
+    const item = await ClothingService.reanalyze(id);
+    await loadWardrobe();
+    return item;
+  }, [loadWardrobe]);
+  const deleteItem = useCallback(async (id: string) => {
+    await ClothingService.delete(id);
+    await loadWardrobe();
+  }, [loadWardrobe]);
 
-    void guardedLoad();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [
-    filters.categoryId,
-    filters.favoritesOnly,
-    filters.occasion,
-    filters.season,
-    filters.sort,
-  ]);
-
-  const createItem = useCallback(
-    async (payload: ClothingItemPayload): Promise<ClothingItem> => {
-      const item = await ClothingService.create(payload);
-      await loadWardrobe();
-      return item;
-    },
-    [loadWardrobe],
-  );
-
-  const updateItem = useCallback(
-    async (
-      id: string,
-      payload: Partial<ClothingItemPayload>,
-    ): Promise<ClothingItem> => {
-      const item = await ClothingService.update(id, payload);
-      await loadWardrobe();
-      return item;
-    },
-    [loadWardrobe],
-  );
-
-  const deleteItem = useCallback(
-    async (id: string): Promise<void> => {
-      await ClothingService.delete(id);
-      await loadWardrobe();
-    },
-    [loadWardrobe],
-  );
-
-  const uploadItemImage = useCallback(
-    async (id: string, image: File): Promise<ClothingItem> => {
-      const item = await ClothingService.uploadImage(id, image);
-      await loadWardrobe();
-      return item;
-    },
-    [loadWardrobe],
-  );
-
-  return useMemo(
-    () => ({
-      categories,
-      items,
-      total,
-      isLoading,
-      error,
-      createItem,
-      updateItem,
-      uploadItemImage,
-      deleteItem,
-      refresh: loadWardrobe,
-    }),
-    [
-      categories,
-      createItem,
-      deleteItem,
-      error,
-      isLoading,
-      items,
-      loadWardrobe,
-      total,
-      updateItem,
-      uploadItemImage,
-    ],
-  );
+  return useMemo(() => ({
+    categories, items, total, isLoading, error, createItem, updateItem, uploadItemImage,
+    confirmFashionMetadata, reanalyzeItem, deleteItem, refresh: loadWardrobe,
+  }), [categories, items, total, isLoading, error, createItem, updateItem, uploadItemImage,
+    confirmFashionMetadata, reanalyzeItem, deleteItem, loadWardrobe]);
 }

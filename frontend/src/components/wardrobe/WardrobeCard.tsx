@@ -8,9 +8,10 @@ interface WardrobeCardProps {
   item: ClothingItem;
   onDelete: () => void;
   onEdit: () => void;
+  onReview: () => void;
 }
 
-export function WardrobeCard({ item, onDelete, onEdit }: WardrobeCardProps) {
+export function WardrobeCard({ item, onDelete, onEdit, onReview }: WardrobeCardProps) {
   const imageUrl = resolveMediaUrl(item.image_path);
 
   return (
@@ -27,6 +28,11 @@ export function WardrobeCard({ item, onDelete, onEdit }: WardrobeCardProps) {
           <span className={styles.favoriteBadge}>
             <Heart aria-hidden="true" size={14} />
             Favorite
+          </span>
+        ) : null}
+        {item.analysis_status && item.analysis_status !== "confirmed" && item.analysis_status !== "pending" ? (
+          <span className={styles.analysisBadge} data-status={item.analysis_status}>
+            {item.analysis_status.replaceAll("_", " ")}
           </span>
         ) : null}
       </div>
@@ -60,6 +66,9 @@ export function WardrobeCard({ item, onDelete, onEdit }: WardrobeCardProps) {
         </dl>
 
         <div className={styles.actions}>
+          {item.review_needed || item.analysis_status === "pending_review" || item.analysis_status === "scene_review" || item.analysis_status === "failed" ? (
+            <button className={styles.reviewButton} onClick={onReview} type="button">Review analysis</button>
+          ) : null}
           <button className={styles.editButton} onClick={onEdit} type="button">
             <Edit3 aria-hidden="true" size={16} />
             Edit
