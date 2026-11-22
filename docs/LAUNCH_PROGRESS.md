@@ -18,7 +18,7 @@ Branch: `beta-launch`.
   - [x] Phase 3c — Backend outfit cards in chat with save + feedback.
 - Phase 3.5 — Visual and UX polish (web/mobile theme parity, consistent components, screenshots).
   Split into parts (large phase; see "Efficiency" in CLAUDE.md):
-  - [ ] Phase 3.5a — Shared design foundation: CSS design tokens aligned with mobile's theme
+  - [x] Phase 3.5a — Shared design foundation: CSS design tokens aligned with mobile's theme
     (colors/spacing/typography), consistent base components (buttons, inputs, selects, modals,
     cards, badges, toasts); mobile-first and responsive from the start.
   - [ ] Phase 3.5b — Apply the foundation across all web screens (login/register, dashboard,
@@ -375,3 +375,79 @@ Branch: `beta-launch`.
    still appear under the same message (not lost on reload).
 6. Turn off the local backend, then try "Save outfit" or a feedback button — a clear inline error
    should appear on the card without losing the card itself.
+
+### Session 1 — Phase 3.5a — 2026-11-22
+
+Owner asked for Phase 3.5 to be split into 3.5a/3.5b/3.5c (recorded in the checklist above and in
+`docs/LAUNCH_PLAN.md`'s Phase 3.5 entry, along with the owner's design notes — overall luxurious/
+calm/responsive feel, and a 3.5b main-screen figure replacement) and for only 3.5a this session.
+
+**Phase 3.5a (done)**
+- Compared `frontend/src/styles/global.css`'s existing `:root` tokens against mobile's actual
+  theme source (`mobile/src/theme/colors.ts`/`spacing.ts`/`typography.ts`). Found real mismatches
+  (`--color-border-strong` 0.16 vs mobile's 0.12 alpha, `--color-elevated` `#202020` vs mobile's
+  `#1c1c1e`, `--color-warning` `#d4a35f` vs mobile's `#c4a574`, `--radius-control` 9px vs mobile's
+  8px, `--radius-card` 10px vs mobile's 18px) and fixed them to match mobile's values exactly;
+  added tokens mobile has that web didn't (`--radius-toast`/`--radius-empty`/`--radius-pill`,
+  `--color-disabled`, `--color-input-background`, `--color-card-background`, 4 `--color-button-*`
+  state colors, a `--space-xs..xl` scale, `--control-height`/`--control-height-lg` touch targets).
+  Also discovered the `:root` font-family referenced `Inter`, which was never actually loaded
+  anywhere (no `@font-face`, no font link in `index.html`) — replaced it with mobile's real
+  typeface, Rubik, self-hosted via the `@fontsource/rubik` npm package (bundled by Vite, no new
+  third-party font-CDN network dependency, mirroring how mobile bundles Rubik via
+  `@expo-google-fonts/rubik`). Added a `--font-display` token for the existing Georgia/Times serif
+  heading treatment (currently hardcoded independently in ~24 page `.module.css` files) so 3.5b
+  can migrate those files to reference it instead of re-hardcoding it. Full rationale in
+  `docs/OWNER_DECISIONS.md`.
+- `frontend/src/components/common/` already had `Button`, `Input`, `Card`, `Skeleton`, and
+  `FullPageLoader`, but no `Select`, `Modal`, `Badge`, or `Toast` — and the app had no shared
+  modal primitive at all (4 separate ad-hoc backdrop+dialog implementations across
+  `AddClothingModal`/`DeleteClothingModal`/`DeleteOutfitDialog`/`CreateOutfitModal`, each
+  reimplementing the same backdrop, `role="dialog"`/`aria-modal`/`aria-labelledby` wiring, close
+  button, and Escape-to-close). Added the 4 missing primitives:
+  - `Select` — mirrors `Input`'s label/error/wrapper styling with a native `<select>` + chevron.
+  - `Modal` — generalizes the existing ad-hoc pattern (backdrop click only closes when the click
+    target is the backdrop itself, not bubbled from content; Escape closes; focuses the dialog
+    panel on open; `role="dialog"`/`aria-modal`/auto-generated `aria-labelledby` via `useId`).
+    None of the 4 existing ad-hoc modals were migrated to use it yet — that's 3.5b's job.
+  - `Badge` — pill-shaped status label, 5 tones (neutral/accent/success/warning/error).
+  - `Toast` (presentational) + `contexts/ToastContext.tsx` (`ToastProvider`/`useToast`) — mirrors
+    mobile's `FeedbackToast` exactly: a single active toast slot (not a stacking queue), success
+    auto-dismisses at 1800ms, error at 4200ms, `role="status"`/`aria-live="polite"`. Wired
+    `<ToastProvider>` into `App.tsx` (inside `AuthProvider`) so `useToast()` is available
+    app-wide; no existing page calls it yet (adopting it to replace today's per-page inline error
+    divs is 3.5b/3.5c's job, not this phase's).
+  - Extended the 2 existing components that needed it for a complete variant set: `Button` gained
+    `secondary` (mobile's solid `button.secondary` treatment) and `danger` (matching the destructive
+    button styling every delete modal already hand-rolls) variants, plus pressed/disabled state
+    colors; `Input` gained an `error` prop (red border, `aria-invalid`, inline message via
+    `role="alert"`). Both were barely used before this phase (`Button`: 3 call sites, both new
+    variants unused anywhere yet) — extending them doesn't change any existing page's appearance.
+  - Deliberately did not touch any page/screen code, any existing ad-hoc modal, or the ~24 files
+    with hardcoded serif font-family — "apply the foundation across all web screens" is Phase
+    3.5b's explicit job, and the mission says 3.5a is foundation-only.
+- Tests added: `Modal.test.tsx` (4 — doesn't render when closed, renders title/content when open,
+  closes on Escape, closes on a backdrop click but not a click inside the panel) and
+  `ToastContext.test.tsx` (3 — success toast shows and auto-dismisses at 1800ms, an error toast
+  outlives a success-length timer and dismisses at 4200ms, `useToast` throws outside a
+  `ToastProvider`). Matched the existing project convention of not writing dedicated tests for
+  purely presentational components with no interactive logic (`Select`/`Badge`/the `Button`
+  variant and `Input` error additions are styling/prop additions, consistent with `Card`/
+  `Skeleton`/`FullPageLoader` never having had tests either).
+- Suite results: frontend `npx vitest run --reporter=dot` → `16 files / 58 passed` (7 new);
+  `npm run build` (tsc -b + vite build) clean, including the new `@fontsource/rubik` font assets
+  bundling correctly. No backend files changed this phase (none were needed), so the backend
+  suite was not re-run. Mobile `npx tsc --noEmit` clean (sanity check only; no mobile files
+  touched). `gitleaks protect --staged` found no leaks.
+- No live-server verification this phase: this was a pure frontend design-token/component
+  foundation change with no backend or API behavior involved (consistent with the mission's "No
+  backend behavior changes in this phase" for 3.5), and no browser-automation tool is available in
+  this environment to visually verify rendering — the production build (`tsc -b && vite build`,
+  which does real module/CSS resolution) and the component test suite are this phase's
+  verification. Phase 3.5c's responsive QA pass and Phase 7's Playwright smoke test will cover
+  real visual/browser verification once the foundation is actually applied to screens in 3.5b.
+
+**Nothing to manually test yet** — none of this phase's new tokens or components are wired into
+any visible screen (that starts in Phase 3.5b). The one exception: body text everywhere should
+now render in Rubik instead of the browser's default system sans-serif font if you reload any
+page — worth a glance, but not a functional check.
