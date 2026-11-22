@@ -14,7 +14,7 @@ Branch: `beta-launch`.
   (large phase; see "Efficiency" in CLAUDE.md):
   - [x] Phase 3a — Replace the web mock with the real backend conversation API + SSE streaming;
     Stop (abort + server cancel); graceful errors.
-  - [ ] Phase 3b — Persisted conversation list (list/open/rename/delete).
+  - [x] Phase 3b — Persisted conversation list (list/open/rename/delete).
   - [ ] Phase 3c — Backend outfit cards in chat with save + feedback.
 - [ ] Phase 3.5 — Visual and UX polish (web/mobile theme parity, consistent components, screenshots).
 - [ ] Phase 4 — Cloud AI provider for chat + vision in production.
@@ -228,3 +228,66 @@ Branch: `beta-launch`.
 4. Click "New Session" a few times and switch between sessions in the history sidebar — each
    should keep its own message history for the rest of the browser session (full persistence
    across reloads is Phase 3b).
+
+### Session 1 — Phase 3b — 2026-11-22
+
+**Phase 3b (done)**
+- Mobile's `ChatScreen`/`chatService` only persists a single active conversation id (AsyncStorage)
+  and has `listConversations`/`getConversation` but no rename/delete UI at all — the backend
+  (`backend/app/ai/routers/conversations.py`) already fully implements `GET /conversations`
+  (paginated, ordered by `updated_at desc`), `GET /conversations/{id}` (with messages), `PATCH
+  /conversations/{id}` (rename), and `DELETE /conversations/{id}`. The web UI
+  (`ConversationHistory.tsx`) already had rename/delete controls wired to `useStylist`, but every
+  one of `conversations`/`openConversation`/`renameConversation`/`deleteConversation` was
+  in-memory-only (Phase 3a's lazy-create-on-first-message was the only backend touchpoint) — the
+  mission's "list/open/rename/delete" requirement for web is explicitly richer than mobile here,
+  which the hard rules allow.
+- `conversationService.ts`: added `listConversations`, `getConversation`, `renameConversation`,
+  `deleteConversation` thin wrappers over the four endpoints above.
+- `useStylist.ts`: on mount, fetches the persisted conversation list in parallel with the wardrobe
+  snapshot; if any conversations exist, replaces the default local-only session with the real
+  list and auto-opens the most recently updated one (list messages are fetched lazily, not in the
+  list call). `StylistConversation` gained a `messagesLoaded` flag so `openConversation` fetches a
+  conversation's messages via `GET /conversations/{id}` only the first time it's opened, not on
+  every click. `renameConversation`/`deleteConversation` now call the backend
+  (`PATCH`/`DELETE`) when the conversation has a `backendId`; rename applies optimistically and
+  reverts the title + surfaces an error on failure, and delete only removes the conversation
+  locally after the backend confirms the delete (keeping it, with an error, if the request fails)
+  so a failed delete can't silently desync the UI from the server. Conversations that are still
+  local-only (not yet backend-persisted, e.g. a brand new "New Session" with no message sent yet)
+  keep the pre-existing local-only rename/delete behavior, unchanged.
+- Tests added (`useStylist.test.tsx`, new `describe` block, 5 tests): loads the persisted list on
+  mount and auto-opens the most recently updated conversation; lazily fetches a conversation's
+  messages the first time it's opened and does not refetch on a second open; renames a persisted
+  conversation on the backend (happy path); reverts the title and surfaces an error when the
+  rename request fails; deletes a persisted conversation on the backend, keeping it locally (with
+  an error) if the delete request fails, then succeeding on retry. Also added
+  `listConversations`/`getConversation`/`renameConversation`/`deleteConversation` to the existing
+  mock of `conversationService` (with a default empty-list resolution) so Phase 3a's three
+  existing tests, which don't exercise history loading, keep passing.
+- Suite results: frontend `npx vitest run --reporter=dot` → `11 files / 41 passed`; `npm run
+  build` (tsc -b + vite build) clean. No backend files changed this phase, so the backend suite
+  was not re-run. Mobile `npx tsc --noEmit` clean (sanity check only; no mobile files touched).
+- Live-verified once, at the end of the phase, against the real local backend (SQLite, no mocks):
+  registered a throwaway account, created two conversations, sent a message to the first (so it
+  has real content), confirmed `GET /conversations` lists both ordered by `updated_at desc`,
+  `GET /conversations/{id}` returns the full message history for the first, `PATCH
+  /conversations/{id}` renames the second and bumps its `updated_at`, and `DELETE
+  /conversations/{id}` returns `204` and removes it from a subsequent list call. Deleted the
+  throwaway account (`204`) to clean up. No browser-automation tool is available in this
+  environment, so this verifies the HTTP contract the frontend code depends on rather than a UI
+  click-through; Phase 7's Playwright smoke test will cover the browser path, and this phase's own
+  vitest suite covers the frontend-side list/open/rename/delete logic directly.
+
+**Manual test checklist for the owner (web, local dev):**
+1. Have at least two existing styling sessions with messages in them (from a prior login).
+   Reload the AI Stylist page — the history sidebar should show both sessions, and the most
+   recently used one should open automatically with its full message history (not reset to the
+   empty welcome message).
+2. Click an older session in the history sidebar the first time — its messages should load (brief
+   moment is fine); clicking it again should feel instant (no repeated loading).
+3. Rename a session via the pencil icon — reload the page and confirm the new name stuck.
+4. Delete a session via the trash icon — it should disappear immediately and stay gone after a
+   reload.
+5. Turn off the local backend, then try renaming or deleting a session — it should show a clear
+   inline error and the sidebar should not silently lose the session.
