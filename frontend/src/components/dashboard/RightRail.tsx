@@ -2,6 +2,7 @@ import { CalendarDays, RotateCcw } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { Card } from "../common/Card";
+import { Select } from "../common/Select";
 import { routes } from "../../routes/paths";
 import { WomanOutline } from "./WomanOutline";
 import styles from "./RightRail.module.css";
@@ -92,35 +93,33 @@ export function RightRail({ filters, onChange, onClear }: RightRailProps) {
         </div>
 
         <div className={styles.filterList}>
-          <label className={styles.field}>
-            <span>Season</span>
-            <select
-              onChange={(event) => updateFilter("season", event.target.value)}
-              value={filters.season}
-            >
-              <option value="">All seasons</option>
-              {seasonOptions.map((season) => (
-                <option key={season} value={season}>
-                  {season}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            id="dashboard-filter-season"
+            label="Season"
+            onChange={(event) => updateFilter("season", event.target.value)}
+            value={filters.season}
+          >
+            <option value="">All seasons</option>
+            {seasonOptions.map((season) => (
+              <option key={season} value={season}>
+                {season}
+              </option>
+            ))}
+          </Select>
 
-          <label className={styles.field}>
-            <span>Occasion</span>
-            <select
-              onChange={(event) => updateFilter("occasion", event.target.value)}
-              value={filters.occasion}
-            >
-              <option value="">All occasions</option>
-              {occasionOptions.map((occasion) => (
-                <option key={occasion} value={occasion}>
-                  {occasion}
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            id="dashboard-filter-occasion"
+            label="Occasion"
+            onChange={(event) => updateFilter("occasion", event.target.value)}
+            value={filters.occasion}
+          >
+            <option value="">All occasions</option>
+            {occasionOptions.map((occasion) => (
+              <option key={occasion} value={occasion}>
+                {occasion}
+              </option>
+            ))}
+          </Select>
 
           <label className={styles.check}>
             <input

@@ -19,7 +19,7 @@
   max-width: 190px;
   margin: 118px 0 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 1.65rem;
   font-style: italic;
   line-height: 1.48;
@@ -65,7 +65,6 @@
   margin-top: 24px;
 }
 
-.field,
 .colorGroup {
   display: grid;
   gap: 9px;
@@ -74,34 +73,6 @@
   font-weight: 800;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-}
-
-.field select {
-  width: 100%;
-  min-height: 52px;
-  padding: 0 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  outline: 0;
-  background: var(--color-surface-light);
-  color: var(--color-text);
-  cursor: pointer;
-  font-size: 0.95rem;
-  letter-spacing: 0;
-  text-transform: none;
-  transition:
-    border-color 180ms var(--ease-standard),
-    background 180ms var(--ease-standard),
-    box-shadow 180ms var(--ease-standard);
-}
-
-.field select:focus {
-  border-color: var(--color-blush);
-  box-shadow: 0 0 0 4px rgba(233, 201, 207, 0.06);
-}
-
-.field option {
-  color: #111;
 }
 
 .check {

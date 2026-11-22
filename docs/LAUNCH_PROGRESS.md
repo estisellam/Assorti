@@ -21,9 +21,12 @@ Branch: `beta-launch`.
   - [x] Phase 3.5a — Shared design foundation: CSS design tokens aligned with mobile's theme
     (colors/spacing/typography), consistent base components (buttons, inputs, selects, modals,
     cards, badges, toasts); mobile-first and responsive from the start.
-  - [ ] Phase 3.5b — Apply the foundation across all web screens (login/register, dashboard,
-    wardrobe, analysis/review, outfits, stylist, profile), including a new main-screen figure
-    (realistic croquis-style silhouette replacing the current mannequin illustration).
+  - Phase 3.5b — Apply the foundation across all web screens, including a new main-screen figure
+    (realistic croquis-style silhouette replacing the current mannequin illustration). Split into
+    two parts:
+    - [x] Phase 3.5b-1 — Main/home (dashboard) screen, including the new main-screen figure, plus
+      login and register screens.
+    - [ ] Phase 3.5b-2 — Wardrobe, analysis/review, outfits, stylist, and profile screens.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
     phone/tablet/laptop widths, basic accessibility, before/after screenshots in
     docs/screenshots/ (synthetic data only).
@@ -451,3 +454,88 @@ calm/responsive feel, and a 3.5b main-screen figure replacement) and for only 3.
 any visible screen (that starts in Phase 3.5b). The one exception: body text everywhere should
 now render in Rubik instead of the browser's default system sans-serif font if you reload any
 page — worth a glance, but not a functional check.
+
+### Session 1 — Phase 3.5b-1 — 2026-11-22
+
+Owner asked to split Phase 3.5b into 3.5b-1 (main/home + login/register) and 3.5b-2 (wardrobe,
+analysis/review, outfits, stylist, profile), recorded in the checklist above, and to do only
+3.5b-1 this session.
+
+**Phase 3.5b-1 (done)**
+- The "current figure/mannequin illustration on the main/home screen" from the owner's design
+  notes is `WomanOutline` (`frontend/src/components/dashboard/WomanOutline.tsx`), rendered inside
+  the quote card in the dashboard's right rail (`RightRail.tsx`). It was 4 abstract flowing
+  curves with no recognizable head, torso, or limbs. Replaced it with an original, elegant
+  croquis-style standing figure: a head, neck, torso with a natural waist-to-hip curve, two legs
+  (with a crotch notch, not a single abstract blob), and two arms in a relaxed, asymmetric
+  stance (one hand resting near the hip) — natural, realistic proportions (not elongated/runway,
+  not a doll), tasteful and non-sexualized (plain contour, no facial features), continuous
+  flowing line work in two tones (a stronger blush main contour, a softer blush for the arms),
+  plus a subtle dashed olive centerline from neck to crotch as a registration guide for a future
+  "layer outfits on the figure" feature. All original vector artwork (hand-authored SVG paths),
+  no traced or copied images. Still purely decorative (`aria-hidden`), unchanged position (bottom-
+  right of the quote card), slightly larger/brighter than before so it reads as an intentional
+  illustration rather than background texture; the existing `prefers-reduced-motion`-safe,
+  no-animation treatment and the mobile-width opacity/size reduction are kept.
+- Applied the Phase 3.5a foundation to the rest of the main/home (dashboard) screen and to
+  login/register:
+  - Replaced the hardcoded `font-family: Georgia, "Times New Roman", serif` (never actually a
+    token reference, just copy-pasted in 6 places) with `var(--font-display)` — the token 3.5a
+    added for exactly this — in `QuoteBanner.module.css`, `RightRail.module.css`,
+    `StatsOverview.module.css`, `TopHeader.module.css`, `Sidebar.module.css` (the dashboard's
+    persistent chrome), and `LoginPage.module.css` (shared by `RegisterPage`, which has no CSS
+    module of its own). Purely a token reference swap — same literal font stack, so no visual
+    change, but now a single source of truth.
+  - Migrated the dashboard's Season/Occasion filter dropdowns (`RightRail.tsx`) from two raw
+    `<select>` elements with ~30 lines of duplicated custom CSS to the shared `Select` component
+    3.5a added — removing that duplicated CSS (`.field select`/`.field option` in
+    `RightRail.module.css`) in favor of the shared control height, chevron icon, and focus-ring
+    styling every other form control in the app now uses.
+  - Everything else already checked against mobile's theme during a read-through (`DashboardPage`,
+    `TopHeader`, `SearchBar`, `StatsOverview`, `CategoryStrip`, `RecentOutfits`, `DashboardSkeleton`,
+    `AppLayout`, `LoginPage`/`RegisterPage`'s `Card`/`Input`/`Button` usage) was already
+    consistent with 3.5a's tokens and shared components — no other changes were needed there this
+    phase.
+  - Left the dashboard's small inline text/icon controls (Clear filters, color swatches, the
+    favorite-heart toggle, calendar/quote-banner action links, Sidebar's icon buttons) as their
+    existing bespoke, already-tokenized styling rather than forcing them onto the shared `Button`,
+    whose only variants are built for its own 48px-tall control, not these smaller inline
+    affordances — swapping would have changed their size/appearance, not just their source.
+  - Left `LoginPage`/`RegisterPage`'s translucent `rgba(23, 23, 23, 0.72)` panel background alone:
+    it is a deliberate frosted-glass effect (paired with `backdrop-filter: blur`), a different kind
+    of surface than 3.5a's opaque `--color-elevated`/`--color-card-background` tokens, not a
+    token-alignment gap.
+- Tests added: `RightRail.test.tsx` (2 tests — selecting a season through the new `Select`
+  reports the right value via `onChange`; the Clear button is disabled with no active filters and
+  enabled once one is set) — covers the one real interactive-behavior change this phase (the
+  `<select>` → `Select` migration); the new figure is presentational-only with no interactive
+  logic, consistent with the project's existing convention of not writing dedicated tests for
+  purely presentational components (`Card`/`Skeleton`/3.5a's `Badge`/`Select` have none either).
+- Suite results: frontend `npx vitest run --reporter=dot` → `17 files / 60 passed` (2 new);
+  `npm run build` (tsc -b + vite build) clean. No backend files changed this phase, so the backend
+  suite was not re-run. Mobile `npx tsc --noEmit` clean (sanity check only; no mobile files
+  touched). `gitleaks protect --staged` found no leaks.
+- No live-server verification this phase: pure frontend CSS/SVG/component changes with no backend
+  or API behavior involved (consistent with the mission's "No backend behavior changes in this
+  phase"), and no browser-automation tool is available in this environment to visually render the
+  new figure — `npm run build`'s real module/CSS/SVG-in-JSX compilation and the component test
+  suite are this phase's verification. See the manual test checklist below for how the owner can
+  view the new figure locally.
+
+**Manual test checklist for the owner (web, local dev) — how to view the new main screen and
+figure:**
+1. `cd frontend && npm run dev`, then open the printed local URL (typically
+   `http://localhost:5173`).
+2. Log in (or register a throwaway account first) — you'll land on the dashboard, the app's
+   main/home screen.
+3. Look at the right-hand rail: the quote card ("Simplicity is the keynote of all true
+   elegance.") now shows the new croquis-style figure in its bottom-right corner — a simple,
+   elegant line drawing of a standing woman (head, torso, two legs, two arms), not the old
+   abstract squiggly lines. Resize the browser narrower than ~980px to confirm the rail (and the
+   figure with it) moves below the main column and stays legible; narrower than ~560px, the
+   figure shrinks and fades slightly but stays visible.
+4. In the same rail's Filters card, open the Season and Occasion dropdowns — they should look and
+   behave like every other dropdown in the app (same control height, chevron icon, focus ring),
+   and selecting a value should still filter the dashboard's categories/outfits as before.
+5. Log out and check the Login and Register screens — both should look unchanged (same layout and
+   colors), confirming the font-token swap was visual-neutral.

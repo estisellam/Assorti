@@ -21,7 +21,7 @@
   gap: 22px;
   margin: 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: clamp(3.4rem, 7vw, 5rem);
   font-weight: 400;
   line-height: 0.98;
