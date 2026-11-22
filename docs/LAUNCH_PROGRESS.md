@@ -15,7 +15,7 @@ Branch: `beta-launch`.
   - [x] Phase 3a — Replace the web mock with the real backend conversation API + SSE streaming;
     Stop (abort + server cancel); graceful errors.
   - [x] Phase 3b — Persisted conversation list (list/open/rename/delete).
-  - [ ] Phase 3c — Backend outfit cards in chat with save + feedback.
+  - [x] Phase 3c — Backend outfit cards in chat with save + feedback.
 - [ ] Phase 3.5 — Visual and UX polish (web/mobile theme parity, consistent components, screenshots).
 - [ ] Phase 4 — Cloud AI provider for chat + vision in production.
 - [ ] Phase 5 — Closed-beta gating and security (invites, CORS, headers, rate limits, legal pages).
@@ -291,3 +291,77 @@ Branch: `beta-launch`.
    reload.
 5. Turn off the local backend, then try renaming or deleting a session — it should show a clear
    inline error and the sidebar should not silently lose the session.
+
+### Session 1 — Phase 3c — 2026-11-22
+
+**Phase 3c (done)**
+- Backend already fully supported this: `AdelleStructuredResponse.generated_outfit`
+  (`backend/app/ai/schemas/structured_response.py`) is attached to every assistant message
+  (`structured_payload`) and to the per-turn result (`structured_response`), `POST /outfits` +
+  `POST /outfits/{id}/items` (`backend/app/api/outfits.py`) already supported `generated_by`/
+  `source_conversation_id`/`style_label`/`color_strategy`, and `POST /recommendations/feedback`
+  (`backend/app/api/recommendations.py`) already recorded up/down/heart ratings — none of these
+  needed backend changes. Mobile's `OutfitRecommendationCard`/`chatUtils.ts` (save by
+  create-outfit-then-add-each-item; feedback by rating + item ids) was the reference
+  implementation for web.
+- Added `frontend/src/types/stylistResponse.ts` (typed `AdelleStructuredResponse`/
+  `GeneratedOutfitRecommendation`, mirroring the backend schema) and used it to replace the
+  loose `Record<string, unknown>` typing on `conversationService.ts`'s `structured_payload`/
+  `structured_response`.
+- `useStylist.ts`: each `StylistMessage` now carries an optional `outfit` field, extracted via a
+  new `extractGeneratedOutfit` (prefers `structured.generated_outfit`; falls back to a minimal
+  card from `recommended_item_ids` + the explanation summary when only the older recommendation
+  fields are populated, mirroring mobile's fallback) — wired into both the live streaming
+  finalize step and historical message loading, so outfit cards reappear correctly after a page
+  reload.
+- New `frontend/src/components/stylist/OutfitRecommendationCard.tsx`, rendered inline under each
+  assistant chat bubble (`ChatMessage.tsx`) exactly where mobile's `ChatScreen` renders its card —
+  not in a side panel. Save calls new `OutfitService.saveGeneratedOutfit` (creates the outfit
+  with `generated_by: "adele"` + `source_conversation_id`, then loops `OutfitService.addItem` per
+  item id — new methods on `outfitService.ts`, `types/outfit.ts` extended with the 4 new
+  backend-supported fields). Like/dislike calls a new `recommendationService.ts`
+  (`RecommendationService.sendFeedback`). A "Suggest another" button resends a canned prompt via
+  the existing `onSendMessage` path.
+- Removed the pre-existing `RecommendationPanel`/`RecommendationCard` side-panel components from
+  `StylistPage.tsx` and deleted their files: `activeConversation.recommendations` was hardcoded to
+  `[]` everywhere (confirmed in Phase 3a's notes) and the "Save outfit"/"Open outfit" buttons only
+  ever showed a "will connect when styling endpoints are available." placeholder — this panel
+  never rendered real data, unlike the mocked `AIService.ts` Phase 3a already deleted outright.
+  Its one working action, "Generate another", is preserved as each real card's "Suggest another"
+  button, so no functioning capability was lost.
+- Tests added: `recommendationService.test.ts` (2 — correct payload shape posted, error
+  propagation), `outfitService.test.ts` (2 — `saveGeneratedOutfit`'s create-then-add-each-item
+  sequence with the right payload, error propagation when adding an item fails),
+  `OutfitRecommendationCard.test.tsx` (4 — save success/failure, feedback posts the right
+  rating+item ids, "Suggest another" resends the canned prompt), and 2 new `useStylist.test.tsx`
+  cases (outfit attached to a freshly streamed assistant message; outfit re-extracted from a
+  reloaded conversation's `structured_payload`).
+- Suite results: frontend `npx vitest run --reporter=dot` → `14 files / 51 passed` (10 new);
+  `npm run build` (tsc -b + vite build) clean. No backend files changed this phase, so the backend
+  suite was not re-run. Mobile `npx tsc --noEmit` clean (sanity check only; no mobile files
+  touched). `gitleaks protect --staged` found no leaks.
+- Live-verified once, at the end of the phase, against the real local backend (SQLite, no
+  mocks, no browser-automation tool available): registered a throwaway account, created a
+  clothing item and a conversation, drove the exact `OutfitService.saveGeneratedOutfit` request
+  sequence through curl (`POST /outfits` with all 4 new fields echoed back correctly, then
+  `POST /outfits/{id}/items` showing the item attached), confirmed `POST /recommendations/feedback`
+  returns `201 {"success": true}`, and sent a real chat message confirming
+  `structured_response`'s JSON shape matches the new TS types field-for-field (this particular
+  throwaway item had no fashion metadata, so `generated_outfit` itself was `null` this run — the
+  shape match, not a populated card, was what this step verified). Deleted the throwaway account
+  (`204`) and stopped the server afterward. Phase 7's Playwright smoke test will cover the
+  browser path.
+
+**Manual test checklist for the owner (web, local dev, with real wardrobe items present):**
+1. Ask Adèle to put together an outfit (e.g. "What should I wear to a casual brunch?"). Once she
+   replies, an outfit card with item thumbnails should appear directly under her message.
+2. Click "Save outfit" on the card — it should show a "Saved" confirmation and the outfit should
+   appear on the Outfits page with its items attached.
+3. Click "Like" or "Not for me" on the card — the button should highlight; no error should
+   appear.
+4. Click "Suggest another" — Adèle should respond with a new suggestion (and, if one is
+   generated, a new card below it).
+5. Reload the page and reopen that conversation from the history sidebar — the outfit card should
+   still appear under the same message (not lost on reload).
+6. Turn off the local backend, then try "Save outfit" or a feedback button — a clear inline error
+   should appear on the card without losing the card itself.
