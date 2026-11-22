@@ -116,7 +116,17 @@
   object-fit: cover;
 }
 
+/* Name and "View profile" stack on two lines; inline spans used to run together
+   ("…stView profile") and get clipped by the grid column. */
+.profileText {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .profileName {
+  display: block;
   overflow: hidden;
   color: var(--color-text);
   font-size: 0.93rem;
@@ -125,6 +135,7 @@
 }
 
 .profileLink {
+  display: block;
   color: var(--color-muted);
   font-size: 0.82rem;
 }

@@ -252,3 +252,19 @@ subtype specificity (exact garment shape within a bucket) and fine material/text
 where the local 2B model is weakest and where a stronger cloud model should be compared directly —
 `scripts/diagnose_vision_classification.py` and the 5 fixtures in `tests/fixtures/garments/` are
 reusable as-is for that comparison, and should grow toward the ≈20-image eval set Phase 4 calls for.
+
+## Phase 3.5-direction: visual direction pending owner choice; figure dropped from the dashboard
+
+- **Pending owner choice:** three design directions (A Quiet luxury light, B Refined dark,
+  C Atelier editorial) are in `docs/design/` with a comparison in `docs/design/DIRECTIONS.md`.
+  Phase 3.5b-2 is blocked until the owner picks one. Recommendation: A, optionally with C's top
+  navigation on laptop.
+- **Supersedes part of the Phase 3.5 design notes:** "align every web screen with mobile's theme"
+  (the dark mobile palette) no longer holds if A or C is chosen. The owner's feedback that the UI
+  is "far too dark" takes precedence. Mobile is out of scope for this launch and keeps its theme.
+- **Dashboard figure:** dropped in all three directions in favor of a useful "Today's look"
+  block, per the owner's "drop the figure unless it can be genuinely elegant". `WomanOutline.tsx`
+  is not deleted. A professionally commissioned illustration could replace it later.
+- **Birth date input:** changed from a native date picker to optional YYYY-MM-DD text (matching
+  mobile), validated on save. Safari shows today's date in an empty native date field, which
+  looked like a default value.

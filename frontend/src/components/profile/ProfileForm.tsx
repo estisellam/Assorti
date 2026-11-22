@@ -45,6 +45,14 @@ export function getInitialProfileValues(user: User): ProfileFormValues {
   };
 }
 
+// Birth date is optional free text in YYYY-MM-DD (same as mobile). A native
+// type="date" input renders today's date when empty in Safari, which read as a default.
+export function isValidBirthDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date = new Date(`${value}T00:00:00Z`);
+  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) && date <= new Date();
+}
+
 export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps) {
   const [draft, setDraft] = useState(values);
   const [error, setError] = useState("");
@@ -73,6 +81,12 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
 
     if (!draft.email.includes("@")) {
       setError("Enter a valid email address.");
+      setSavedMessage("");
+      return;
+    }
+
+    if (draft.birthDate.trim() && !isValidBirthDate(draft.birthDate.trim())) {
+      setError("Enter birth date as YYYY-MM-DD, or leave it empty.");
       setSavedMessage("");
       return;
     }
@@ -134,8 +148,11 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
         <label className={styles.field}>
           <span>Birth Date</span>
           <input
+            autoComplete="bday"
+            inputMode="numeric"
             onChange={(event) => updateField("birthDate", event.target.value)}
-            type="date"
+            placeholder="YYYY-MM-DD"
+            type="text"
             value={draft.birthDate}
           />
         </label>

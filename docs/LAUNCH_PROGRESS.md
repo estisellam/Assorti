@@ -30,7 +30,13 @@ Branch: `beta-launch`.
       see its own session log entry below). Owner bug report: a denim A-line midi skirt classified
       with Subtype "Maxi Skirt", Wardrobe category "Dresses", material at a fabricated 45%
       confidence, and seasons/occasions/secondary colors left empty.
-    - [ ] Phase 3.5b-2 — Wardrobe, analysis/review, outfits, stylist, and profile screens.
+    - [x] Phase 3.5-direction — Three design directions (static pages, screenshots, comparison
+      in `docs/design/DIRECTIONS.md`) after owner feedback that the UI looks unprofessional;
+      plus the sidebar "View profile" and birth-date-default bugs. **Waiting for the owner to pick
+      A, B, or C before 3.5b-2.**
+    - [ ] Phase 3.5b-2 — Apply the chosen direction (update the 3.5a tokens) to all screens:
+      dashboard rethink, wardrobe, analysis/review, outfits, stylist, profile, login/register.
+      Originally: Wardrobe, analysis/review, outfits, stylist, and profile screens.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
     phone/tablet/laptop widths, basic accessibility, before/after screenshots in
     docs/screenshots/ (synthetic data only).
@@ -635,3 +641,51 @@ summarizes what changed and how to test it.
 6. Run `python scripts/diagnose_vision_classification.py` locally (needs Ollama running with
    `qwen3-vl:2b-instruct`) any time a classification looks wrong — it prints the exact prompt, raw
    model output, normalized metadata, and review-form pre-fill for all 5 fixtures in one pass.
+
+### Session 1 — Phase 3.5-direction — 2026-11-22
+
+The owner reviewed the web UI and found it unprofessional: far too dark, oversized type and
+controls, too much uppercase, an incoherent palette, weak card contrast, filters and dead space
+on the dashboard, an account ID on the profile, and a stiff figure. They also reported two bugs.
+They asked for design directions to choose from before 3.5b-2. Existing screens were not
+restyled this session.
+
+**Phase 3.5-direction (done; waiting for the owner's choice)**
+- `docs/design/`: three standalone static pages generated from one script
+  (`build_directions.py`), so markup and synthetic data are identical:
+  A *Quiet luxury light* (ivory, ink, bronze, serif headlines), B *Refined dark* (soft charcoal
+  with elevation, champagne), C *Atelier editorial* (white and stone, bordeaux, sans-serif, top
+  navigation). Each page shows a design-system sheet (palette, type scale, spacing, components),
+  a rethought dashboard (today's look, quick add, items to review, Ask Adèle, recently added; no
+  filters, no figure), a wardrobe grid, and the garment review modal. All are responsive with a
+  bottom tab bar under 760px.
+- 21 screenshots in `docs/design/screenshots/` (3 directions × dashboard/wardrobe/review at
+  1440px and 390px, plus each system sheet at 1440px). Captured with Playwright driving the system
+  Chrome. Playwright was installed only in the session scratchpad, not added to the repo.
+- `docs/design/DIRECTIONS.md`: how each direction answers the feedback, strengths and risks, a
+  side-by-side table, and a recommendation (A, optionally with C's top navigation).
+- Bug: the sidebar showed "…stView profile" because the name and link were inline spans that
+  ran together and got clipped. They are now block elements in a stacked flex column, and the
+  link has the accessible name "<name>, view profile" (`Sidebar.tsx`, `Sidebar.module.css`).
+- Bug: the profile birth date appeared to default to today because Safari shows today's date in
+  an empty native date input. It is now an optional `YYYY-MM-DD` text field, the same as mobile,
+  validated on save (real date, not in the future) (`ProfileForm.tsx`).
+- Decisions recorded in `docs/OWNER_DECISIONS.md`: direction pending, the owner's "too dark"
+  feedback supersedes "match mobile's dark theme", figure dropped (component kept), birth date
+  input change.
+- Tests added: `Sidebar.test.tsx` (1: name and "View profile" are separate stacked block
+  elements, and the link's accessible name) and `ProfileForm.test.tsx` (2: birth date starts
+  empty and saves empty; an invalid date is rejected without saving).
+- Suite results: frontend `vitest` 20 files / 70 passed (3 new); `npm run build` clean; mobile
+  `tsc --noEmit` clean. No backend changes, so the backend suite was not re-run.
+
+**Manual test checklist for the owner:**
+1. Open `docs/design/index.html` and look through each direction (or the PNGs in
+   `docs/design/screenshots/`). Narrow the window below 760px to see the phone layout.
+2. Read `docs/design/DIRECTIONS.md` and reply with A, B, or C, plus any mix-and-match notes
+   (for example "A with C's top nav" or "B but lighter tiles").
+3. In the app (`cd frontend && npm run dev`), check the sidebar's bottom-left profile block: the
+   name and "View profile" are on two separate lines.
+4. On Profile, in Safari, the Birth Date field is empty with a "YYYY-MM-DD" placeholder (no
+   today's date). Save with it empty, then with `1990-05-14` (both save), then `1990-13-45`
+   (shows an error).

@@ -54,14 +54,18 @@ export function Sidebar() {
 
       <div className={styles.footer}>
         <div className={styles.divider} />
-        <NavLink className={styles.profile} to={routes.profile}>
+        <NavLink
+          aria-label={`${displayName}, view profile`}
+          className={styles.profile}
+          to={routes.profile}
+        >
           <span className={styles.avatar}>
             {avatarUrl ? <img alt={`${displayName} profile`} src={avatarUrl} /> : initial}
           </span>
-          <span>
-            <span className={styles.profileName}>{displayName}</span>
-            <span className={styles.profileLink}>View profile</span>
-          </span>
+          <div className={styles.profileText}>
+            <div className={styles.profileName}>{displayName}</div>
+            <div className={styles.profileLink}>View profile</div>
+          </div>
           <ChevronRight aria-hidden="true" color="var(--color-blush)" size={18} />
         </NavLink>
 
