@@ -120,3 +120,135 @@ no font link in `index.html`) — it silently fell back to the system font the w
   `--shadow-soft`/`--shadow-strong`, `--color-blush-strong`, the serif display-font treatment for
   headings) — mobile defines no shadow/elevation or animation tokens at all, so there's nothing to
   reconcile there; this is web being "richer than mobile" per the hard rules, not a mismatch to fix.
+
+## Phase 3.5x: garment classification quality — root causes, fixes, and eval-set findings
+
+**Owner report:** a medium-wash denim A-line midi skirt with a button front was classified with
+Subtype "Maxi Skirt", Wardrobe category "Dresses", Material "denim" at only 45% confidence, Fit
+"Regular", and Suitable seasons / Occasions / Secondary colors all empty.
+
+**Diagnosis method:** built a reusable local tool (`scripts/generate_synthetic_garments.py` +
+`scripts/diagnose_vision_classification.py`) that runs the real `GarmentAnalyzer` against 5
+original, synthetic (hand-drawn, non-photographic) garment fixtures in `tests/fixtures/garments/`
+— including a denim A-line midi skirt matching the report — against the real local
+`qwen3-vl:2b-instruct` model, and prints prompt → raw model JSON → normalized metadata → review-
+form pre-fill side by side, plus a ground-truth diff (`manifest.json`). Live-verified against the
+real local Ollama model (no mocks) across all 5 fixtures before and after the fixes below.
+
+### Confirmed code bugs (fixed)
+
+1. **Wardrobe category could silently fall back to an unvalidated, non-canonical field.**
+   `frontend/src/pages/WardrobePage.tsx`'s `handleConfirmAnalysis` computed the category slug to
+   save as `BUCKET_TO_CATEGORY_SLUG[metadata.engine_bucket ?? ""] ?? metadata.category` — if
+   `engine_bucket` ever failed to resolve (e.g. the model's bucket guess didn't match an exact
+   subtype token), it silently fell back to `metadata.category`, a raw field the vision prompt
+   never even asks for and that was never validated against any vocabulary (confirmed it only
+   exists in `GarmentFashionMetadata` for an unrelated legacy auto-naming fallback in
+   `clothing_item_service.py`). The review form's separate "Wardrobe category" dropdown
+   (`GarmentAnalysisDialog.tsx`) was *also* bound to this same stray `metadata.category` field,
+   entirely unsynced from the authoritative "Garment category" (`engine_bucket`) dropdown right
+   above it — two dropdowns that could show contradicting values, with no indication which one was
+   real. **Fix:** removed the "Wardrobe category" dropdown entirely (the "Garment category"
+   dropdown is the single source of truth, exactly matching what the backend actually stores at
+   confirm); replaced the `WardrobePage` fallback with a new shared `categorySlugFor(bucket,
+   subtype)` helper (frontend) and `category_slug_for()` (backend), derived only from the
+   controlled `engine_bucket`/`subcategory` vocabulary, never from free text.
+2. **A skirt could still end up bucketed as a dress when the model's subtype guess didn't exactly
+   match the controlled vocabulary.** The existing `infer_engine_bucket` logic already preferred a
+   recognized subtype (e.g. `midi_skirt`) over a conflicting bucket guess, but offered zero
+   protection when the model's subtype free text didn't exactly match (e.g. `a_line_skirt`,
+   normalizes to nothing) — in that case the bucket fell through entirely to the model's own guess,
+   which a weak 2B model can mistake for "dress" on a flared A-line shape. **Fix:** added
+   `keyword_bucket_override()` — a hard, pre-vocabulary safety net that forces `engine_bucket =
+   "bottom"` whenever "skirt" appears anywhere in the model's raw (un-normalized) bucket or subtype
+   text, before any vocabulary matching runs. Regression-tested in
+   `tests/ai/test_garment_vocab.py`/`test_garment_analyzer.py` with exactly this scenario
+   (bucket="dress", subtype="a_line_skirt"). Live-verified: the real local model's actual output
+   for the denim skirt fixture was `bucket:"skirt"` (not even a valid bucket token) with
+   `subtype:"skirt"` — already correctly resolved to "bottom" by the existing subtype-priority
+   logic in this run, but the new keyword net is what protects the case where subtype normalization
+   fails outright, which the diagnostic script proved is a real risk (the model doesn't reliably
+   emit exact controlled tokens).
+3. **A fabricated, constant 45% "confidence" for material.** The vision prompt only asked the model
+   for a `conf` value on `bucket`/`color`/`heel`; whenever `material` was present but had no
+   self-reported confidence (true on every real run observed), the parser unconditionally set
+   `field_confidence["material"] = 0.45` — a hardcoded sentinel, not a measurement, displayed to the
+   owner as if it were a real, specific assessment. **Fix:** stopped fabricating it; a real
+   model-reported material confidence (now also requested in the prompt's `conf` object) is still
+   capped at 0.55 (material-from-image is inherently less reliable than color/bucket), but absence
+   now means no confidence badge at all rather than a misleading fixed number.
+4. **Silhouette (e.g. "A-line") could never be produced.** The prompt never asked for it, and the
+   one `silhouette` field that existed on `GarmentFashionMetadata` was normalized against `FITS`
+   (slim/regular/oversized — a *tightness* scale), which has no shape vocabulary at all. **Fix:**
+   added a dedicated `SILHOUETTES` vocabulary (a_line, pencil, straight, flared, wrap, pleated,
+   bodycon, shift, fit_and_flare, regular) distinct from `FITS`, added a `silhouette` prompt key,
+   and fixed normalization to use the new vocabulary. Live-verified: the denim skirt fixture now
+   returns `silhouette: a_line`.
+5. **Seasons, occasions, style and formality were never requested from the model at all** — the
+   fields existed on `GarmentFashionMetadata` and the review form already read from them, but the
+   vision prompt simply never asked for them, so they were always empty regardless of the garment.
+   **Fix:** added `seasons` (array), `occasions` (array), `style` (single best guess), and
+   `formality` (1–10 int) to the prompt, with matching parsing — `formality` already had a
+   deserializer wired up (`formality_score`) but no prompt key, zero parser change needed there.
+   Also normalized the stored `seasons`/`occasions` tokens to the same lowercase, snake_case
+   convention as every other canonical field (color, material, pattern, …) — the review form's
+   checkboxes previously compared against capitalized display strings (`"Summer"`, `"Work"`) that
+   the AI's output could never have matched even once these fields were populated, which would have
+   silently defeated the "pre-fill seasons/occasions" goal; the checkboxes now render
+   human-readable labels from the canonical tokens instead.
+6. **Garment → wardrobe category taxonomy was missing "Skirts" and "Bags" as their own categories**
+   (skirts were folded into "Bottoms", bags into "Accessories"). Added both as new system
+   categories via `backend/alembic/versions/0014_skirts_and_bags_categories.py` (slugs `skirts`/
+   `bags`, `sort_order` 8/9, appended rather than renumbering the existing 7 to avoid disturbing any
+   existing sort-order assumptions). Skirts still share the "bottom" engine bucket with
+   trousers/jeans/shorts (so the rule-based outfit engine keeps treating them as interchangeable
+   bottoms for recommendation purposes) but now resolve to their own wardrobe category via
+   `category_slug_for(bucket, subtype)`; bags keep their own existing "bag" engine bucket, just
+   pointed at the new `bags` slug instead of `accessories`. **Mobile parity:** mobile has no garment
+   review screen of its own, but it shares the exact same taxonomy module
+   (`mobile/src/components/wardrobe/garmentTaxonomy.ts`, enforced identical to the backend's
+   vocabulary by the existing `tests/mobile/test_taxonomy_parity.py`); mirrored every change there
+   too so that test keeps passing and mobile's copy doesn't silently drift from the new taxonomy.
+
+### Confirmed dead code (not touched, out of scope for this phase)
+
+`backend/app/api/clothing.py`'s `/clothing/analyze-image` endpoint, `GarmentVisionService`
+(`backend/app/ai/garment_analysis/vision_service.py`), and `backend/app/schemas/garment_vision_schema.py`
+are an earlier prototype vision pathway, entirely disconnected from the real pipeline: the router
+is never registered in `app/main.py` (only `clothing_items_router` is), no frontend or mobile code
+calls `/analyze-image`, and its import (`from app.schemas.garment_vision_schema import …`) is
+actually broken — that module path doesn't exist (only `app/ai/schemas/garment_vision_schema.py`
+does) — confirmed it would raise `ImportError` if ever loaded. Not the cause of anything reported;
+left alone since removing unrelated dead code isn't what this phase asked for.
+
+### Model-quality limits observed (2B local model / synthetic-fixture realism, not code bugs)
+
+Running the full 5-fixture eval set surfaced real misclassifications that are **not** explained by
+any of the bugs above and persisted after every fix:
+- `navy_wide_leg_trousers` (plain navy wide-leg trousers) was misread as bucket `top`/subtype
+  `t_shirt` entirely. The flat, two-tone vector silhouette has no visible waistband, leg
+  separation, or body-scale reference — likely a fixture-clarity limit as much as a model limit;
+  worth re-testing with a less schematic fixture or a real reference photo before drawing
+  conclusions about the model itself in Phase 4.
+- `black_leather_biker_jacket` (flat black, no visible grain/sheen) was read as `material: other`
+  and `subtype: jacket` rather than `leather`/`leather_jacket` — reasonable given the fixture has no
+  texture cues at all; a flat illustration can validate shape/color/category judgments but not
+  fine-grained material/texture ones.
+- `red_floral_maxi_dress`: the model got `bucket: dress` right but gave `subtype: skirt` (describing
+  only the dress's lower half) instead of `maxi_dress`, and missed the floral pattern entirely
+  (`pattern: solid`). Because the system has always trusted a specific, recognized subtype over a
+  looser bucket guess (this precedence predates this phase and is unchanged by it), this
+  self-contradictory output landed the item under "Skirts" rather than "Dresses" — the opposite
+  mis-route from the owner's original report, caused by the same underlying 2B-model unreliability,
+  not a flaw in the (now-stricter) mapping logic itself.
+- `denim_aline_midi_skirt` (the owner's reported case) and `white_cotton_button_down_shirt` came
+  back essentially fully correct after the fixes (category, material, color, silhouette, seasons,
+  occasions, style, formality all matched or were reasonable), including the exact detail the owner
+  flagged as missing: `silhouette: a_line`.
+
+**Takeaway for Phase 4's cloud-vs-local model comparison:** category/bucket/color judgments were
+solid for 3 of 5 fixtures and recoverable-by-design for the rest (the new keyword safety net);
+subtype specificity (exact garment shape within a bucket) and fine material/texture judgments are
+where the local 2B model is weakest and where a stronger cloud model should be compared directly —
+`scripts/diagnose_vision_classification.py` and the 5 fixtures in `tests/fixtures/garments/` are
+reusable as-is for that comparison, and should grow toward the ≈20-image eval set Phase 4 calls for.

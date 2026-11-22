@@ -119,6 +119,12 @@ export const PATTERN_DETAILS = ["leopard", "snake", "zebra"] as const;
 export const COLOR_DETAILS = ["camel", "charcoal", "chocolate", "cobalt", "dark_gray", "dusty_pink", "emerald", "espresso", "forest_green", "fuchsia", "lavender", "light_blue", "light_gray", "lilac", "mauve", "mint", "mustard", "pale_yellow", "powder_blue", "royal_blue", "rust", "sage", "sky_blue", "taupe", "terracotta", "turquoise"] as const;
 export const MATERIALS = ["chiffon", "cotton", "crochet", "denim", "jersey", "knit", "leather", "linen", "mesh", "other", "satin", "silk", "suede", "synthetic", "velvet", "wool"] as const;
 export const FITS = ["fitted", "oversized", "regular", "relaxed", "slim"] as const;
+// Shape/cut, distinct from FITS (tightness) — e.g. an A-line skirt is "regular"
+// fit but "a_line" silhouette.
+export const SILHOUETTES = ["a_line", "bodycon", "fit_and_flare", "flared", "pencil", "pleated", "regular", "shift", "straight", "wrap"] as const;
+export const STYLES = ["bohemian", "classic", "edgy", "glam", "minimalist", "old_money", "romantic", "sporty", "streetwear"] as const;
+export const SEASONS = ["all_season", "fall", "spring", "summer", "winter"] as const;
+export const OCCASIONS = ["casual", "everyday", "evening", "formal", "travel", "work"] as const;
 export const SLEEVES = ["long", "short", "sleeveless", "three_quarter"] as const;
 export const NECKLINES = ["collar", "crew", "scoop", "turtleneck", "v_neck"] as const;
 export const HEEL_CATEGORIES = ["block", "flat", "kitten", "stiletto", "wedge"] as const;
@@ -187,7 +193,7 @@ export const BUCKET_TO_CATEGORY_SLUG: Record<string, string> = {
   "dress": "dresses",
   "outer": "outerwear",
   "shoe": "shoes",
-  "bag": "accessories",
+  "bag": "bags",
   "belt": "accessories",
   "scarf": "accessories",
   "jewelry": "accessories",
@@ -196,6 +202,18 @@ export const BUCKET_TO_CATEGORY_SLUG: Record<string, string> = {
   "sunglasses": "accessories",
   "other": "accessories"
 };
+
+// Skirts share the "bottom" engine bucket with trousers/jeans/shorts, but get
+// their own wardrobe category, separate from "Bottoms". Mirrors
+// backend/app/ai/styling/garment_vocab.py's category_slug_for.
+export const SKIRT_SUBTYPES: readonly string[] = ["mini_skirt", "midi_skirt", "maxi_skirt", "skirt"];
+
+export function categorySlugFor(bucket: string | null | undefined, subtype: string | null | undefined): string | null {
+  if (bucket === "bottom" && subtype && SKIRT_SUBTYPES.includes(subtype)) {
+    return "skirts";
+  }
+  return BUCKET_TO_CATEGORY_SLUG[bucket ?? ""] ?? null;
+}
 
 export const SNAPSHOT_KEYS = [
   "engine_bucket",
@@ -232,6 +250,7 @@ export type GarmentEditFields = {
   pattern_detail?: string | null;
   material?: string | null;
   fit?: string | null;
+  silhouette?: string | null;
   length?: string | null;
   sleeve_length?: string | null;
   neckline?: string | null;
@@ -267,6 +286,7 @@ export function visibleEditFields(bucket: string | null | undefined): Set<string
   }
   if (bucket === "top" || bucket === "bottom" || bucket === "dress" || bucket === "outer") {
     fields.add("fit");
+    fields.add("silhouette");
   }
   if (bucket === "shoe") {
     fields.add("heel_category");
@@ -287,6 +307,7 @@ export function applyBucketFieldRules(values: GarmentEditFields): GarmentEditFie
   }
   if (bucket !== "top" && bucket !== "bottom" && bucket !== "dress" && bucket !== "outer") {
     next.fit = null;
+    next.silhouette = null;
   }
   const subtype = typeof next.subcategory === "string" ? next.subcategory : null;
   if (!subtypeAllowed(bucket, subtype)) {

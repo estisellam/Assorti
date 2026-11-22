@@ -301,7 +301,9 @@ def test_material_and_footwear_normalization() -> None:
     assert meta.shoe_type == "slingback"
     assert meta.heel_category == "flat"
     assert meta.material == "crochet"
-    assert meta.field_confidence["material"] <= 0.55
+    # No confidence was reported for material here (Phase 3.5x): the parser must
+    # not fabricate one, rather than showing the user a misleading fixed number.
+    assert meta.field_confidence.get("material") is None
 
 
 def test_cardigan_maps_to_outer() -> None:

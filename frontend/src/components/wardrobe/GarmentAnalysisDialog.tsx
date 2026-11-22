@@ -1,24 +1,27 @@
 import { useEffect, useState } from "react";
 
-import type { Category } from "../../types/category";
 import type { ClothingItem, GarmentFashionMetadata } from "../../types/clothingItem";
 import { resolveMediaUrl } from "../../utils/imageUrl";
 import {
   COLORS,
   FITS,
   MATERIALS,
+  OCCASIONS,
   PATTERNS,
   REVIEW_BUCKETS,
+  SEASONS,
+  SILHOUETTES,
+  STYLES,
   SUBTYPES,
   applyBucketFieldRules,
   reconcileForBucket,
+  visibleEditFields,
 } from "./garmentTaxonomy";
 import styles from "./GarmentAnalysisDialog.module.css";
 
 type Props = {
   item: ClothingItem;
   items: ClothingItem[];
-  categories: Category[];
   busy?: boolean;
   error?: string | null;
   onClose: () => void;
@@ -28,10 +31,7 @@ type Props = {
   onManualEdit?: (item: ClothingItem) => void;
 };
 
-const SEASONS = ["Spring", "Summer", "Fall", "Winter", "All season"];
-const OCCASIONS = ["Everyday", "Work", "Evening", "Formal", "Travel", "Weekend"];
-
-export function GarmentAnalysisDialog({ item, items, categories, busy = false, error, onClose, onConfirm, onReanalyze, onDelete, onManualEdit }: Props) {
+export function GarmentAnalysisDialog({ item, items, busy = false, error, onClose, onConfirm, onReanalyze, onDelete, onManualEdit }: Props) {
   const [metadata, setMetadata] = useState<GarmentFashionMetadata>(item.fashion_metadata ?? {});
   const [phase, setPhase] = useState(item.analysis_status ?? "pending");
   const [localError, setLocalError] = useState<string | null>(null);
@@ -54,6 +54,10 @@ export function GarmentAnalysisDialog({ item, items, categories, busy = false, e
   function toggleList(key: "secondary_colors" | "suitable_seasons" | "occasions", value: string) {
     const current = metadata[key] ?? [];
     update(key, (current.includes(value) ? current.filter((entry) => entry !== value) : [...current, value]) as never);
+  }
+
+  function setStyle(value: string | null) {
+    update("style_profiles", value ? [{ value: value.replaceAll("_", " "), confidence: 0.6 }] : []);
   }
 
   async function confirm() {
@@ -122,11 +126,15 @@ export function GarmentAnalysisDialog({ item, items, categories, busy = false, e
               <label className={styles.field}>Pattern<select aria-label="Pattern" onChange={(event) => update("pattern", event.target.value || null)} value={metadata.pattern ?? ""}><option value="">Choose pattern</option>{PATTERNS.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select>{confidenceHint("pattern")}</label>
               <label className={styles.field}>Material<select aria-label="Material" onChange={(event) => update("material", event.target.value || null)} value={metadata.material ?? ""}><option value="">Choose material</option>{MATERIALS.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select>{confidenceHint("material")}</label>
               <label className={styles.field}>Fit<select aria-label="Fit" onChange={(event) => update("fit", event.target.value || null)} value={metadata.fit ?? ""}><option value="">Choose fit</option>{FITS.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select>{confidenceHint("fit")}</label>
-              <label className={styles.field}>Wardrobe category<select aria-label="Wardrobe category" onChange={(event) => update("category", event.target.value || null)} value={metadata.category ?? ""}><option value="">Choose category</option>{categories.map((value) => <option key={value.id} value={value.slug}>{value.name}</option>)}</select></label>
+              {bucket && visibleEditFields(bucket).has("silhouette") ? (
+                <label className={styles.field}>Silhouette<select aria-label="Silhouette" onChange={(event) => update("silhouette", event.target.value || null)} value={metadata.silhouette ?? ""}><option value="">Choose silhouette</option>{SILHOUETTES.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select>{confidenceHint("silhouette")}</label>
+              ) : null}
+              <label className={styles.field}>Style<select aria-label="Style" onChange={(event) => setStyle(event.target.value || null)} value={metadata.style_profiles?.[0]?.value.replaceAll(" ", "_") ?? ""}><option value="">Choose style</option>{STYLES.map((value) => <option key={value} value={value}>{label(value)}</option>)}</select></label>
+              <label className={styles.field}>Formality<select aria-label="Formality" onChange={(event) => update("formality_score", event.target.value ? Number(event.target.value) : null)} value={metadata.formality_score ?? ""}><option value="">Choose formality</option>{FORMALITY_LEVELS.map((value) => <option key={value} value={value}>{value} · {formalityLabel(value)}</option>)}</select></label>
             </div>
-            <fieldset className={styles.choices}><legend>Secondary colors</legend>{COLORS.map((value) => <label key={value}><input checked={(metadata.secondary_colors ?? []).includes(value)} onChange={() => toggleList("secondary_colors", value)} type="checkbox" />{label(value)}</label>)}</fieldset>
-            <fieldset className={styles.choices}><legend>Suitable seasons</legend>{SEASONS.map((value) => <label key={value}><input checked={(metadata.suitable_seasons ?? []).includes(value)} onChange={() => toggleList("suitable_seasons", value)} type="checkbox" />{value}</label>)}</fieldset>
-            <fieldset className={styles.choices}><legend>Occasions</legend>{OCCASIONS.map((value) => <label key={value}><input checked={(metadata.occasions ?? []).includes(value)} onChange={() => toggleList("occasions", value)} type="checkbox" />{value}</label>)}</fieldset>
+            <fieldset className={styles.chips}><legend>Secondary colors</legend><div className={styles.chipRow}>{COLORS.map((value) => <button aria-pressed={(metadata.secondary_colors ?? []).includes(value)} className={styles.chip} key={value} onClick={() => toggleList("secondary_colors", value)} type="button">{label(value)}</button>)}</div></fieldset>
+            <fieldset className={styles.choices}><legend>Suitable seasons</legend>{SEASONS.map((value) => <label key={value}><input checked={(metadata.suitable_seasons ?? []).includes(value)} onChange={() => toggleList("suitable_seasons", value)} type="checkbox" />{label(value)}</label>)}</fieldset>
+            <fieldset className={styles.choices}><legend>Occasions</legend>{OCCASIONS.map((value) => <label key={value}><input checked={(metadata.occasions ?? []).includes(value)} onChange={() => toggleList("occasions", value)} type="checkbox" />{label(value)}</label>)}</fieldset>
             {localError || error ? <p className={styles.error} role="alert">{localError ?? error}</p> : null}
             <div className={styles.actions}><button className={styles.secondary} disabled={busy} onClick={() => void reanalyze()} type="button">Reanalyze</button>{duplicate ? <button className={styles.secondary} disabled={busy} onClick={() => setMetadata((current) => ({ ...current, possible_duplicate_item_id: null }))} type="button">Keep anyway</button> : null}<button className={styles.primary} disabled={busy} onClick={() => void confirm()} type="button">{busy ? "Saving…" : "Confirm and save"}</button></div>
           </div>
@@ -138,4 +146,14 @@ export function GarmentAnalysisDialog({ item, items, categories, busy = false, e
 
 function label(value: string): string {
   return value.replaceAll("_", " ").replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
+const FORMALITY_LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+function formalityLabel(value: number): string {
+  if (value <= 2) return "loungewear";
+  if (value <= 4) return "casual";
+  if (value <= 6) return "smart casual";
+  if (value <= 8) return "formal";
+  return "black tie";
 }

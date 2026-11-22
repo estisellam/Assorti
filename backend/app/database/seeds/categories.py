@@ -59,6 +59,22 @@ CATEGORIES = [
         "sort_order": 7,
         "is_system": True,
     },
+    {
+        "id": UUID("11111111-1111-4111-8111-111111111108"),
+        "name": "Skirts",
+        "slug": "skirts",
+        "icon": "skirt",
+        "sort_order": 8,
+        "is_system": True,
+    },
+    {
+        "id": UUID("11111111-1111-4111-8111-111111111109"),
+        "name": "Bags",
+        "slug": "bags",
+        "icon": "bag",
+        "sort_order": 9,
+        "is_system": True,
+    },
 ]
 
 DEFAULT_CATEGORY_ID = CATEGORIES[0]["id"]

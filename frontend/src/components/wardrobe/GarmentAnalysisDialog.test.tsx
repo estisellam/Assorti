@@ -1,20 +1,20 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { Category } from "../../types/category";
 import type { ClothingItem } from "../../types/clothingItem";
 import { GarmentAnalysisDialog } from "./GarmentAnalysisDialog";
 
-const category: Category = { id: "category-1", name: "Tops", slug: "tops", icon: null, sort_order: 1, is_system: true, created_at: "2026-01-01" };
+afterEach(cleanup);
+
 const suggested = {
   id: "item-1", name: "New item", category_id: "category-1", category_name: "Tops", image_path: null,
   color: null, brand: null, size: null, season: null, occasion: null, notes: null,
   is_favorite: false, created_at: "2026-01-01", updated_at: "2026-01-01", analysis_status: "pending_review", review_needed: true,
-  fashion_metadata: { engine_bucket: "top", subcategory: "blouse", primary_color: "blue", pattern: "solid", material: "cotton", fit: "regular", suitable_seasons: ["Summer"], occasions: ["Work"], field_confidence: { primary_color: 0.91 } },
+  fashion_metadata: { engine_bucket: "top", subcategory: "blouse", primary_color: "blue", pattern: "solid", material: "cotton", fit: "regular", suitable_seasons: ["summer"], occasions: ["work"], field_confidence: { primary_color: 0.91 } },
 } satisfies ClothingItem;
 
 function renderDialog(item: ClothingItem, items = [item], handlers = {}) {
-  return render(<GarmentAnalysisDialog item={item} items={items} categories={[category]} onClose={vi.fn()} onConfirm={vi.fn().mockResolvedValue(undefined)} onReanalyze={vi.fn().mockResolvedValue(undefined)} onDelete={vi.fn().mockResolvedValue(undefined)} {...handlers} />);
+  return render(<GarmentAnalysisDialog item={item} items={items} onClose={vi.fn()} onConfirm={vi.fn().mockResolvedValue(undefined)} onReanalyze={vi.fn().mockResolvedValue(undefined)} onDelete={vi.fn().mockResolvedValue(undefined)} {...handlers} />);
 }
 
 describe("GarmentAnalysisDialog", () => {
@@ -22,7 +22,7 @@ describe("GarmentAnalysisDialog", () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined);
     const { rerender } = renderDialog({ ...suggested, analysis_status: "queued", fashion_metadata: null }, undefined, { onConfirm });
     expect(screen.getByText("Your photo is queued for analysis.")).toBeTruthy();
-    rerender(<GarmentAnalysisDialog item={suggested} items={[suggested]} categories={[category]} onClose={vi.fn()} onConfirm={onConfirm} onReanalyze={vi.fn()} onDelete={vi.fn()} />);
+    rerender(<GarmentAnalysisDialog item={suggested} items={[suggested]} onClose={vi.fn()} onConfirm={onConfirm} onReanalyze={vi.fn()} onDelete={vi.fn()} />);
     fireEvent.change(screen.getByLabelText("Primary color"), { target: { value: "red" } });
     fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
     expect(await screen.findByText("Garment details saved to your wardrobe.")).toBeTruthy();
@@ -48,5 +48,40 @@ describe("GarmentAnalysisDialog", () => {
     expect(screen.getByText("Blue blouse · Tops")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Keep anyway" }));
     expect(screen.getByText(/check the suggested details/i)).toBeTruthy();
+  });
+
+  it("toggles secondary colors through the compact chip picker and includes it on confirm", async () => {
+    const onConfirm = vi.fn().mockResolvedValue(undefined);
+    renderDialog(suggested, undefined, { onConfirm });
+    const chip = screen.getByRole("button", { name: "Navy" });
+    expect(chip.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(chip);
+    expect(chip.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));
+    expect(await screen.findByText("Garment details saved to your wardrobe.")).toBeTruthy();
+    expect(onConfirm).toHaveBeenCalledWith(suggested, expect.objectContaining({ secondary_colors: ["navy"] }));
+  });
+
+  it("pre-fills and lets the owner edit silhouette, style and formality", () => {
+    const withTaxonomy = {
+      ...suggested,
+      fashion_metadata: {
+        ...suggested.fashion_metadata,
+        silhouette: "a_line",
+        style_profiles: [{ value: "old money", confidence: 0.6 }],
+        formality_score: 5,
+      },
+    };
+    renderDialog(withTaxonomy);
+    expect((screen.getByLabelText("Silhouette") as HTMLSelectElement).value).toBe("a_line");
+    expect((screen.getByLabelText("Style") as HTMLSelectElement).value).toBe("old_money");
+    expect((screen.getByLabelText("Formality") as HTMLSelectElement).value).toBe("5");
+    fireEvent.change(screen.getByLabelText("Style"), { target: { value: "minimalist" } });
+    expect((screen.getByLabelText("Style") as HTMLSelectElement).value).toBe("minimalist");
+  });
+
+  it("does not show Silhouette for buckets where it does not apply", () => {
+    renderDialog({ ...suggested, fashion_metadata: { ...suggested.fashion_metadata, engine_bucket: "bag" } });
+    expect(screen.queryByLabelText("Silhouette")).toBeNull();
   });
 });

@@ -15,7 +15,7 @@ import {
 } from "../hooks/useWardrobeData";
 import { routes } from "../routes/paths";
 import { getApiErrorMessage } from "../services/http";
-import { BUCKET_TO_CATEGORY_SLUG } from "../components/wardrobe/garmentTaxonomy";
+import { categorySlugFor } from "../components/wardrobe/garmentTaxonomy";
 import type { ClothingItem, ClothingItemPayload } from "../types/clothingItem";
 import styles from "./WardrobePage.module.css";
 
@@ -157,7 +157,7 @@ export function WardrobePage() {
     setAnalysisBusy(true);
     setMutationError(null);
     try {
-      const predictedCategorySlug = BUCKET_TO_CATEGORY_SLUG[metadata.engine_bucket ?? ""] ?? metadata.category;
+      const predictedCategorySlug = categorySlugFor(metadata.engine_bucket, metadata.subcategory);
       await updateItem(item.id, {
         name: metadata.display_name || item.name || "New item",
         category_id: categories.find((category) => category.slug === predictedCategorySlug)?.id ?? item.category_id,
@@ -271,7 +271,6 @@ export function WardrobePage() {
         <GarmentAnalysisDialog
           item={analysisItem}
           items={items}
-          categories={categories}
           busy={analysisBusy}
           error={mutationError}
           onClose={() => setAnalysisItem(null)}

@@ -46,10 +46,9 @@ from app.ai.styling.image_processor import (
     save_image_variants,
 )
 from app.ai.styling.garment_vocab import (
-    BUCKET_TO_CATEGORY_SLUG,
+    category_slug_for,
     canonicalize_edit_tokens,
     display_name_en,
-    normalize_engine_bucket,
     pattern_detail_allowed,
     subtype_allowed,
 )
@@ -356,7 +355,9 @@ class ClothingItemService:
                 pattern_detail=metadata.pattern_detail,
             )
             metadata = metadata.model_copy(update=extra)
-            category_id = self._category_id_for_bucket(user_id, metadata.engine_bucket)
+            category_id = self._category_id_for_bucket(
+                user_id, metadata.engine_bucket, metadata.subcategory
+            )
             scene = metadata.scene_type
             status = analyzed.analysis_status
             if scene in {"multiple_garments", "worn_outfit"}:
@@ -619,7 +620,9 @@ class ClothingItemService:
             "analysis_status": "confirmed",
             "name": display,
         }
-        mapped_category = self._category_id_for_bucket(user.id, metadata.engine_bucket)
+        mapped_category = self._category_id_for_bucket(
+            user.id, metadata.engine_bucket, metadata.subcategory
+        )
         if mapped_category:
             updates["category_id"] = mapped_category
         if metadata.primary_color:
@@ -871,8 +874,10 @@ class ClothingItemService:
             )
             return self._event_store.load_clothing_aggregate(item_id)
 
-    def _category_id_for_bucket(self, user_id: UUID, bucket: str | None) -> UUID | None:
-        slug = BUCKET_TO_CATEGORY_SLUG.get(normalize_engine_bucket(bucket) or "")
+    def _category_id_for_bucket(
+        self, user_id: UUID, bucket: str | None, subtype: str | None = None
+    ) -> UUID | None:
+        slug = category_slug_for(bucket, subtype)
         if not slug:
             return None
         for category in self._category_repository.list_accessible_by_user(user_id):

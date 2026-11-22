@@ -39,12 +39,14 @@ export interface GarmentFashionMetadata {
   material?: string | null;
   texture?: string | null;
   fit?: string | null;
+  silhouette?: string | null;
   length?: string | null;
   sleeve_length?: string | null;
   neckline?: string | null;
   style_profiles?: Array<{ value: string; confidence: number }>;
   suitable_seasons?: string[];
   occasions?: string[];
+  formality_score?: number | null;
   initial_prediction?: Record<string, unknown> | null;
   [key: string]: unknown;
 }

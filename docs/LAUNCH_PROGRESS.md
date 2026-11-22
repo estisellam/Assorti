@@ -26,6 +26,10 @@ Branch: `beta-launch`.
     two parts:
     - [x] Phase 3.5b-1 — Main/home (dashboard) screen, including the new main-screen figure, plus
       login and register screens.
+    - [x] Phase 3.5x — Garment classification quality (inserted ahead of 3.5b-2 by owner request;
+      see its own session log entry below). Owner bug report: a denim A-line midi skirt classified
+      with Subtype "Maxi Skirt", Wardrobe category "Dresses", material at a fabricated 45%
+      confidence, and seasons/occasions/secondary colors left empty.
     - [ ] Phase 3.5b-2 — Wardrobe, analysis/review, outfits, stylist, and profile screens.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
     phone/tablet/laptop widths, basic accessibility, before/after screenshots in
@@ -539,3 +543,95 @@ figure:**
    and selecting a value should still filter the dashboard's categories/outfits as before.
 5. Log out and check the Login and Register screens — both should look unchanged (same layout and
    colors), confirming the font-token swap was visual-neutral.
+
+### Session 1 — Phase 3.5x — 2026-11-22
+
+Owner reported a real classification bug (a denim A-line midi skirt showing Subtype "Maxi Skirt",
+Wardrobe category "Dresses", material at a fabricated 45% confidence, and seasons/occasions/
+secondary colors all empty) and asked to pause Phase 3.5b-2, insert this phase ahead of it, and
+diagnose before fixing. Full root-cause breakdown, model-quality-vs-code-bug distinctions, and the
+new "Skirts"/"Bags" category decision are in `docs/OWNER_DECISIONS.md` ("Phase 3.5x"); this entry
+summarizes what changed and how to test it.
+
+**Phase 3.5x (done)**
+- **Diagnosis tooling** (new, reusable for Phase 4's eval set): `scripts/generate_synthetic_garments.py`
+  draws 5 original, non-photographic garment fixtures with Pillow into `tests/fixtures/garments/`
+  (a denim A-line midi skirt matching the report, a red floral maxi dress, a black leather biker
+  jacket, a white cotton button-down shirt, navy wide-leg trousers), each with a hand-authored
+  ground-truth `manifest.json` entry. `scripts/diagnose_vision_classification.py` runs the real
+  `GarmentAnalyzer` against each fixture through the real local `qwen3-vl:2b-instruct` model (no
+  mocks) and prints, side by side: the exact prompt sent, the raw model JSON, the normalized
+  `fashion_metadata`, what the review form would pre-fill, and a ground-truth diff.
+- **Root-caused and fixed 6 distinct bugs** (full detail in OWNER_DECISIONS.md): (1) the web
+  review form's "Wardrobe category" dropdown and `WardrobePage.handleConfirmAnalysis` both trusted
+  a stray, never-requested `metadata.category` field as a fallback instead of the authoritative,
+  validated `engine_bucket`; removed that dropdown and the fallback, replaced with a shared
+  `categorySlugFor`/`category_slug_for` helper (frontend + backend); (2) a skirt could still map to
+  "Dresses" when the model's subtype text didn't exactly match the controlled vocabulary — added
+  `keyword_bucket_override()`, a hard pre-vocabulary safety net (`garment_vocab.py`); (3) material
+  confidence was a fabricated constant 45% whenever the model didn't self-report one — stopped
+  synthesizing it, a real self-reported value is still capped at 55%; (4) "silhouette" (e.g.
+  A-line) could never be produced — the prompt never asked for it and the field was wrongly
+  normalized against the `FITS` (tightness) vocabulary instead of a real shape vocabulary — added a
+  `SILHOUETTES` vocab and prompt key; (5) seasons/occasions/style/formality were never requested
+  from the model at all, and the seasons/occasions tokens the review form compared against didn't
+  even match the casing the AI could ever produce — added all 4 to the prompt and canonicalized the
+  season/occasion tokens; (6) "Skirts" and "Bags" were folded into "Bottoms"/"Accessories" with no
+  way to separate them — added as new system categories
+  (`backend/alembic/versions/0014_skirts_and_bags_categories.py`), with `category_slug_for`
+  special-casing skirt subtypes within the shared "bottom" engine bucket (keeping the outfit
+  engine's bottoms-are-interchangeable behavior) and bags getting their own slug. Mirrored every
+  taxonomy change into `mobile/src/components/wardrobe/garmentTaxonomy.ts` to keep the existing
+  `tests/mobile/test_taxonomy_parity.py` green (mobile has no garment review screen of its own, but
+  shares this exact vocabulary module).
+- **Review form UX** (`GarmentAnalysisDialog.tsx`): added Silhouette (hidden for buckets where it
+  doesn't apply, same rule as Fit), Style, and Formality fields, all pre-filled from analysis like
+  every other field; replaced the 25-checkbox secondary-colors grid with a compact row of toggle
+  chips (same underlying data, just denser/scannable); confidence badges stay the existing subtle
+  "Low confidence · NN%" treatment, now only shown when a real confidence exists.
+- Confirmed `backend/app/api/clothing.py`'s `/clothing/analyze-image` + `GarmentVisionService` is
+  dead, unregistered legacy code (confirmed via `main.py`'s router list and a broken import) —
+  unrelated to the real pipeline, left untouched as out of scope for this phase.
+- Tests added: backend — `tests/ai/test_garment_vocab.py` (9 tests: `category_slug_for`'s
+  skirts/bags routing, `keyword_bucket_override`, `infer_engine_bucket`'s skirt-safety-net
+  regression), 4 new cases in `tests/ai/test_garment_analyzer.py` (the exact owner-shaped
+  bucket="dress"+out-of-vocab-subtype regression resolves to "bottom"; material confidence is
+  absent rather than fabricated when omitted; a real reported material confidence is still capped
+  at 0.55; silhouette/seasons/occasions/style/formality all parse end-to-end from one payload), and
+  one corrected assertion in `tests/ai/test_garment_analysis_contract.py` that had encoded the old
+  fabricated-confidence behavior as "expected" (not a weakened test — tightened to the correct
+  invariant). Frontend — `garmentTaxonomy.test.ts` (4 tests for `categorySlugFor`), 3 new
+  `GarmentAnalysisDialog.test.tsx` cases (chip toggle reaches `onConfirm`, silhouette/style/
+  formality pre-fill and edit, silhouette hidden for an inapplicable bucket) plus added the missing
+  `afterEach(cleanup)` this test file lacked (a pre-existing gap that caused cross-test DOM
+  collisions once multiple tests queried the same field labels).
+- Suite results: backend full suite `1495 passed, 31 skipped` (up from 1481); `ruff check
+  backend/app/cqrs tests/cqrs --ignore E501` clean; frontend `npx vitest run --reporter=dot` →
+  `18 files / 67 passed` (7 new); `npm run build` (tsc -b + vite build) clean; mobile `npx tsc
+  --noEmit` clean. `gitleaks protect --staged` found no leaks. Alembic migration 0014 verified both
+  directions (`upgrade head` then `downgrade -1`) against a throwaway SQLite DB.
+- Live-verified against the real local backend/Ollama (`qwen3-vl:2b-instruct`, no mocks), twice:
+  once before any fix (confirmed the exact symptom shape: fake 45% material confidence, empty
+  seasons/occasions/style/formality, and a fragile bucket resolution that only avoided "Dresses" by
+  luck of an exact subtype match) and once after, across all 5 fixtures. The owner's exact reported
+  shape (denim A-line midi skirt) now returns: category "Skirts" (not "Dresses"), `silhouette:
+  a_line`, correct material/color, and populated seasons/occasions/style/formality. Full
+  model-quality-vs-bug breakdown (what still doesn't classify perfectly, and why that's a model/
+  fixture limit rather than a pipeline bug) is in `docs/OWNER_DECISIONS.md`.
+
+**Manual test checklist for the owner (web, local dev, with a local Ollama vision model running):**
+1. Upload a skirt photo (any length/cut) and let it analyze. The review form's "Garment category"
+   should show "Bottom", never "Dress"; after confirming, the item should appear on the Wardrobe
+   page filed under the new **Skirts** category (not Dresses, not Bottoms).
+2. In that same review form, check the new **Silhouette**, **Style**, and **Formality** dropdowns
+   appear (for a skirt/top/dress/outerwear item) and are pre-filled when the analysis suggested a
+   value; edit each and confirm — reload the item and check the edits stuck.
+3. Check **Secondary colors** now renders as a compact row of toggle chips instead of a tall
+   checkbox grid; click a few, confirm, reload, and check the selection persisted.
+4. Check **Suitable seasons** and **Occasions** checkboxes — for a new analyzed item, see if the AI
+   pre-filled any of them (depends on the model's guess; may legitimately be empty for an ambiguous
+   garment, but should no longer be *unconditionally* empty).
+5. Upload a bag photo — confirm it files under the new **Bags** category, not Accessories.
+6. Run `python scripts/diagnose_vision_classification.py` locally (needs Ollama running with
+   `qwen3-vl:2b-instruct`) any time a classification looks wrong — it prints the exact prompt, raw
+   model output, normalized metadata, and review-form pre-fill for all 5 fixtures in one pass.

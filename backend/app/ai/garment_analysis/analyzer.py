@@ -30,10 +30,14 @@ from app.ai.styling.garment_vocab import (
     NECKLINES,
     COLOR_DETAILS,
     PATTERN_DETAILS,
+    OCCASIONS,
     PATTERNS,
     PATTERN_SCALES,
     SCENE_TYPES,
+    SEASONS,
+    SILHOUETTES,
     SLEEVES,
+    STYLES,
     SUBTYPES,
     TEXTURES,
     default_layer_role,
@@ -48,15 +52,15 @@ from app.models.clothing_item import ClothingItem
 
 logger = logging.getLogger(__name__)
 
-VISION_PROMPT_VERSION = "v5-visible-attributes"
+VISION_PROMPT_VERSION = "v6-full-taxonomy"
 
 _ANALYSIS_PROMPT = """Garment-only analysis. Ignore faces, people, children, documents, rooms, and identity.
 Do not infer race, health, religion, age, or other sensitive traits. No face recognition.
 Minified JSON object only. No markdown. No prose. Visual facts only.
-Use null if unseen. Never copy this text. Never invent. Only listed keys. One token per field.
+Use null if unseen. Never copy this text. Never invent. Only listed keys. One token per field unless marked array.
 scene: single_garment|product_screenshot|worn_outfit|multiple_garments|uncertain
 bucket: top|bottom|dress|shoe|outer|bag|belt|scarf|jewelry|hat|watch|sunglasses|other
-subtype: t_shirt|shirt|blouse|tank|camisole|crop_top|polo|sweater|hoodie|vest|bodysuit|tunic|jeans|trousers|wide_leg_trousers|leggings|shorts|mini_skirt|midi_skirt|maxi_skirt|slip_dress|shirt_dress|mini_dress|midi_dress|maxi_dress|sneaker|loafer|boot|ankle_boot|heel|pump|flat|sandal|mule|slide|blazer|jacket|denim_jacket|leather_jacket|coat|trench|overshirt|cardigan|tote|shoulder_bag|crossbody|clutch|backpack|bucket_bag|socks|ankle_socks|crew_socks|knee_high_socks|tights|pantyhose|stockings|hosiery|gloves|hair_clip|headband|waist_belt|chain_belt|scarf|shawl|stole|necklace|earrings|bracelet|ring|brooch|cap|beanie|beret|sun_hat|watch|sunglasses
+subtype: t_shirt|shirt|blouse|tank|camisole|crop_top|polo|sweater|hoodie|vest|bodysuit|tunic|jeans|trousers|wide_leg_trousers|leggings|shorts|skirt|mini_skirt|midi_skirt|maxi_skirt|slip_dress|shirt_dress|mini_dress|midi_dress|maxi_dress|sneaker|loafer|boot|ankle_boot|heel|pump|flat|sandal|mule|slide|blazer|jacket|denim_jacket|leather_jacket|coat|trench|overshirt|cardigan|tote|shoulder_bag|crossbody|clutch|backpack|bucket_bag|socks|ankle_socks|crew_socks|knee_high_socks|tights|pantyhose|stockings|hosiery|gloves|hair_clip|headband|waist_belt|chain_belt|scarf|shawl|stole|necklace|earrings|bracelet|ring|brooch|cap|beanie|beret|sun_hat|watch|sunglasses
 color: black|white|ivory|gray|navy|beige|brown|olive|blush|red|pink|blue|green|gold|silver|burgundy|cream|purple|yellow|orange|teal
 color_detail: mint|sage|forest_green|emerald|light_blue|sky_blue|powder_blue|cobalt|royal_blue|charcoal|light_gray|dark_gray|dusty_pink|fuchsia|lavender|lilac|mauve|mustard|pale_yellow|rust|terracotta|taupe|camel|chocolate|espresso|turquoise, only if clearly visible, else null
 secondary_colors: array of additional visible color families; exclude background, skin, shadows and lighting highlights
@@ -70,11 +74,16 @@ sleeve: sleeveless|short|three_quarter|long
 neckline: crew|v_neck|scoop|turtleneck|collar
 length: cropped|mini|midi|maxi|ankle|full|crew|knee_high|thigh_high only when visible
 fit: slim|regular|oversized
+silhouette: a_line|pencil|straight|flared|wrap|pleated|bodycon|shift|fit_and_flare|regular, shape/cut only when visually clear, else null
+seasons: array from summer|winter|spring|fall|all_season; best guess from fabric weight/weave, else []
+occasions: array from casual|work|formal|evening|everyday|travel; best guess from style/formality, else []
+style: minimalist|classic|romantic|edgy|streetwear|old_money|bohemian|sporty|glam, single best guess, else null
+formality: integer 1-10, 1=loungewear 10=black-tie, best guess from fabric/cut, else null
 shoe: sneaker|loafer|boot|heel|flat|sandal|mule|slingback
 heel: flat|block|stiletto|kitten|wedge
-conf: 0-1 floats for bucket,color,heel. Omit if unknown.
+conf: object with 0-1 floats keyed by bucket,color,heel,material (e.g. {"bucket":0.9}). Omit keys you are unsure of.
 accents: extra visible colors from the color list only, or omit
-Cues: mule=open back; slingback=heel strap; cardigan/jacket/coat=outer; socks/tights/hosiery/gloves=other, never bottom or shoe. Never infer denier, fiber composition, warmth or brand from appearance. Omit unsupported attributes.
+Cues: mule=open back; slingback=heel strap; cardigan/jacket/coat=outer; socks/tights/hosiery/gloves=other, never bottom or shoe. Skirts are never dresses, even when flared/A-line. Never infer denier, fiber composition, warmth or brand from appearance. Omit unsupported attributes.
 """
 
 class VisionResponseTruncatedError(RuntimeError):
@@ -266,6 +275,14 @@ class GarmentAnalyzer:
                     )
                 elif isinstance(entry, str) and entry.strip():
                     style_profiles.append(ScoredValue(value=entry.strip(), confidence=0.7))
+        if not style_profiles:
+            single_style = normalize_token(
+                reject_placeholder(_label(payload.get("style"))), STYLES
+            )
+            if single_style:
+                style_profiles.append(
+                    ScoredValue(value=single_style.replace("_", " "), confidence=0.6)
+                )
 
         field_confidence = _confidence_map(
             payload.get("conf") or payload.get("confidence") or payload.get("field_confidence")
@@ -281,10 +298,11 @@ class GarmentAnalyzer:
         heel_conf = field_confidence.get("heel_category")
         if heel_category is not None and heel_conf is not None and heel_conf < 0.5:
             heel_category = None
+        # Material-from-image is inherently less reliable than color/bucket, so cap
+        # a model-reported confidence — but never synthesize one out of thin air;
+        # a fabricated flat number is worse than showing no confidence at all.
         if "material" in field_confidence:
             field_confidence["material"] = min(field_confidence["material"], 0.55)
-        elif _optional_str(payload.get("material")):
-            field_confidence["material"] = 0.45
 
         raw_bucket = _label(_first(payload, "engine_bucket", "bucket", "category"))
         raw_subtype = reject_placeholder(_label(_first(payload, "subcategory", "subtype")))
@@ -322,6 +340,7 @@ class GarmentAnalyzer:
             subtype=subcategory,
             shoe_type=shoe_type,
             bag_type=bag_type,
+            raw_text_hints=(raw_bucket, raw_subtype),
         )
         layer_role = normalize_token(_optional_str(payload.get("layer_role")), LAYER_ROLES)
         layer_role = layer_role or default_layer_role(bucket=engine_bucket, subtype=subcategory)
@@ -350,7 +369,7 @@ class GarmentAnalyzer:
             material=normalize_token(_optional_str(payload.get("material")), MATERIALS),
             texture=normalize_token(_optional_str(payload.get("texture")), TEXTURES),
             layer_role=layer_role,
-            silhouette=normalize_token(_optional_str(payload.get("silhouette")), FITS),
+            silhouette=normalize_token(_optional_str(payload.get("silhouette")), SILHOUETTES),
             fit=normalize_token(_optional_str(payload.get("fit")), FITS),
             length=normalize_token(_optional_str(payload.get("length")), LENGTHS),
             sleeve_length=normalize_token(
@@ -364,9 +383,11 @@ class GarmentAnalyzer:
             bag_type=bag_type,
             jewelry_type=_optional_str(payload.get("jewelry_type")),
             style_profiles=style_profiles,
-            suitable_seasons=_string_list(payload.get("suitable_seasons")),
+            suitable_seasons=_canonical_list(
+                _first(payload, "suitable_seasons", "seasons"), SEASONS
+            ),
             temperature_suitability=_string_list(payload.get("temperature_suitability")),
-            occasions=_string_list(payload.get("occasions")),
+            occasions=_canonical_list(payload.get("occasions"), OCCASIONS),
             color_temperature=_optional_str(payload.get("color_temperature")),
             brightness=_optional_str(payload.get("brightness")),
             saturation=_optional_str(payload.get("saturation")),
@@ -502,6 +523,21 @@ def _string_list(value: object) -> list[str]:
     if not isinstance(value, list):
         return []
     return [str(entry).strip() for entry in value if str(entry).strip()]
+
+
+def _canonical_list(value: object, allowed: frozenset[str]) -> list[str]:
+    """Normalize a list-ish vision field against a controlled vocabulary,
+    dropping anything that doesn't match (no free-text leaking into the UI)."""
+    if isinstance(value, str):
+        value = [part.strip() for part in value.replace("|", ",").split(",")]
+    if not isinstance(value, list):
+        return []
+    found: list[str] = []
+    for entry in value:
+        token = normalize_token(str(entry) if entry is not None else None, allowed)
+        if token and token not in found:
+            found.append(token)
+    return found
 
 
 def _apply_bucket_compatibility(metadata: GarmentFashionMetadata) -> GarmentFashionMetadata:

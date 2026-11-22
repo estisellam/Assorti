@@ -79,6 +79,16 @@ TEXTURES = frozenset({"smooth", "ribbed", "chunky_knit", "fine_knit", "fuzzy", "
 LAYER_ROLES = frozenset({"base", "mid", "outer", "standalone"})
 PATTERN_SCALES = frozenset({"subtle", "medium", "bold"})
 FITS = frozenset({"slim", "regular", "relaxed", "oversized", "fitted"})
+# Shape/cut, distinct from FITS (tightness). e.g. an A-line skirt is "regular" fit
+# but "a_line" silhouette; the two are independent axes.
+SILHOUETTES = frozenset(
+    {"a_line", "pencil", "straight", "flared", "wrap", "pleated", "bodycon", "shift", "fit_and_flare", "regular"}
+)
+STYLES = frozenset(
+    {"minimalist", "classic", "romantic", "edgy", "streetwear", "old_money", "bohemian", "sporty", "glam"}
+)
+SEASONS = frozenset({"summer", "winter", "spring", "fall", "all_season"})
+OCCASIONS = frozenset({"casual", "work", "formal", "evening", "everyday", "travel"})
 LENGTHS = frozenset({"mini", "midi", "maxi", "cropped", "ankle", "full", "crew", "knee_high", "thigh_high"})
 SLEEVES = frozenset({"sleeveless", "short", "three_quarter", "long"})
 NECKLINES = frozenset({"crew", "v_neck", "scoop", "turtleneck", "collar"})
@@ -93,7 +103,7 @@ BUCKET_TO_CATEGORY_SLUG = {
     "dress": "dresses",
     "outer": "outerwear",
     "shoe": "shoes",
-    "bag": "accessories",
+    "bag": "bags",
     "belt": "accessories",
     "scarf": "accessories",
     "jewelry": "accessories",
@@ -102,6 +112,19 @@ BUCKET_TO_CATEGORY_SLUG = {
     "sunglasses": "accessories",
     "other": "accessories",
 }
+
+# Skirts share the "bottom" engine bucket with trousers/jeans/shorts (so the
+# recommendation engine still treats them as interchangeable bottoms), but the
+# wardrobe UI gives them their own system category, separate from "Bottoms".
+SKIRT_SUBTYPES = frozenset({"mini_skirt", "midi_skirt", "maxi_skirt", "skirt"})
+
+
+def category_slug_for(bucket: str | None, subtype: str | None = None) -> str | None:
+    """Wardrobe category slug for a resolved engine bucket (+ optional subtype)."""
+    normalized_bucket = normalize_engine_bucket(bucket)
+    if normalized_bucket == "bottom" and _norm(subtype) in SKIRT_SUBTYPES:
+        return "skirts"
+    return BUCKET_TO_CATEGORY_SLUG.get(normalized_bucket or "")
 
 _ALIASES = {
     "tee": "t_shirt",
@@ -208,14 +231,34 @@ def default_layer_role(*, bucket: str | None, subtype: str | None) -> str | None
     return None
 
 
+def keyword_bucket_override(*texts: str | None) -> str | None:
+    """Hard safety net: a skirt is a bottom, never a dress, regardless of how the
+    model phrased its bucket/subtype guess (e.g. "skirt", "a_line_skirt", a
+    mis-tokenized compound that misses exact SUBTYPES matching). Takes priority
+    over the model's own bucket guess."""
+    for text in texts:
+        if text and "skirt" in text.strip().lower():
+            return "bottom"
+    return None
+
+
 def infer_engine_bucket(
     *,
     explicit: str | None = None,
     subtype: str | None = None,
     shoe_type: str | None = None,
     bag_type: str | None = None,
+    raw_text_hints: tuple[str | None, ...] = (),
 ) -> str | None:
-    """Prefer an explicit valid bucket unless a unique subtype contradicts it."""
+    """Prefer an explicit valid bucket unless a unique subtype contradicts it.
+
+    `raw_text_hints` carries the model's *un-normalized* bucket/subtype strings
+    so `keyword_bucket_override` still catches a skirt mentioned in a token
+    that doesn't exactly match the controlled SUBTYPES vocabulary.
+    """
+    override = keyword_bucket_override(explicit, subtype, *raw_text_hints)
+    if override:
+        return override
     hinted = (
         subtype_bucket(subtype)
         or subtype_bucket(shoe_type)
@@ -548,6 +591,7 @@ def visible_edit_fields(bucket: str | None) -> frozenset[str]:
         fields.add("neckline")
     if bucket in FIT_BUCKETS:
         fields.add("fit")
+        fields.add("silhouette")
     if bucket == "shoe":
         fields.add("heel_category")
     return frozenset(fields)
@@ -626,6 +670,8 @@ def canonicalize_edit_tokens(values: dict[str, object]) -> dict[str, object]:
     out["pattern_scale"] = normalize_token(pattern_scale if isinstance(pattern_scale, str) else None, PATTERN_SCALES)
     fit = out.get("fit")
     out["fit"] = normalize_token(fit if isinstance(fit, str) else None, FITS)
+    silhouette = out.get("silhouette")
+    out["silhouette"] = normalize_token(silhouette if isinstance(silhouette, str) else None, SILHOUETTES)
     length = out.get("length")
     out["length"] = normalize_token(length if isinstance(length, str) else None, LENGTHS)
     sleeve = out.get("sleeve_length")
@@ -658,6 +704,7 @@ def apply_bucket_field_rules(values: dict[str, object]) -> dict[str, object]:
         out["neckline"] = None
     if bucket not in FIT_BUCKETS:
         out["fit"] = None
+        out["silhouette"] = None
     subtype = out.get("subcategory") if isinstance(out.get("subcategory"), str) else None
     if not subtype_allowed(bucket, subtype):
         out["subcategory"] = None

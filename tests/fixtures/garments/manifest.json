@@ -1,0 +1,50 @@
+{
+  "black_leather_biker_jacket": {
+    "description": "black leather biker jacket with silver zip hardware",
+    "expected_category_slug": "outerwear",
+    "expected_engine_bucket": "outer",
+    "expected_material": "leather",
+    "expected_primary_color": "black",
+    "expected_subcategory": "leather_jacket",
+    "file": "black_leather_biker_jacket.jpg"
+  },
+  "denim_aline_midi_skirt": {
+    "description": "medium-wash denim A-line midi skirt, button front",
+    "expected_category_slug": "skirts",
+    "expected_engine_bucket": "bottom",
+    "expected_length": "midi",
+    "expected_material": "denim",
+    "expected_primary_color": "blue",
+    "expected_silhouette": "a_line",
+    "expected_subcategory": "midi_skirt",
+    "file": "denim_aline_midi_skirt.jpg"
+  },
+  "navy_wide_leg_trousers": {
+    "description": "navy wide-leg trousers",
+    "expected_category_slug": "bottoms",
+    "expected_engine_bucket": "bottom",
+    "expected_primary_color": "navy",
+    "expected_silhouette": "flared",
+    "expected_subcategory": "wide_leg_trousers",
+    "file": "navy_wide_leg_trousers.jpg"
+  },
+  "red_floral_maxi_dress": {
+    "description": "red maxi dress with an allover floral print",
+    "expected_category_slug": "dresses",
+    "expected_engine_bucket": "dress",
+    "expected_length": "maxi",
+    "expected_pattern": "floral",
+    "expected_primary_color": "red",
+    "expected_subcategory": "maxi_dress",
+    "file": "red_floral_maxi_dress.jpg"
+  },
+  "white_cotton_button_down_shirt": {
+    "description": "white cotton button-down shirt with a collar",
+    "expected_category_slug": "tops",
+    "expected_engine_bucket": "top",
+    "expected_material": "cotton",
+    "expected_primary_color": "white",
+    "expected_subcategory": "shirt",
+    "file": "white_cotton_button_down_shirt.jpg"
+  }
+}
