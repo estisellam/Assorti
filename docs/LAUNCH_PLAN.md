@@ -50,19 +50,49 @@ Read README.md and docs/PARITY.md. Python venv: ~/Development/assorti-py312. Nod
 3. Real Adèle in web: replace the mock (AIService.ts / useStylist.ts) with backend conversations + SSE,
    matching mobile ChatScreen: Stop (abort + server cancel), persisted conversations
    (list/open/rename/delete), backend outfit cards with save + feedback, graceful errors.
+3.5. Visual and UX polish (after Phase 3, before Phase 4): align every web screen with mobile's theme
+   (colors, typography, spacing, radii) via shared CSS design tokens; consistent components (buttons,
+   inputs, selects, modals, cards, badges, toasts); loading skeletons, empty states with a clear next
+   action, friendly errors, pending/success feedback; clear image previews, status badges, smooth
+   review/confirm flow; responsive layout and basic accessibility (focus states, contrast, labels,
+   keyboard navigation); before/after screenshots of key screens in docs/screenshots/ (synthetic data
+   only). No backend behavior changes in this phase.
 4. Cloud AI provider for chat + vision via the existing provider architecture (providers/*_remote.py,
    provider factory), selectable by env. Implement ONE concrete provider, record the choice and reasons
    in OWNER_DECISIONS.md. Mocks only in tests. Timeouts, retries/backoff, per-user rate limits and daily
    caps, clear UI errors, no logging of images or full prompts. In-app disclosure + privacy policy draft
    note that photos and wardrobe/chat context go to a third-party AI provider.
+   Cost efficiency without reducing quality:
+   - Model routing: cheap fast model for garment vision tagging and intent detection; stronger model
+     only for Adèle's conversational replies. Both configurable by env.
+   - Use the existing rule-based outfit engine to generate/rank candidates; the LLM explains and converses.
+   - Downscale images before sending to the vision model (smallest size that keeps accuracy).
+   - Never re-analyze an image with confirmed metadata unless the user asks.
+   - Send Adèle a relevant wardrobe shortlist (reuse existing shortlist logic), not the whole wardrobe.
+   - Use provider prompt caching for the static system prompt and fashion knowledge.
+   - Summarize long conversation history instead of resending it all.
+   - Log token usage per request type (no content) to measure real cost per user.
+   - Evaluation set: ≈20 synthetic garment images + ≈10 typical Adèle prompts (no real personal data)
+     and a script comparing a cheap vs a stronger model side by side. Record results in
+     OWNER_DECISIONS.md.
 5. Closed-beta gating and security: invite-only registration (codes or env allowlist) + CLI to create
    invites; strict CORS from env, secure headers, SECRET_KEY required in prod, auth rate limiting,
    upload limits, safe errors; privacy/terms pages from docs/compliance drafts marked DRAFT, linked from
    login/register/footer; password reset behind a config flag or logged as an owner decision.
+   Consent and future custom model:
+   - Optional opt-in (default OFF) allowing garment photos and metadata corrections to be used to
+     improve Assorti's recognition model; changeable anytime in settings; turning it off excludes data
+     going forward; account deletion removes it. Matching clause in the privacy policy draft (DRAFT).
+   - Store user corrections to AI metadata in a structured, exportable way (review
+     backend/app/ai/styling/correction_dataset.py), only for opted-in users. Don't build or train a
+     model now.
+   - OWNER_DECISIONS.md: "Custom model: revisit after beta, once enough opted-in corrections exist."
 6. Production config (no deploy): Docker with backend + PostgreSQL + web built and served by Caddy
    (HTTPS); migrations on deploy; health checks; structured logs; .env.example documented;
    backup + restore scripts with a restore tested on a disposable Postgres container;
    docs/DEPLOY.md for managed platform and VPS paths. Reuse/clean the existing deploy/ package.
+   Logging hygiene: make sure image tokens (?token=...) and other secrets are redacted from access
+   logs (backend and Caddy).
 7. Quality gate: CI green (backend, frontend tests + build, mobile tsc, scoped lint; desktop non-blocking);
    Playwright e2e smoke with mocked AI: invite register → login → add item with photo → review/confirm →
    outfit → chat → logout → delete account. Move root design docs into docs/, update FEATURES.md.

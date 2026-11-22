@@ -76,6 +76,21 @@ cd mobile && npm start
 CI (`.github/workflows/ci.yml`) runs frontend tests+build, backend pytest+ruff, and desktop tests
 (continue-on-error). Keep all of these green except desktop.
 
+## Testing standard (lean)
+
+Apply to every remaining phase:
+
+- Add focused tests for the main new behavior of each phase: the happy path plus the 1–2 most
+  likely failures (e.g. API error, invalid input). Don't aim for exhaustive edge-case coverage.
+- Every bug fix gets one regression test.
+- Keep tests small and fast; reuse existing fixtures and helpers; no duplicate tests.
+- While iterating, run only the tests related to the change; run full suites once at the end of
+  the phase.
+- Never weaken, skip, or delete an existing test to make a phase pass.
+- In `docs/LAUNCH_PROGRESS.md`, per phase: tests added (one line), suite results, and a short
+  manual test checklist for the owner.
+- Phase 7 adds a small Playwright smoke test of the core journey; no large e2e suite.
+
 ## Working agreements
 
 - Read only the files needed for the task at hand; don't scan the whole repo speculatively.
