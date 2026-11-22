@@ -1,7 +1,7 @@
-import { ArrowUp, Plus } from "lucide-react";
+import { ArrowUp, Plus, Square } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
-import type { StylistConversation } from "../../services/aiService";
+import type { StylistConversation } from "../../types/stylist";
 import { ChatMessage } from "./ChatMessage";
 import { EmptyConversation } from "./EmptyConversation";
 import { TypingIndicator } from "./TypingIndicator";
@@ -13,6 +13,7 @@ interface ChatWindowProps {
   isTyping: boolean;
   onNewConversation: () => void;
   onSendMessage: (message: string) => Promise<void>;
+  onStop: () => void;
 }
 
 export function ChatWindow({
@@ -21,6 +22,7 @@ export function ChatWindow({
   isTyping,
   onNewConversation,
   onSendMessage,
+  onStop,
 }: ChatWindowProps) {
   const [draft, setDraft] = useState("");
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
@@ -104,14 +106,25 @@ export function ChatWindow({
             value={draft}
           />
         </label>
-        <button
-          aria-label="Send message"
-          className={styles.sendButton}
-          disabled={!draft.trim() || isTyping}
-          type="submit"
-        >
-          <ArrowUp aria-hidden="true" size={18} />
-        </button>
+        {isTyping ? (
+          <button
+            aria-label="Stop generating"
+            className={styles.sendButton}
+            onClick={onStop}
+            type="button"
+          >
+            <Square aria-hidden="true" size={16} />
+          </button>
+        ) : (
+          <button
+            aria-label="Send message"
+            className={styles.sendButton}
+            disabled={!draft.trim()}
+            type="submit"
+          >
+            <ArrowUp aria-hidden="true" size={18} />
+          </button>
+        )}
       </form>
     </section>
   );

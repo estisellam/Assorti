@@ -1,10 +1,17 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { AIService, type StylistConversation, type StylistMessage } from "../services/aiService";
+import {
+  appendStreamingToken,
+  cancelGeneration,
+  createConversation,
+  streamMessage,
+  StreamCancelledError,
+} from "../services/conversationService";
 import { getApiErrorMessage } from "../services/http";
 import { getProfileSnapshot } from "../services/profileService";
 import type { Category } from "../types/category";
 import type { ClothingItem } from "../types/clothingItem";
+import type { StylistConversation, StylistMessage } from "../types/stylist";
 
 interface WardrobeSummaryData {
   categories: Category[];
@@ -23,6 +30,7 @@ interface UseStylistState {
   renameConversation: (conversationId: string, title: string) => void;
   sendMessage: (content: string) => Promise<void>;
   startNewConversation: () => void;
+  stopGenerating: () => void;
 }
 
 const assistantIntro: StylistMessage = {
@@ -33,11 +41,12 @@ const assistantIntro: StylistMessage = {
   role: "assistant",
 };
 
-function createConversation(title = "New styling session"): StylistConversation {
+function createLocalConversation(title = "New styling session"): StylistConversation {
   const now = new Date().toISOString();
 
   return {
     id: `conversation-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    backendId: null,
     messages: [assistantIntro],
     recommendations: [],
     title,
@@ -45,12 +54,12 @@ function createConversation(title = "New styling session"): StylistConversation 
   };
 }
 
-function createUserMessage(content: string): StylistMessage {
+function createLocalMessage(role: StylistMessage["role"], content: string): StylistMessage {
   return {
-    id: `user-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    id: `${role}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     content,
     createdAt: new Date().toISOString(),
-    role: "user",
+    role,
   };
 }
 
@@ -65,7 +74,7 @@ export function useStylist(): UseStylistState {
     clothingItems: [],
   });
   const [conversations, setConversations] = useState<StylistConversation[]>(() => [
-    createConversation(),
+    createLocalConversation(),
   ]);
   const [activeConversationId, setActiveConversationId] = useState(
     () => conversations[0].id,
@@ -73,6 +82,10 @@ export function useStylist(): UseStylistState {
   const [isLoading, setIsLoading] = useState(true);
   const [isTyping, setIsTyping] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const abortControllerRef = useRef<AbortController | null>(null);
+  const activeRequestRef = useRef<{ conversationId: string; backendId: string; requestId: string } | null>(
+    null,
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -140,14 +153,15 @@ export function useStylist(): UseStylistState {
       }
 
       const conversationId = activeConversation.id;
-      const userMessage = createUserMessage(trimmed);
+      const userMessage = createLocalMessage("user", trimmed);
+      const assistantMessage = createLocalMessage("assistant", "");
       const isFirstUserMessage =
         activeConversation.messages.filter((message) => message.role === "user")
           .length === 0;
 
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
-        messages: [...conversation.messages, userMessage],
+        messages: [...conversation.messages, userMessage, assistantMessage],
         title: isFirstUserMessage
           ? getConversationTitle(trimmed)
           : conversation.title,
@@ -157,30 +171,115 @@ export function useStylist(): UseStylistState {
       setIsTyping(true);
       setError(null);
 
+      const controller = new AbortController();
+      abortControllerRef.current = controller;
+      const requestId = `web-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+      let assistantContent = "";
+
       try {
-        const response = await AIService.sendMessage({
-          conversationId,
-          message: trimmed,
-          wardrobe,
+        let backendId = activeConversation.backendId;
+        if (!backendId) {
+          const created = await createConversation(activeConversation.title);
+          backendId = created.id;
+          updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            backendId,
+          }));
+        }
+        activeRequestRef.current = { conversationId, backendId, requestId };
+
+        const generator = streamMessage(backendId, trimmed, {
+          requestId,
+          signal: controller.signal,
         });
 
+        let result = await generator.next();
+        while (!result.done) {
+          const event = result.value;
+          if (event.kind === "token") {
+            const token = String(event.data.text ?? "");
+            if (token) {
+              assistantContent = appendStreamingToken(assistantContent, token);
+              const latestContent = assistantContent;
+              updateConversation(conversationId, (conversation) => ({
+                ...conversation,
+                messages: conversation.messages.map((message) =>
+                  message.id === assistantMessage.id
+                    ? { ...message, content: latestContent }
+                    : message,
+                ),
+              }));
+            }
+          }
+          result = await generator.next();
+        }
+
+        const doneResult = result.value;
+        if (!doneResult) {
+          throw new Error("Adèle did not finish responding.");
+        }
+
+        const finalContent = doneResult.assistant_message.content || assistantContent;
         updateConversation(conversationId, (conversation) => ({
           ...conversation,
-          messages: [...conversation.messages, response.message],
-          recommendations: response.recommendations,
-          updatedAt: response.message.createdAt,
+          messages: conversation.messages.map((message) =>
+            message.id === assistantMessage.id
+              ? {
+                  ...message,
+                  id: doneResult.assistant_message.id,
+                  content: finalContent,
+                  createdAt: doneResult.assistant_message.created_at,
+                }
+              : message,
+          ),
+          updatedAt: doneResult.assistant_message.created_at,
         }));
       } catch (sendError) {
-        setError(getApiErrorMessage(sendError));
+        const wasCancelled =
+          sendError instanceof StreamCancelledError ||
+          controller.signal.aborted ||
+          (sendError instanceof Error && sendError.name === "AbortError");
+
+        if (wasCancelled) {
+          // Stop discards the in-progress reply entirely, matching mobile's
+          // ChatScreen: a stopped generation is not a partial answer.
+          updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            messages: conversation.messages.filter(
+              (message) => message.id !== assistantMessage.id,
+            ),
+          }));
+        } else if (!assistantContent.trim()) {
+          updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            messages: conversation.messages.filter(
+              (message) => message.id !== assistantMessage.id,
+            ),
+          }));
+          setError(getApiErrorMessage(sendError));
+        }
       } finally {
         setIsTyping(false);
+        abortControllerRef.current = null;
+        activeRequestRef.current = null;
       }
     },
-    [activeConversation, isTyping, updateConversation, wardrobe],
+    [activeConversation, isTyping, updateConversation],
   );
 
+  const stopGenerating = useCallback(() => {
+    abortControllerRef.current?.abort();
+    const active = activeRequestRef.current;
+    if (active) {
+      void cancelGeneration(active.backendId, active.requestId).catch(() => {
+        // Local abort already stopped rendering; the server-side cancel is best-effort.
+      });
+    }
+  }, []);
+
   const startNewConversation = useCallback(() => {
-    const conversation = createConversation();
+    const conversation = createLocalConversation();
     setConversations((current) => [conversation, ...current]);
     setActiveConversationId(conversation.id);
   }, []);
@@ -209,7 +308,7 @@ export function useStylist(): UseStylistState {
         const remaining = current.filter(
           (conversation) => conversation.id !== conversationId,
         );
-        const nextConversations = remaining.length > 0 ? remaining : [createConversation()];
+        const nextConversations = remaining.length > 0 ? remaining : [createLocalConversation()];
 
         if (conversationId === activeConversationId) {
           setActiveConversationId(nextConversations[0].id);
@@ -232,6 +331,7 @@ export function useStylist(): UseStylistState {
     renameConversation,
     sendMessage,
     startNewConversation,
+    stopGenerating,
     wardrobe,
   };
 }

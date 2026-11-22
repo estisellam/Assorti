@@ -1,4 +1,4 @@
-import type { StylistRecommendation } from "../../services/aiService";
+import type { StylistRecommendation } from "../../types/stylist";
 import { RecommendationCard } from "./RecommendationCard";
 import { TypingIndicator } from "./TypingIndicator";
 import styles from "./RecommendationPanel.module.css";

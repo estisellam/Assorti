@@ -10,7 +10,12 @@ Branch: `beta-launch`.
 - [x] Phase 0 — Setup: CLAUDE.md, docs/LAUNCH_PLAN.md, docs/LAUNCH_PROGRESS.md.
 - [x] Phase 1 — Finish WIP web photo-first upload fix.
 - [x] Phase 2 — Account basics in web (logout, profile/password persistence, account deletion).
-- [ ] Phase 3 — Real Adèle in web (backend conversations + SSE, replacing the mock).
+- Phase 3 — Real Adèle in web (backend conversations + SSE, replacing the mock). Split into parts
+  (large phase; see "Efficiency" in CLAUDE.md):
+  - [x] Phase 3a — Replace the web mock with the real backend conversation API + SSE streaming;
+    Stop (abort + server cancel); graceful errors.
+  - [ ] Phase 3b — Persisted conversation list (list/open/rename/delete).
+  - [ ] Phase 3c — Backend outfit cards in chat with save + feedback.
 - [ ] Phase 3.5 — Visual and UX polish (web/mobile theme parity, consistent components, screenshots).
 - [ ] Phase 4 — Cloud AI provider for chat + vision in production.
 - [ ] Phase 5 — Closed-beta gating and security (invites, CORS, headers, rate limits, legal pages).
@@ -160,3 +165,66 @@ Branch: `beta-launch`.
 6. On Profile, click "Delete Account" — the destructive button should stay disabled until you
    type your exact account email into the confirmation field. Confirm deletion on a throwaway
    test account only — this is irreversible and erases the wardrobe, outfits, and conversations.
+
+### Session 1 — Phase 3a — 2026-11-22
+
+**Phase 3a (done)**
+- Replaced the client-side mock (`frontend/src/services/aiService.ts`, deleted) with a real
+  `frontend/src/services/conversationService.ts` that talks to the existing, already-fully-built
+  backend conversation/SSE API (`backend/app/ai/routers/conversations.py` — `POST /conversations`,
+  `POST /conversations/{id}/chat/stream`, `POST /conversations/{id}/chat/cancel`). The web client
+  uses a raw `fetch` + `ReadableStream` reader for the SSE stream (axios doesn't stream cleanly in
+  the browser) and a hand-rolled `parseSseChunk`/`appendStreamingToken` pair ported from mobile's
+  `mobile/src/api/sse.ts`/`chatUtils.ts` to read `event: <kind>\ndata: <json>\n\n` frames and
+  dedupe cumulative-vs-incremental token transports identically to the mobile client.
+- `useStylist.ts` keeps the existing within-session multi-conversation shape (`conversations[]`,
+  `activeConversation`, rename/delete — all still local-only, unchanged from before) so nothing
+  user-facing regresses, but each conversation now lazily creates a real backend conversation
+  (`POST /conversations`) on its first message (matching mobile's `ensureConversation` pattern)
+  instead of always being backend-less. Sending a message streams tokens into an optimistic
+  assistant placeholder and finalizes it with the server's real message once a `done` event
+  arrives; live verification showed this particular model/intent path emits only `status` +
+  `done` (no `token` events), and the implementation already falls back correctly to the full
+  `done` content in that case.
+- Added a Stop control to `ChatWindow` (replaces the send button while a reply is generating):
+  aborts the local `fetch` via `AbortController` *and* calls the server's
+  `POST /chat/cancel?request_id=...` — matching mobile's "abort + server cancel" parity
+  requirement exactly, not just a client-side abort. On cancellation the in-progress assistant
+  reply is discarded entirely (not kept as a partial answer), same as mobile's ChatScreen.
+  Errors with no streamed content are shown inline and discard the empty placeholder; errors that
+  arrive after some tokens already streamed keep the partial reply visible instead of wiping it.
+- Recommendations stay an empty array for now — rendering backend-driven outfit cards from
+  `structured_response`/`structured_payload` is explicitly Phase 3c's job; `RecommendationPanel`
+  already has a correct empty state, so this isn't a regression.
+- Tests added: `conversationService.test.ts` (5 tests — SSE frame parsing with a trailing partial
+  frame, token dedup for both cumulative and incremental transports, a full stream-to-`done` happy
+  path, a server-side `cancelled` event throwing `StreamCancelledError`, a non-OK response mapping
+  to a friendly message) and `useStylist.test.tsx` (3 tests — lazy conversation creation + token
+  streaming + finalization, an empty-placeholder-removed-with-error failure path, and Stop calling
+  both the local abort and `cancelGeneration` while discarding the in-flight reply without an
+  error).
+- Suite results (reported quietly per the new Efficiency rules — summary lines only): frontend
+  `npx vitest run --reporter=dot` → `11 files / 36 passed`; `npm run build` (tsc -b + vite build)
+  clean. No backend files changed this phase, so the backend suite was not re-run. Mobile
+  `npx tsc --noEmit` clean (sanity check only; no mobile files touched).
+- Live-verified once, at the end of the phase, against the real local backend (SQLite + the local
+  Ollama `llama3.2` model, no mocks): registered a throwaway account, created a conversation,
+  streamed `POST /conversations/{id}/chat/stream` via `curl -N` and confirmed well-formed
+  `status`/`done` SSE frames with a real Adèle reply and `intent: outfit_recommendation`, called
+  `POST /chat/cancel` (200), then deleted the throwaway account (204) to clean up. No
+  browser-automation tool is available in this environment, so this verifies the HTTP/SSE
+  contract the frontend code depends on rather than a UI click-through; Phase 7's Playwright
+  smoke test will cover the browser path, and this phase's own vitest suite covers the
+  frontend-side streaming/cancel/error logic directly.
+
+**Manual test checklist for the owner (web, local dev, with a local Ollama model running):**
+1. Open the AI Stylist page, send a message with no prior conversation — a new backend
+   conversation should be created transparently (check `GET /api/v1/conversations` returns it
+   afterward) and Adèle's real reply should appear (not the old canned mock text).
+2. While Adèle is replying, click the Stop button — the in-progress reply should disappear
+   (not be left half-written), and no error should appear.
+3. Turn off the local backend (or Ollama) and send a message — a clear inline error should
+   appear instead of a silent hang or a crash.
+4. Click "New Session" a few times and switch between sessions in the history sidebar — each
+   should keep its own message history for the rest of the browser session (full persistence
+   across reloads is Phase 3b).

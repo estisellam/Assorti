@@ -91,10 +91,15 @@ Apply to every remaining phase:
   manual test checklist for the owner.
 - Phase 7 adds a small Playwright smoke test of the core journey; no large e2e suite.
 
-## Working agreements
+## Efficiency
 
 - Read only the files needed for the task at hand; don't scan the whole repo speculatively.
+- Read only the relevant line ranges of files, not whole files, when possible.
 - Run targeted tests while iterating; run the full relevant suite once per phase before committing.
+- Run tests quietly and report only the summary line (e.g. `pytest -q --no-header -p no:warnings
+  | tail -3`; `vitest --reporter=dot`). Never paste full test output.
+- Live verification against running servers: at most once, at the end of the phase.
 - Keep phase commits scoped to that phase's changes.
-- Don't launch background agents or `/loop` for this mission's work; investigate and fix directly
-  in this session.
+- No background agents or `/loop` for this mission's work; investigate and fix directly in this
+  session.
+- Keep each session short: if a phase is large, split it into parts and stop after each part.

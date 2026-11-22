@@ -1,7 +1,7 @@
 import { ExternalLink, RefreshCw, Save } from "lucide-react";
 import { useState } from "react";
 
-import type { StylistRecommendation } from "../../services/aiService";
+import type { StylistRecommendation } from "../../types/stylist";
 import styles from "./RecommendationCard.module.css";
 
 interface RecommendationCardProps {

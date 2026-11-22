@@ -17,6 +17,7 @@ export function StylistPage() {
     renameConversation,
     sendMessage,
     startNewConversation,
+    stopGenerating,
     wardrobe,
   } = useStylist();
 
@@ -29,6 +30,7 @@ export function StylistPage() {
           isTyping={isTyping}
           onNewConversation={startNewConversation}
           onSendMessage={sendMessage}
+          onStop={stopGenerating}
         />
       </div>
 

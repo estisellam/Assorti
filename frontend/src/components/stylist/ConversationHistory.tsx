@@ -1,7 +1,7 @@
 import { Edit3, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 
-import type { StylistConversation } from "../../services/aiService";
+import type { StylistConversation } from "../../types/stylist";
 import { formatShortDate } from "../../utils/format";
 import styles from "./ConversationHistory.module.css";
 

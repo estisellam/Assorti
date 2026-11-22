@@ -1,6 +1,6 @@
 import { Sparkles } from "lucide-react";
 
-import type { StylistMessage } from "../../services/aiService";
+import type { StylistMessage } from "../../types/stylist";
 import styles from "./ChatMessage.module.css";
 
 interface ChatMessageProps {
