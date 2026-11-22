@@ -59,3 +59,47 @@ def decode_access_token(token: str) -> dict[str, str]:
         raise ValueError("Invalid token subject")
 
     return {"sub": subject}
+
+
+IMAGE_TOKEN_SCOPE = "image"
+
+
+def create_image_access_token(subject: UUID, expires_delta: timedelta | None = None) -> str:
+    """Create a short-lived, narrowly-scoped token for authenticating <img> requests.
+
+    Browser <img> tags cannot send an Authorization header, so uploads are authenticated
+    by this scoped query-string token instead of the primary bearer access token: a leaked
+    image URL only exposes read access to that user's own stored files, not full account access.
+    """
+    expire = datetime.now(timezone.utc) + (
+        expires_delta
+        if expires_delta is not None
+        else timedelta(minutes=settings.image_token_expire_minutes)
+    )
+    payload = {
+        "sub": str(subject),
+        "scope": IMAGE_TOKEN_SCOPE,
+        "exp": expire,
+    }
+    return jwt.encode(payload, settings.secret_key, algorithm=settings.jwt_algorithm)
+
+
+def decode_image_access_token(token: str) -> dict[str, str]:
+    """Decode and validate a scoped image-access token."""
+    try:
+        payload = jwt.decode(
+            token,
+            settings.secret_key,
+            algorithms=[settings.jwt_algorithm],
+        )
+    except JWTError as exc:
+        raise ValueError("Invalid token") from exc
+
+    if payload.get("scope") != IMAGE_TOKEN_SCOPE:
+        raise ValueError("Invalid token scope")
+
+    subject = payload.get("sub")
+    if not isinstance(subject, str) or not subject:
+        raise ValueError("Invalid token subject")
+
+    return {"sub": subject}

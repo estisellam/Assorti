@@ -11,6 +11,7 @@ import {
 import * as authService from "../services/authService";
 import { getApiErrorMessage, setUnauthorizedHandler } from "../services/http";
 import type { LoginRequest, RegisterRequest, User } from "../types/auth";
+import { clearImageToken, refreshImageToken } from "../utils/imageToken";
 import { isTokenExpired, tokenStorage } from "../utils/token";
 
 interface AuthContextValue {
@@ -37,6 +38,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = useCallback(() => {
     tokenStorage.clear();
+    clearImageToken();
     setToken(null);
     setUser(null);
   }, []);
@@ -61,7 +63,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       }
 
       try {
-        const currentUser = await authService.getMe();
+        const [currentUser] = await Promise.all([authService.getMe(), refreshImageToken()]);
         if (isMounted) {
           setUser(currentUser);
           setToken(savedToken);
@@ -87,7 +89,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       const response = await authService.login(payload);
       tokenStorage.set(response.access_token);
       setToken(response.access_token);
-      const currentUser = await authService.getMe();
+      const [currentUser] = await Promise.all([authService.getMe(), refreshImageToken()]);
       setUser(currentUser);
     } catch (error) {
       throw new Error(getApiErrorMessage(error));

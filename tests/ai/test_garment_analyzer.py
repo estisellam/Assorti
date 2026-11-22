@@ -1,8 +1,11 @@
 """Tests for one-time garment metadata analysis."""
 
+import logging
 from uuid import uuid4
 
-from app.ai.garment_analysis.analyzer import GarmentAnalyzer
+import pytest
+
+from app.ai.garment_analysis.analyzer import GarmentAnalyzer, VisionResponseTruncatedError
 from app.models.category import Category
 from app.models.clothing_item import ClothingItem
 
@@ -47,3 +50,30 @@ class TestGarmentAnalyzer:
             raise AssertionError("expected unavailable vision")
         except RuntimeError:
             pass
+
+    def test_truncated_vision_response_raises_distinct_error_and_logs_clearly(self, caplog) -> None:
+        """Mocked done_reason=length: the model's context/token budget cut the JSON off mid-object."""
+
+        class TruncatingGateway:
+            def complete(self, request):  # pragma: no cover - vision-only path
+                raise AssertionError("complete() should not be called")
+
+            def complete_with_image(self, request, *, image_base64, model=None, timing=None):
+                self.last_vision_diagnostics = {
+                    "truncation_confirmed": True,
+                    "ollama_done_reason": "length",
+                    "ollama_prompt_eval_count": 2004,
+                    "ollama_eval_count": 256,
+                }
+                return '{"scene": "single_garment", "bucket": "top", "color": "bl'
+
+        analyzer = GarmentAnalyzer(llm_gateway=TruncatingGateway(), vision_model="qwen3-vl:2b-instruct")
+
+        with caplog.at_level(logging.ERROR):
+            with pytest.raises(VisionResponseTruncatedError):
+                analyzer.analyze_item(_clothing_item(), image_bytes=b"fake-jpeg-bytes")
+
+        assert any(
+            "garment_analysis_vision_truncated" in record.getMessage()
+            for record in caplog.records
+        )

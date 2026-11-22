@@ -84,6 +84,7 @@ class Settings(BaseSettings):
     secret_key: str = ""
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 30
+    image_token_expire_minutes: int = 15
 
     ollama_base_url: str = DEFAULT_OLLAMA_BASE_URL
     ollama_host: str | None = None
@@ -95,6 +96,10 @@ class Settings(BaseSettings):
     ollama_num_ctx: int = 8192
     ollama_keep_alive: str = "10m"
     ollama_vision_keep_alive: str = "5m"
+    # The garment-vision prompt + base64 image already consume ~2000 tokens; leave enough
+    # headroom in both the context window and the output budget for the full metadata JSON.
+    vision_num_ctx: int = 4096
+    vision_max_output_tokens: int = 768
     vision_provider: str = "ollama"
     fashion_reasoning_provider: str = "deterministic"
     fashion_reasoning_fallback: str = "deterministic"

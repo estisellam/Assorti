@@ -67,8 +67,14 @@ def test_real_worker_with_mock_transport(monkeypatch):
         logging.disable(previous)
     assert len(requests) == 1
     request = requests[0]
+    from app.config.settings import settings
+
     assert request['format'] == 'json'
-    assert request['options'] == {'num_ctx':1024, 'num_predict':256,'temperature':.1}
+    assert request['options'] == {
+        'num_ctx': settings.vision_num_ctx,
+        'num_predict': settings.vision_max_output_tokens,
+        'temperature': .1,
+    }
     assert request['keep_alive'] == '5m'
     assert request['stream'] is False
     final = sender.events[-1]

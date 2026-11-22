@@ -71,7 +71,10 @@ def test_thermal_rules_still_distinguish_outerwear_from_light_top():
     assert item_thermal_burden(coat) > item_thermal_burden(top)
     assert set(SUBTYPES) <= ENGINE_BUCKETS
     request = _vision_request()
-    assert request.max_output_tokens == 256 and request.num_ctx == 1024
+    from app.config.settings import settings
+
+    assert request.max_output_tokens == settings.vision_max_output_tokens
+    assert request.num_ctx == settings.vision_num_ctx
 
 
 def test_extended_review_attributes_track_new_predictions_without_relabeling_legacy():

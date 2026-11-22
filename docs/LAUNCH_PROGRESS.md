@@ -64,3 +64,27 @@ Branch: `beta-launch`.
   fix end-to-end rather than a full UI click-through; Phase 7's Playwright e2e smoke will cover the
   UI path.
 - Ran `cd frontend && npm test` (11 passed) and `npm run build` (tsc -b + vite build): both green.
+
+**Phase 1 manual-test fixups (same session, 2026-11-22, done)**
+- Manual click-through of Phase 1 surfaced two real bugs (full write-up in
+  `docs/OWNER_DECISIONS.md`):
+  1. Images rendered as broken-image icons: `GET /uploads/...` required an `Authorization`
+     header, which `<img>` tags can't send. Fixed with a short-lived scoped image token
+     (`GET /api/v1/auth/image-token`, `?token=` query param on `/uploads/...`), cached in
+     memory on the web client and refreshed before expiry; mobile's header-based auth is
+     unchanged.
+  2. Garment vision analysis failed with truncated JSON: the hardcoded `num_ctx=1024` /
+     `num_predict=256` left no room for the model's prompt+image (~2000 tokens) plus its
+     JSON output, so Ollama returned `done_reason=length`. Replaced with configurable
+     `VISION_NUM_CTX` (4096) / `VISION_MAX_OUTPUT_TOKENS` (768), and truncation is now a
+     distinct, clearly logged failure (`garment_analysis_vision_truncated`) instead of a
+     generic JSON parse error.
+- Added backend tests (`tests/api/test_image_access.py`, truncation regression in
+  `tests/ai/test_garment_analyzer.py`) and frontend tests (`utils/imageToken.test.ts`,
+  `utils/imageUrl.test.ts`). Full backend suite (1476 passed), frontend `npm test`/`npm run
+  build`, and the CQRS-scoped `ruff check` are green.
+- Live-verified against the real local backend + Ollama (`qwen3-vl:2b-instruct`) with a
+  real garment photo already present in the local dev `uploads/` tree (not committed): the
+  image loaded via the scoped token (200, correctly 401 with no credentials), and analysis
+  reached `pending_review` with populated `fashion_metadata` (`num_ctx=4096`,
+  `done=True reason=stop`, no truncation). Cleaned up the throwaway accounts afterward.

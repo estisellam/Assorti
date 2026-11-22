@@ -24,3 +24,8 @@ export interface TokenResponse {
   token_type: string;
   expires_in: number;
 }
+
+export interface ImageTokenResponse {
+  token: string;
+  expires_in: number;
+}

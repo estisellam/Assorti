@@ -54,6 +54,13 @@ class TokenResponse(BaseModel):
     expires_in: int = Field(..., description="Token lifetime in seconds")
 
 
+class ImageTokenResponse(BaseModel):
+    """Short-lived, scoped token for authenticating <img> requests to /uploads."""
+
+    token: str
+    expires_in: int = Field(..., description="Token lifetime in seconds")
+
+
 class UpdateProfileRequest(BaseModel):
     """Payload for updating the authenticated user's profile."""
 

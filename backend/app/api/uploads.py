@@ -8,7 +8,7 @@ from fastapi import APIRouter, Header, HTTPException, status
 from fastapi.responses import FileResponse
 
 from app.config.settings import settings
-from app.core.security import decode_access_token
+from app.core.security import decode_access_token, decode_image_access_token
 from app.utils.clothing_item_image_storage import (
     CLOTHING_ITEMS_UPLOAD_SUBDIR,
     USER_AVATARS_UPLOAD_SUBDIR,
@@ -30,12 +30,28 @@ def _subject_from_authorization(authorization: str | None) -> UUID | None:
         return None
 
 
+def _subject_from_image_token(token: str | None) -> UUID | None:
+    if not token:
+        return None
+    try:
+        payload = decode_image_access_token(token)
+        return UUID(payload["sub"])
+    except (ValueError, KeyError):
+        return None
+
+
 @router.get("/uploads/{rest:path}")
 def serve_upload(
     rest: str,
     authorization: str | None = Header(default=None),
+    token: str | None = None,
 ) -> FileResponse:
-    """Serve a stored file. Production requires the owner JWT unless public uploads are enabled."""
+    """Serve a stored file. Production requires the owner JWT unless public uploads are enabled.
+
+    Native clients (mobile) send the bearer token as an Authorization header; the web client
+    cannot do that for <img> tags, so it instead passes a short-lived scoped `token` query
+    parameter minted via GET /api/v1/auth/image-token.
+    """
     public_path = f"/uploads/{rest}"
     resolved = resolve_local_image_path(public_path)
     if resolved is None or not resolved.is_file():
@@ -52,7 +68,7 @@ def serve_upload(
             owner_id = UUID(parts[1])
         except ValueError:
             owner_id = None
-    subject = _subject_from_authorization(authorization)
+    subject = _subject_from_authorization(authorization) or _subject_from_image_token(token)
     if subject is None or owner_id is None or subject != owner_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authorized")
     from app.ai.cache.account_erasure import require_snapshot_access

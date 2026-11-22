@@ -43,6 +43,7 @@ from app.ai.styling.garment_vocab import (
     normalize_token,
     reject_placeholder,
 )
+from app.config.settings import settings
 from app.models.clothing_item import ClothingItem
 
 logger = logging.getLogger(__name__)
@@ -76,9 +77,8 @@ accents: extra visible colors from the color list only, or omit
 Cues: mule=open back; slingback=heel strap; cardigan/jacket/coat=outer; socks/tights/hosiery/gloves=other, never bottom or shoe. Never infer denier, fiber composition, warmth or brand from appearance. Omit unsupported attributes.
 """
 
-_VISION_NUM_CTX = 1024
-# Keep the existing budget until representative validity and semantic checks pass.
-_VISION_MAX_TOKENS = 256
+class VisionResponseTruncatedError(RuntimeError):
+    """Raised when the vision model's response was cut off before a full JSON object."""
 
 
 class VisionCapableGateway(Protocol):
@@ -198,8 +198,25 @@ class GarmentAnalyzer:
         ):
             kwargs["timing"] = timing
         raw = complete_with_image(request, **kwargs)
+        gateway_diagnostics = getattr(self._llm_gateway, "last_vision_diagnostics", None) or {}
         parse_started = time.perf_counter()
-        payload = _parse_json_object(raw)
+        try:
+            payload = _parse_json_object(raw)
+        except json.JSONDecodeError as exc:
+            if gateway_diagnostics.get("truncation_confirmed") or gateway_diagnostics.get("ollama_done_reason") == "length":
+                logger.error(
+                    "garment_analysis_vision_truncated vision_num_ctx=%s vision_max_output_tokens=%s "
+                    "prompt_eval_count=%s eval_count=%s",
+                    settings.vision_num_ctx,
+                    settings.vision_max_output_tokens,
+                    gateway_diagnostics.get("ollama_prompt_eval_count"),
+                    gateway_diagnostics.get("ollama_eval_count"),
+                )
+                raise VisionResponseTruncatedError(
+                    "Vision response truncated (done_reason=length); increase "
+                    "VISION_NUM_CTX or VISION_MAX_OUTPUT_TOKENS."
+                ) from exc
+            raise
         if timing is not None:
             timing["response_parse_ms"] = int((time.perf_counter() - parse_started) * 1000)
         return payload, self._vision_model or "vision", "ollama"
@@ -386,8 +403,8 @@ def _vision_request() -> LLMCompletionRequest:
         messages=(LLMMessage(role="user", content=_ANALYSIS_PROMPT),),
         temperature=0.1,
         response_format="json",
-        max_output_tokens=_VISION_MAX_TOKENS,
-        num_ctx=_VISION_NUM_CTX,
+        max_output_tokens=settings.vision_max_output_tokens,
+        num_ctx=settings.vision_num_ctx,
     )
 
 

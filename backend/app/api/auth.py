@@ -8,7 +8,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, File, UploadFile, status
 
+from app.config.settings import settings
 from app.core.dependencies import CurrentUser, get_command_dispatcher, get_query_dispatcher
+from app.core.security import create_image_access_token
 from app.cqrs.commands.auth import (
     ChangePasswordCommand,
     DeleteAvatarCommand,
@@ -22,6 +24,7 @@ from app.cqrs.dispatchers.query_dispatcher import QueryDispatcher
 from app.cqrs.queries.auth import GetCurrentUserQuery
 from app.schemas.auth import (
     ChangePasswordRequest,
+    ImageTokenResponse,
     LoginRequest,
     RegisterRequest,
     TokenResponse,
@@ -71,6 +74,19 @@ def get_current_user_profile(
 ) -> UserResponse:
     """Return the profile of the authenticated user."""
     return query_dispatcher.execute(GetCurrentUserQuery(user=current_user))
+
+
+@router.get(
+    "/image-token",
+    response_model=ImageTokenResponse,
+    summary="Mint a short-lived token for authenticating <img> requests",
+)
+def issue_image_access_token(current_user: CurrentUser) -> ImageTokenResponse:
+    """Browsers cannot attach the bearer token to <img src>; hand out a scoped substitute."""
+    token = create_image_access_token(current_user.id)
+    return ImageTokenResponse(
+        token=token, expires_in=settings.image_token_expire_minutes * 60
+    )
 
 
 @router.post(

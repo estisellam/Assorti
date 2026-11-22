@@ -81,3 +81,5 @@ CI (`.github/workflows/ci.yml`) runs frontend tests+build, backend pytest+ruff, 
 - Read only the files needed for the task at hand; don't scan the whole repo speculatively.
 - Run targeted tests while iterating; run the full relevant suite once per phase before committing.
 - Keep phase commits scoped to that phase's changes.
+- Don't launch background agents or `/loop` for this mission's work; investigate and fix directly
+  in this session.
