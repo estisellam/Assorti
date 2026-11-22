@@ -1,3 +1,4 @@
+import type { AdelleStructuredResponse } from "../types/stylistResponse";
 import { getRequiredEnv } from "../utils/env";
 import { tokenStorage } from "../utils/token";
 import { http } from "./http";
@@ -14,7 +15,7 @@ export interface MessageResponse {
   id: string;
   role: string;
   content: string;
-  structured_payload: Record<string, unknown> | null;
+  structured_payload: AdelleStructuredResponse | null;
   created_at: string;
 }
 
@@ -24,7 +25,7 @@ export interface SendMessageResult {
   intent_source: string;
   user_message: MessageResponse;
   assistant_message: MessageResponse;
-  structured_response: Record<string, unknown>;
+  structured_response: AdelleStructuredResponse;
 }
 
 export interface ConversationListResult {

@@ -1,4 +1,4 @@
-import type { ClothingItem } from "./clothingItem";
+import type { GeneratedOutfitRecommendation } from "./stylistResponse";
 
 export type ChatRole = "assistant" | "user";
 
@@ -7,16 +7,8 @@ export interface StylistMessage {
   content: string;
   createdAt: string;
   role: ChatRole;
-}
-
-export interface StylistRecommendation {
-  id: string;
-  confidence: number;
-  items: ClothingItem[];
-  occasion: string;
-  reasoning: string;
-  season: string;
-  title: string;
+  /** Backend-generated outfit card attached to this assistant reply, if any. */
+  outfit?: GeneratedOutfitRecommendation | null;
 }
 
 export interface StylistConversation {
@@ -26,7 +18,6 @@ export interface StylistConversation {
   title: string;
   updatedAt: string;
   messages: StylistMessage[];
-  recommendations: StylistRecommendation[];
   /** False for a conversation loaded from the history list whose messages haven't been fetched yet. */
   messagesLoaded: boolean;
 }

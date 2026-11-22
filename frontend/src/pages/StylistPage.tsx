@@ -1,6 +1,5 @@
 import { ChatWindow } from "../components/stylist/ChatWindow";
 import { ConversationHistory } from "../components/stylist/ConversationHistory";
-import { RecommendationPanel } from "../components/stylist/RecommendationPanel";
 import { WardrobeSummary } from "../components/stylist/WardrobeSummary";
 import { useStylist } from "../hooks/useStylist";
 import styles from "./StylistPage.module.css";
@@ -11,7 +10,6 @@ export function StylistPage() {
     conversations,
     deleteConversation,
     error,
-    isLoading,
     isTyping,
     openConversation,
     renameConversation,
@@ -47,14 +45,6 @@ export function StylistPage() {
         <WardrobeSummary
           categories={wardrobe.categories}
           clothingItems={wardrobe.clothingItems}
-        />
-
-        <RecommendationPanel
-          isTyping={isTyping || isLoading}
-          onGenerateAnother={() =>
-            void sendMessage("Generate another suggestion from my wardrobe.")
-          }
-          recommendations={activeConversation.recommendations}
         />
       </aside>
     </div>

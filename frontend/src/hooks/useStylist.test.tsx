@@ -84,6 +84,36 @@ describe("useStylist real backend streaming", () => {
     expect(result.current.error).toBeNull();
   });
 
+  it("attaches the backend's generated outfit card to the finalized assistant message", async () => {
+    vi.mocked(getProfileSnapshot).mockResolvedValue(emptySnapshot);
+    vi.mocked(listConversations).mockResolvedValue(emptyConversationList);
+    vi.mocked(createConversation).mockResolvedValue(backendSummary);
+    const doneResult: SendMessageResult = {
+      conversation_id: "backend-1",
+      intent: "outfit_recommendation",
+      intent_source: "model",
+      user_message: { id: "u1", role: "user", content: "What should I wear?", structured_payload: null, created_at: "now" },
+      assistant_message: { id: "a1", role: "assistant", content: "Here's a look.", structured_payload: null, created_at: "now" },
+      structured_response: {
+        generated_outfit: { item_ids: ["item-1"], name: "Brunch look" },
+      },
+    };
+    async function* fakeStream(): AsyncGenerator<SseEvent, SendMessageResult | undefined> {
+      yield { kind: "token", data: { text: "Here's a look." } };
+      return doneResult;
+    }
+    vi.mocked(streamMessage).mockReturnValue(fakeStream());
+
+    const { result } = renderHook(() => useStylist());
+    await waitForWardrobeLoad(result);
+
+    await act(async () => {
+      await result.current.sendMessage("What should I wear?");
+    });
+
+    expect(result.current.activeConversation.messages.at(-1)?.outfit?.name).toBe("Brunch look");
+  });
+
   it("drops the empty placeholder and surfaces a friendly error when streaming fails with no tokens", async () => {
     vi.mocked(getProfileSnapshot).mockResolvedValue(emptySnapshot);
     vi.mocked(listConversations).mockResolvedValue(emptyConversationList);
@@ -190,6 +220,36 @@ describe("useStylist persisted conversation history", () => {
       "Hello",
       "Hi!",
     ]);
+  });
+
+  it("re-extracts a generated outfit card from a reloaded assistant message's structured payload", async () => {
+    vi.mocked(getProfileSnapshot).mockResolvedValue(emptySnapshot);
+    vi.mocked(listConversations).mockResolvedValue({
+      items: [summaryA],
+      total: 1,
+      page: 1,
+      page_size: 20,
+      total_pages: 1,
+    });
+    vi.mocked(getConversation).mockResolvedValue({
+      ...detailFor(summaryA),
+      messages: [
+        { id: `${summaryA.id}-u1`, role: "user", content: "What should I wear?", structured_payload: null, created_at: "now" },
+        {
+          id: `${summaryA.id}-a1`,
+          role: "assistant",
+          content: "Here's a look.",
+          structured_payload: { generated_outfit: { item_ids: ["item-1"], name: "Interview look" } },
+          created_at: "now",
+        },
+      ],
+    });
+
+    const { result } = renderHook(() => useStylist());
+    await waitForWardrobeLoad(result);
+
+    await waitFor(() => expect(result.current.activeConversation.id).toBe(summaryA.id));
+    expect(result.current.activeConversation.messages.at(-1)?.outfit?.name).toBe("Interview look");
   });
 
   it("lazily fetches messages the first time a conversation is opened, and not again on a second open", async () => {

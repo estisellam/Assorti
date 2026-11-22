@@ -8,6 +8,10 @@ export interface Outfit {
   occasion: string | null;
   is_favorite: boolean;
   image_path: string | null;
+  generated_by: string | null;
+  source_conversation_id: string | null;
+  style_label: string | null;
+  color_strategy: string | null;
   created_at: string;
   updated_at: string;
   clothing_items: ClothingItem[];
@@ -22,4 +26,8 @@ export interface OutfitPayload {
   occasion: string | null;
   is_favorite: boolean;
   image_path: string | null;
+  generated_by?: string | null;
+  source_conversation_id?: string | null;
+  style_label?: string | null;
+  color_strategy?: string | null;
 }

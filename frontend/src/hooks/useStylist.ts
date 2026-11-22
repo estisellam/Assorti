@@ -18,6 +18,7 @@ import { getProfileSnapshot } from "../services/profileService";
 import type { Category } from "../types/category";
 import type { ClothingItem } from "../types/clothingItem";
 import type { StylistConversation, StylistMessage } from "../types/stylist";
+import type { AdelleStructuredResponse, GeneratedOutfitRecommendation } from "../types/stylistResponse";
 
 interface WardrobeSummaryData {
   categories: Category[];
@@ -54,7 +55,6 @@ function createLocalConversation(title = "New styling session"): StylistConversa
     id: `conversation-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     backendId: null,
     messages: [assistantIntro],
-    recommendations: [],
     title,
     updatedAt: now,
     messagesLoaded: true,
@@ -68,8 +68,33 @@ function mapSummaryToConversation(summary: ConversationSummary): StylistConversa
     title: summary.title,
     updatedAt: summary.updated_at,
     messages: [],
-    recommendations: [],
     messagesLoaded: false,
+  };
+}
+
+/**
+ * Prefer the backend's fully assembled outfit card; fall back to a minimal
+ * card built from recommended item ids + the explanation summary so a card
+ * still renders for responses that only populated the older recommendation
+ * fields (mirrors mobile's chatUtils.extractGeneratedOutfit fallback).
+ */
+function extractGeneratedOutfit(
+  structured: AdelleStructuredResponse | null | undefined,
+): GeneratedOutfitRecommendation | null {
+  if (!structured) {
+    return null;
+  }
+  if (structured.generated_outfit) {
+    return structured.generated_outfit;
+  }
+  const itemIds = structured.recommended_item_ids ?? [];
+  if (itemIds.length === 0) {
+    return null;
+  }
+  return {
+    item_ids: itemIds,
+    reasoning_summary: structured.explainability?.summary ?? null,
+    generated_from: ["fallback"],
   };
 }
 
@@ -79,6 +104,7 @@ function mapMessageResponse(message: MessageResponse): StylistMessage {
     content: message.content,
     createdAt: message.created_at,
     role: message.role === "user" ? "user" : "assistant",
+    outfit: extractGeneratedOutfit(message.structured_payload),
   };
 }
 
@@ -296,6 +322,7 @@ export function useStylist(): UseStylistState {
         }
 
         const finalContent = doneResult.assistant_message.content || assistantContent;
+        const outfit = extractGeneratedOutfit(doneResult.structured_response);
         updateConversation(conversationId, (conversation) => ({
           ...conversation,
           messages: conversation.messages.map((message) =>
@@ -305,6 +332,7 @@ export function useStylist(): UseStylistState {
                   id: doneResult.assistant_message.id,
                   content: finalContent,
                   createdAt: doneResult.assistant_message.created_at,
+                  outfit,
                 }
               : message,
           ),

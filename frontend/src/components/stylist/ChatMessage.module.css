@@ -49,6 +49,16 @@
   margin: 0;
 }
 
+.outfitCardSlot {
+  margin: 10px 0 0 48px;
+}
+
+@media (max-width: 560px) {
+  .outfitCardSlot {
+    margin-left: 0;
+  }
+}
+
 @keyframes messageIn {
   from {
     opacity: 0;

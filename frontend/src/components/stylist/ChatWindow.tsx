@@ -70,7 +70,12 @@ export function ChatWindow({
       <div className={styles.messages}>
         {hasUserMessages ? (
           conversation.messages.map((message) => (
-            <ChatMessage key={message.id} message={message} />
+            <ChatMessage
+              conversationId={conversation.backendId}
+              key={message.id}
+              message={message}
+              onRefine={(prompt) => void onSendMessage(prompt)}
+            />
           ))
         ) : (
           <EmptyConversation onPrompt={onSendMessage} />
