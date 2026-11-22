@@ -51,6 +51,7 @@ export function getApiErrorMessage(error: unknown): string {
   if (axios.isAxiosError<ApiErrorPayload>(error)) {
     return (
       error.response?.data.error?.message ||
+      (typeof error.response?.data.detail === "string" ? error.response.data.detail : undefined) ||
       error.message ||
       "Something went wrong. Please try again."
     );

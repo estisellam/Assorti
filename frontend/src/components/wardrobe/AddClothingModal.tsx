@@ -12,6 +12,7 @@ import { Heart, ImagePlus, X } from "lucide-react";
 import type { Category } from "../../types/category";
 import type { ClothingItem, ClothingItemPayload } from "../../types/clothingItem";
 import { resolveMediaUrl } from "../../utils/imageUrl";
+import { prepareGarmentImage } from "../../utils/prepareGarmentImage";
 import { normalizeOptional, occasionOptions, seasonOptions } from "./wardrobeOptions";
 import styles from "./AddClothingModal.module.css";
 
@@ -20,6 +21,7 @@ interface AddClothingModalProps {
   initialItem?: ClothingItem | null;
   isOpen: boolean;
   isSaving: boolean;
+  submitError?: string | null;
   onClose: () => void;
   onSubmit: (payload: ClothingItemPayload, imageFile: File | null) => Promise<void>;
   onReanalyze?: (item: ClothingItem) => Promise<void>;
@@ -77,6 +79,7 @@ export function AddClothingModal({
   initialItem,
   isOpen,
   isSaving,
+  submitError,
   onClose,
   onSubmit,
   onReanalyze,
@@ -87,6 +90,7 @@ export function AddClothingModal({
   const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewError, setPreviewError] = useState<string | null>(null);
+  const [manualMode, setManualMode] = useState(Boolean(initialItem));
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
 
   const isEditing = Boolean(initialItem);
@@ -106,6 +110,7 @@ export function AddClothingModal({
     setDroppedImageName("");
     setSelectedImageFile(null);
     setPreviewError(null);
+    setManualMode(Boolean(initialItem));
     setPreviewUrl(null);
     window.setTimeout(() => firstFieldRef.current?.focus(), 0);
   }, [initialItem, isOpen]);
@@ -192,15 +197,37 @@ export function AddClothingModal({
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
-    const nextErrors = validate();
+    const photoAnalysis = !isEditing && Boolean(selectedImageFile) && !manualMode;
+    const nextErrors = photoAnalysis ? {} : validate();
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
       return;
     }
 
+    let imageToUpload = selectedImageFile;
+    if (photoAnalysis && selectedImageFile) {
+      try {
+        imageToUpload = await prepareGarmentImage(selectedImageFile);
+      } catch (error) {
+        setPreviewError(error instanceof Error ? error.message : "Could not prepare this image.");
+        return;
+      }
+    }
+
     await onSubmit(
-      {
+      photoAnalysis ? {
+        name: "New item",
+        category_id: categories[0]?.id ?? "",
+        brand: null,
+        color: null,
+        image_path: null,
+        is_favorite: false,
+        notes: null,
+        occasion: null,
+        season: null,
+        size: null,
+      } as ClothingItemPayload : {
         brand: normalizeOptional(form.brand),
         category_id: form.categoryId,
         color: normalizeOptional(form.color),
@@ -212,7 +239,7 @@ export function AddClothingModal({
         season: normalizeOptional(form.season),
         size: null,
       },
-      selectedImageFile,
+      photoAnalysis ? imageToUpload : null,
     );
   }
 
@@ -258,8 +285,10 @@ export function AddClothingModal({
             <p className={styles.imageNote}>{droppedImageName} selected for preview</p>
           ) : null}
           {previewError ? <p className={styles.error} role="status">{previewError}</p> : null}
-          {!isEditing && !selectedImageFile ? <p className={styles.imageNote}>Add without photo, or choose a photo to run garment analysis.</p> : null}
+          {submitError ? <p className={styles.error} role="alert">{submitError}</p> : null}
+          {!isEditing && !selectedImageFile ? <p className={styles.imageNote}>Choose a photo to analyze, or add without a photo.</p> : null}
 
+          {(isEditing || manualMode) ? <>
           <div className={styles.twoColumn}>
             <label className={styles.field}>
               <span>Name</span>
@@ -357,14 +386,16 @@ export function AddClothingModal({
             <Heart aria-hidden="true" size={18} />
             Mark as favorite
           </label>
+          </> : null}
 
           <div className={styles.actions}>
             <button className={styles.secondaryButton} onClick={onClose} type="button">
               Cancel
             </button>
-            <button className={styles.primaryButton} disabled={isSaving} type="submit">
-              {isSaving ? "Saving" : isEditing ? "Save changes" : selectedImageFile ? "Analyze photo" : "Add without photo"}
-            </button>
+            {isEditing || manualMode ? <button className={styles.primaryButton} disabled={isSaving} type="submit">{isSaving ? "Saving" : isEditing ? "Save changes" : "Add item"}</button> : null}
+            {!isEditing && !manualMode && selectedImageFile ? <button className={styles.primaryButton} disabled={isSaving} type="submit">{isSaving ? "Preparing photo…" : "Analyze photo"}</button> : null}
+            {!isEditing && !manualMode ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => setManualMode(true)} type="button">Add without photo</button> : null}
+            {manualMode && !isEditing ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => setManualMode(false)} type="button">Analyze a photo instead</button> : null}
             {isEditing && initialItem && onReanalyze ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => void onReanalyze(initialItem)} type="button">Reanalyze image</button> : null}
           </div>
         </form>

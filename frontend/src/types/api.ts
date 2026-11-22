@@ -4,6 +4,7 @@ export interface ApiListResponse<T> {
 }
 
 export interface ApiErrorPayload {
+  detail?: string;
   error?: {
     code?: string;
     message?: string;

@@ -44,11 +44,14 @@ export class ClothingService {
 
   static async uploadImage(id: string, image: File): Promise<ClothingItem> {
     const formData = new FormData();
-    formData.append("image", image);
+    // Supplying the filename is important for the backend's extension validation.
+    formData.append("image", image, image.name || "garment.jpg");
 
     const response = await http.post<ClothingItem>(
       `/clothing-items/${id}/image`,
       formData,
+      // Override the shared JSON default so the browser adds the multipart boundary.
+      { headers: { "Content-Type": undefined } },
     );
     return response.data;
   }

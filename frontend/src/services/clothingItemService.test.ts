@@ -19,8 +19,8 @@ describe("ClothingService analysis API", () => {
     const [url, body, config] = vi.mocked(http.post).mock.calls[1];
     expect(url).toBe("/clothing-items/item-1/image");
     expect(body).toBeInstanceOf(FormData);
-    expect((body as FormData).get("image")).toBe(file);
-    expect(config).toBeUndefined();
+    expect((body as FormData).get("image")).toHaveProperty("name", "garment.jpg");
+    expect(config).toEqual({ headers: { "Content-Type": undefined } });
     expect(uploaded).toEqual(item);
   });
 

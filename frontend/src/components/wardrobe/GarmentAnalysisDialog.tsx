@@ -25,12 +25,13 @@ type Props = {
   onConfirm: (item: ClothingItem, metadata: GarmentFashionMetadata) => Promise<void>;
   onReanalyze: (item: ClothingItem) => Promise<void>;
   onDelete: (item: ClothingItem) => Promise<void>;
+  onManualEdit?: (item: ClothingItem) => void;
 };
 
 const SEASONS = ["Spring", "Summer", "Fall", "Winter", "All season"];
 const OCCASIONS = ["Everyday", "Work", "Evening", "Formal", "Travel", "Weekend"];
 
-export function GarmentAnalysisDialog({ item, items, categories, busy = false, error, onClose, onConfirm, onReanalyze, onDelete }: Props) {
+export function GarmentAnalysisDialog({ item, items, categories, busy = false, error, onClose, onConfirm, onReanalyze, onDelete, onManualEdit }: Props) {
   const [metadata, setMetadata] = useState<GarmentFashionMetadata>(item.fashion_metadata ?? {});
   const [phase, setPhase] = useState(item.analysis_status ?? "pending");
   const [localError, setLocalError] = useState<string | null>(null);
@@ -102,7 +103,7 @@ export function GarmentAnalysisDialog({ item, items, categories, busy = false, e
           <div className={styles.body} role="status"><p>{phase === "uploading" ? "Uploading your photo…" : phase === "queued" ? "Your photo is queued for analysis." : "Analyzing the garment…"}</p><span className={styles.progress} /></div>
         ) : null}
         {phase === "failed" || item.analysis_failed ? (
-          <div className={styles.body}><p className={styles.error}>{localError ?? error ?? "We could not analyze this image. Check the image and vision provider, then try again."}</p><div className={styles.actions}><button className={styles.secondary} disabled={busy} onClick={() => void reanalyze()} type="button">Retry analysis</button><button className={styles.primary} onClick={onClose} type="button">Close</button></div></div>
+          <div className={styles.body}><p className={styles.error}>{localError ?? error ?? "We could not analyze this image. Check the image and vision provider, then try again."}</p><div className={styles.actions}><button className={styles.secondary} disabled={busy} onClick={() => void reanalyze()} type="button">Retry analysis</button><button className={styles.secondary} onClick={() => onManualEdit?.(item)} type="button">Fill in details manually</button><button className={styles.primary} onClick={onClose} type="button">Close</button></div></div>
         ) : null}
         {phase === "pending" ? <div className={styles.body}><p role="status">Analysis has not produced a review yet. Check that a Vision provider is enabled, then retry.</p><div className={styles.actions}><button className={styles.secondary} disabled={busy} onClick={() => void reanalyze()} type="button">Retry analysis</button><button className={styles.primary} onClick={onClose} type="button">Close</button></div></div> : null}
         {phase === "confirmed" ? <div className={styles.body}><p role="status">Garment details saved to your wardrobe.</p><button className={styles.primary} onClick={onClose} type="button">Done</button></div> : null}

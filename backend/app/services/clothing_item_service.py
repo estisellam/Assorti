@@ -19,6 +19,8 @@ from app.core.exceptions import (
     CategoryNotFoundError,
     ClothingItemNotFoundError,
     InvalidGarmentMetadataError,
+    InvalidImageTypeError,
+    ImageTooLargeError,
 )
 from app.events.clothing_aggregate import ClothingItemAggregate
 from app.events.projections import ClothingItemProjection
@@ -194,7 +196,11 @@ class ClothingItemService:
                 item.analysis_status,
             )
             return self._to_response(item)
-        validate_image_upload(filename, content_type, len(content))
+        try:
+            validate_image_upload(filename, content_type, len(content))
+        except (InvalidImageTypeError, ImageTooLargeError) as exc:
+            logger.warning("clothing_image_upload_validation_failed reason=%s", exc.code)
+            raise
         images = normalize_garment_images(
             content, filename=filename, content_type=content_type, timing=timing
         )

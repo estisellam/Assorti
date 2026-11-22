@@ -276,6 +276,10 @@ export function WardrobePage() {
           onClose={() => setAnalysisItem(null)}
           onConfirm={handleConfirmAnalysis}
           onReanalyze={handleReanalyze}
+          onManualEdit={(item) => {
+            setAnalysisItem(null);
+            navigate(`${routes.wardrobe}/${item.id}/edit`);
+          }}
           onDelete={async (item) => {
             await deleteItem(item.id);
             setAnalysisItem(null);
