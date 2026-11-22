@@ -1,33 +1,76 @@
 :root {
   color-scheme: dark;
-  font-family:
-    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+
+  /* Typography — aligned with mobile/src/theme/typography.ts (Rubik family, same size scale). */
+  --font-sans:
+    "Rubik", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.25rem;
+  --font-size-xxl: 1.5rem;
+  --font-size-display: 1.75rem;
+  --line-height-tight: 1.3;
+  --line-height-base: 1.5;
+
+  font-family: var(--font-sans);
   background: #0f0f10;
   color: #f8f8f8;
+
+  /* Colors — aligned with mobile/src/theme/colors.ts ("Nocturne Atelier" palette). */
   --color-background: #0f0f10;
   --color-surface: #171717;
   --color-surface-light: #242424;
-  --color-elevated: #202020;
+  --color-elevated: #1c1c1e;
   --color-panel: rgba(255, 255, 255, 0.04);
   --color-panel-strong: rgba(255, 255, 255, 0.08);
+  --color-card-background: rgba(255, 255, 255, 0.03);
+  --color-input-background: rgba(255, 255, 255, 0.035);
   --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.16);
+  --color-border-strong: rgba(255, 255, 255, 0.12);
   --color-text: #ffffff;
   --color-muted: #b9b9b9;
   --color-soft: rgba(248, 248, 248, 0.46);
+  --color-disabled: #767676;
   --color-blush: #e9c9cf;
   --color-blush-strong: #f0d7dc;
   --color-olive: #7a8462;
   --color-olive-soft: #a7b08a;
   --color-success: #7a8462;
   --color-error: #c95c5c;
-  --color-warning: #d4a35f;
+  --color-warning: #c4a574;
   --color-shadow: rgba(0, 0, 0, 0.44);
+
+  /* Button state colors, matching mobile's theme.colors.button.* */
+  --color-button-primary-pressed: #d4b0b8;
+  --color-button-primary-disabled: #5c4a4e;
+  --color-button-secondary: #242424;
+  --color-button-secondary-pressed: #2e2e2e;
+
   --shadow-soft: 0 22px 70px rgba(0, 0, 0, 0.24);
   --shadow-strong: 0 34px 100px rgba(0, 0, 0, 0.5);
-  --radius-card: 10px;
-  --radius-control: 9px;
+
+  /* Radii — aligned with mobile/src/theme/spacing.ts's `radius` scale. */
+  --radius-card: 18px;
+  --radius-control: 8px;
+  --radius-toast: 12px;
+  --radius-empty: 20px;
+  --radius-pill: 24px;
+
+  /* Spacing scale, matching mobile/src/theme/spacing.ts's `spacing` scale. */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* Touch targets, matching mobile/src/theme/spacing.ts's `sizing` scale. */
+  --control-height: 48px;
+  --control-height-lg: 52px;
+
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sidebar-width: 244px;
 }

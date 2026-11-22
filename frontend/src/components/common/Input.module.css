@@ -1,6 +1,6 @@
 .field {
   display: grid;
-  gap: 8px;
+  gap: var(--space-sm);
 }
 
 .label {
@@ -14,12 +14,12 @@
 .inputWrap {
   display: flex;
   align-items: center;
-  gap: 12px;
-  min-height: 52px;
-  padding: 0 16px;
+  gap: var(--space-md);
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-md);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--color-input-background);
   transition:
     border-color 180ms var(--ease-standard),
     background 180ms var(--ease-standard),
@@ -29,6 +29,15 @@
 .inputWrap:focus-within {
   border-color: var(--color-blush);
   box-shadow: 0 0 0 4px rgba(233, 201, 207, 0.06);
+}
+
+.inputWrapError {
+  border-color: var(--color-error);
+}
+
+.inputWrapError:focus-within {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 4px rgba(201, 92, 92, 0.1);
 }
 
 .input {
@@ -41,4 +50,10 @@
 
 .input::placeholder {
   color: var(--color-soft);
+}
+
+.error {
+  color: var(--color-error);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
 }

@@ -57,6 +57,28 @@ Read README.md and docs/PARITY.md. Python venv: ~/Development/assorti-py312. Nod
    review/confirm flow; responsive layout and basic accessibility (focus states, contrast, labels,
    keyboard navigation); before/after screenshots of key screens in docs/screenshots/ (synthetic data
    only). No backend behavior changes in this phase.
+
+   Large phase — split into 3.5a/3.5b/3.5c (see docs/LAUNCH_PROGRESS.md checklist for status):
+   - 3.5a: shared design foundation — CSS design tokens aligned with mobile's theme (colors.ts,
+     spacing.ts, typography.ts) and consistent base components (buttons, inputs, selects, modals,
+     cards, badges, toasts). Mobile-first and responsive from the start.
+   - 3.5b: apply the foundation across all web screens (login/register, dashboard, wardrobe,
+     analysis/review, outfits, stylist, profile), including the new main-screen figure below.
+   - 3.5c: loading skeletons, empty states, friendly errors, responsive QA on phone/tablet/laptop
+     widths, basic accessibility, before/after screenshots in docs/screenshots/ (synthetic only).
+
+   Owner design notes (apply across 3.5a-c):
+   - Overall feel: luxurious, elegant, calm and user-friendly — premium fashion-brand quality.
+     Generous whitespace, refined typography, subtle motion; never cluttered.
+   - Fully responsive: works beautifully on phone, tablet and laptop; mobile-first layouts.
+   - Main-screen figure (3.5b): find the current figure/mannequin illustration on the main/home
+     screen and replace it with a more realistic female body silhouette — an elegant
+     fashion-illustration (croquis) style SVG with natural, realistic proportions (not a doll, not
+     an extreme runway figure), refined continuous line work, tasteful and respectful (not
+     sexualized), inclusive of real women. It should look premium, work in the dark theme, scale
+     crisply at all sizes, and be designed so outfits/garments can later be layered on it.
+     Original artwork only — no copied or traced images. Document in OWNER_DECISIONS.md that a
+     professionally commissioned illustration could replace it later.
 4. Cloud AI provider for chat + vision via the existing provider architecture (providers/*_remote.py,
    provider factory), selectable by env. Implement ONE concrete provider, record the choice and reasons
    in OWNER_DECISIONS.md. Mocks only in tests. Timeouts, retries/backoff, per-user rate limits and daily

@@ -1,0 +1,69 @@
+.field {
+  display: grid;
+  gap: var(--space-sm);
+}
+
+.label {
+  color: var(--color-blush);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+
+.selectWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: var(--control-height-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-input-background);
+  transition:
+    border-color 180ms var(--ease-standard),
+    background 180ms var(--ease-standard),
+    box-shadow 180ms var(--ease-standard);
+}
+
+.selectWrap:focus-within {
+  border-color: var(--color-blush);
+  box-shadow: 0 0 0 4px rgba(233, 201, 207, 0.06);
+}
+
+.selectWrapError {
+  border-color: var(--color-error);
+}
+
+.selectWrapError:focus-within {
+  border-color: var(--color-error);
+  box-shadow: 0 0 0 4px rgba(201, 92, 92, 0.1);
+}
+
+.select {
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--space-xl) 0 var(--space-md);
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--color-text);
+  appearance: none;
+}
+
+.select option {
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.chevron {
+  position: absolute;
+  right: var(--space-md);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.error {
+  color: var(--color-error);
+  font-size: var(--font-size-xs);
+  line-height: var(--line-height-base);
+}

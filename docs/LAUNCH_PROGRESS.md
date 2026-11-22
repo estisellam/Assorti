@@ -16,7 +16,17 @@ Branch: `beta-launch`.
     Stop (abort + server cancel); graceful errors.
   - [x] Phase 3b — Persisted conversation list (list/open/rename/delete).
   - [x] Phase 3c — Backend outfit cards in chat with save + feedback.
-- [ ] Phase 3.5 — Visual and UX polish (web/mobile theme parity, consistent components, screenshots).
+- Phase 3.5 — Visual and UX polish (web/mobile theme parity, consistent components, screenshots).
+  Split into parts (large phase; see "Efficiency" in CLAUDE.md):
+  - [ ] Phase 3.5a — Shared design foundation: CSS design tokens aligned with mobile's theme
+    (colors/spacing/typography), consistent base components (buttons, inputs, selects, modals,
+    cards, badges, toasts); mobile-first and responsive from the start.
+  - [ ] Phase 3.5b — Apply the foundation across all web screens (login/register, dashboard,
+    wardrobe, analysis/review, outfits, stylist, profile), including a new main-screen figure
+    (realistic croquis-style silhouette replacing the current mannequin illustration).
+  - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
+    phone/tablet/laptop widths, basic accessibility, before/after screenshots in
+    docs/screenshots/ (synthetic data only).
 - [ ] Phase 4 — Cloud AI provider for chat + vision in production.
 - [ ] Phase 5 — Closed-beta gating and security (invites, CORS, headers, rate limits, legal pages).
 - [ ] Phase 6 — Production config (Docker + Postgres + Caddy, backups, DEPLOY.md). No deploy.

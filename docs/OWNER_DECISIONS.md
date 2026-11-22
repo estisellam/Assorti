@@ -89,3 +89,34 @@ this chip picker, so web stays richer here per the hard rules).
   profile key) → `PUT /auth/me/password` (old password then rejected, new password then accepted)
   → `DELETE /auth/me` (204, token invalidated immediately after). Cleaned up the throwaway
   account via that same delete call.
+
+## Phase 3.5a: design tokens aligned to mobile's values; Rubik self-hosted instead of a CDN link
+
+**Problem:** Phase 3.5 asks web's CSS design tokens to align with mobile's theme
+(`mobile/src/theme/colors.ts`/`spacing.ts`/`typography.ts`). Several of web's existing tokens in
+`frontend/src/styles/global.css` were close but not identical to mobile's source values, and web's
+`:root` declared a body font (`Inter`) that was never actually loaded anywhere (no `@font-face`,
+no font link in `index.html`) — it silently fell back to the system font the whole time.
+
+**Decision:**
+- Pulled web's token values from mobile's theme files as the source of truth where they diverged:
+  `--color-border-strong` 0.16 → 0.12 alpha, `--color-elevated` `#202020` → `#1c1c1e`,
+  `--color-warning` `#d4a35f` → `#c4a574`, `--radius-control` 9px → 8px, `--radius-card` 10px →
+  18px (mobile's card radius is noticeably larger — this now cascades to every existing card via
+  the shared `var(--radius-card)`, which is an intentional, low-risk win since no visual
+  regression tests exist). Added mobile-equivalent tokens web had no analog for: `--radius-toast`,
+  `--radius-empty`, `--radius-pill`, `--color-disabled`, `--color-input-background`,
+  `--color-card-background`, the four `--color-button-*` state colors, a `--space-xs..xl` scale,
+  and `--control-height`/`--control-height-lg` (48px/52px touch targets).
+- Replaced the unloaded `Inter` reference with mobile's actual typeface, **Rubik**, via the
+  `@fontsource/rubik` npm package (self-hosted, bundled by Vite) rather than a Google Fonts `<link>`
+  — this matches how mobile bundles Rubik through `@expo-google-fonts/rubik` (no runtime network
+  dependency on a third-party font CDN, which also avoids a new third-party request for a
+  closed-beta app with its own privacy/consent posture). Added `--font-display` (the existing
+  Georgia/Times serif already used for headings in many `.module.css` files) as a token so it can
+  be referenced instead of re-hardcoded — not yet swapped into those existing files, since
+  migrating individual screens is Phase 3.5b's job, not 3.5a's.
+- Kept web's own additions that have no mobile equivalent but don't conflict with it (e.g.
+  `--shadow-soft`/`--shadow-strong`, `--color-blush-strong`, the serif display-font treatment for
+  headings) — mobile defines no shadow/elevation or animation tokens at all, so there's nothing to
+  reconcile there; this is web being "richer than mobile" per the hard rules, not a mismatch to fix.
