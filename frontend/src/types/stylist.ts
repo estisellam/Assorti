@@ -27,4 +27,6 @@ export interface StylistConversation {
   updatedAt: string;
   messages: StylistMessage[];
   recommendations: StylistRecommendation[];
+  /** False for a conversation loaded from the history list whose messages haven't been fetched yet. */
+  messagesLoaded: boolean;
 }

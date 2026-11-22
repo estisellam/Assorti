@@ -4,6 +4,12 @@ import {
   appendStreamingToken,
   cancelGeneration,
   createConversation,
+  deleteConversation as deleteConversationApi,
+  getConversation,
+  listConversations,
+  type MessageResponse,
+  renameConversation as renameConversationApi,
+  type ConversationSummary,
   streamMessage,
   StreamCancelledError,
 } from "../services/conversationService";
@@ -51,6 +57,28 @@ function createLocalConversation(title = "New styling session"): StylistConversa
     recommendations: [],
     title,
     updatedAt: now,
+    messagesLoaded: true,
+  };
+}
+
+function mapSummaryToConversation(summary: ConversationSummary): StylistConversation {
+  return {
+    id: summary.id,
+    backendId: summary.id,
+    title: summary.title,
+    updatedAt: summary.updated_at,
+    messages: [],
+    recommendations: [],
+    messagesLoaded: false,
+  };
+}
+
+function mapMessageResponse(message: MessageResponse): StylistMessage {
+  return {
+    id: message.id,
+    content: message.content,
+    createdAt: message.created_at,
+    role: message.role === "user" ? "user" : "assistant",
   };
 }
 
@@ -117,6 +145,53 @@ export function useStylist(): UseStylistState {
     }
 
     void loadWardrobe();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadConversationHistory(): Promise<void> {
+      try {
+        const result = await listConversations();
+
+        if (!isMounted || result.items.length === 0) {
+          return;
+        }
+
+        const mapped = result.items.map(mapSummaryToConversation);
+        const mostRecentId = mapped[0].id;
+        setConversations(mapped);
+        setActiveConversationId(mostRecentId);
+
+        const detail = await getConversation(mostRecentId);
+
+        if (!isMounted) {
+          return;
+        }
+
+        setConversations((current) =>
+          current.map((conversation) =>
+            conversation.id === mostRecentId
+              ? {
+                  ...conversation,
+                  messages: detail.messages.map(mapMessageResponse),
+                  messagesLoaded: true,
+                }
+              : conversation,
+          ),
+        );
+      } catch (loadError) {
+        if (isMounted) {
+          setError(getApiErrorMessage(loadError));
+        }
+      }
+    }
+
+    void loadConversationHistory();
 
     return () => {
       isMounted = false;
@@ -284,40 +359,89 @@ export function useStylist(): UseStylistState {
     setActiveConversationId(conversation.id);
   }, []);
 
-  const openConversation = useCallback((conversationId: string) => {
-    setActiveConversationId(conversationId);
-  }, []);
+  const openConversation = useCallback(
+    (conversationId: string) => {
+      setActiveConversationId(conversationId);
 
-  const renameConversation = useCallback((conversationId: string, title: string) => {
-    const trimmed = title.trim();
+      const target = conversations.find((conversation) => conversation.id === conversationId);
 
-    if (!trimmed) {
-      return;
-    }
+      if (target && !target.messagesLoaded && target.backendId) {
+        void getConversation(target.backendId)
+          .then((detail) => {
+            updateConversation(conversationId, (conversation) => ({
+              ...conversation,
+              messages: detail.messages.map(mapMessageResponse),
+              messagesLoaded: true,
+            }));
+          })
+          .catch((loadError) => {
+            setError(getApiErrorMessage(loadError));
+          });
+      }
+    },
+    [conversations, updateConversation],
+  );
 
-    updateConversation(conversationId, (conversation) => ({
-      ...conversation,
-      title: trimmed,
-      updatedAt: new Date().toISOString(),
-    }));
-  }, [updateConversation]);
+  const renameConversation = useCallback(
+    (conversationId: string, title: string) => {
+      const trimmed = title.trim();
+
+      if (!trimmed) {
+        return;
+      }
+
+      const target = conversations.find((conversation) => conversation.id === conversationId);
+      const previousTitle = target?.title ?? trimmed;
+
+      updateConversation(conversationId, (conversation) => ({
+        ...conversation,
+        title: trimmed,
+        updatedAt: new Date().toISOString(),
+      }));
+
+      if (target?.backendId) {
+        void renameConversationApi(target.backendId, trimmed).catch((renameError) => {
+          updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            title: previousTitle,
+          }));
+          setError(getApiErrorMessage(renameError));
+        });
+      }
+    },
+    [conversations, updateConversation],
+  );
 
   const deleteConversation = useCallback(
     (conversationId: string) => {
-      setConversations((current) => {
-        const remaining = current.filter(
-          (conversation) => conversation.id !== conversationId,
-        );
-        const nextConversations = remaining.length > 0 ? remaining : [createLocalConversation()];
+      const target = conversations.find((conversation) => conversation.id === conversationId);
 
-        if (conversationId === activeConversationId) {
-          setActiveConversationId(nextConversations[0].id);
-        }
+      function removeLocally(): void {
+        setConversations((current) => {
+          const remaining = current.filter(
+            (conversation) => conversation.id !== conversationId,
+          );
+          const nextConversations = remaining.length > 0 ? remaining : [createLocalConversation()];
 
-        return nextConversations;
-      });
+          if (conversationId === activeConversationId) {
+            setActiveConversationId(nextConversations[0].id);
+          }
+
+          return nextConversations;
+        });
+      }
+
+      if (target?.backendId) {
+        void deleteConversationApi(target.backendId)
+          .then(removeLocally)
+          .catch((deleteError) => {
+            setError(getApiErrorMessage(deleteError));
+          });
+      } else {
+        removeLocally();
+      }
     },
-    [activeConversationId],
+    [activeConversationId, conversations],
   );
 
   return {

@@ -27,6 +27,22 @@ export interface SendMessageResult {
   structured_response: Record<string, unknown>;
 }
 
+export interface ConversationListResult {
+  items: ConversationSummary[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}
+
+export interface ConversationDetail {
+  id: string;
+  title: string;
+  messages: MessageResponse[];
+  created_at: string;
+  updated_at: string;
+}
+
 export interface SseEvent {
   kind: string;
   data: Record<string, unknown>;
@@ -53,6 +69,32 @@ export async function cancelGeneration(
 ): Promise<void> {
   const query = requestId ? `?request_id=${encodeURIComponent(requestId)}` : "";
   await http.post(`/conversations/${conversationId}/chat/cancel${query}`);
+}
+
+export async function listConversations(pageSize = 20): Promise<ConversationListResult> {
+  const response = await http.get<ConversationListResult>("/conversations", {
+    params: { page: 1, page_size: pageSize },
+  });
+  return response.data;
+}
+
+export async function getConversation(conversationId: string): Promise<ConversationDetail> {
+  const response = await http.get<ConversationDetail>(`/conversations/${conversationId}`);
+  return response.data;
+}
+
+export async function renameConversation(
+  conversationId: string,
+  title: string,
+): Promise<ConversationSummary> {
+  const response = await http.patch<ConversationSummary>(`/conversations/${conversationId}`, {
+    title,
+  });
+  return response.data;
+}
+
+export async function deleteConversation(conversationId: string): Promise<void> {
+  await http.delete(`/conversations/${conversationId}`);
 }
 
 /** Parse complete "event: k\ndata: {...}\n\n" frames out of a growing SSE buffer. */
