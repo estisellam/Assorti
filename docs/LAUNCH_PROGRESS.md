@@ -8,7 +8,7 @@ Branch: `beta-launch`.
 ## Checklist
 
 - [x] Phase 0 — Setup: CLAUDE.md, docs/LAUNCH_PLAN.md, docs/LAUNCH_PROGRESS.md.
-- [ ] Phase 1 — Finish WIP web photo-first upload fix.
+- [x] Phase 1 — Finish WIP web photo-first upload fix.
 - [ ] Phase 2 — Account basics in web (logout, profile/password persistence, account deletion).
 - [ ] Phase 3 — Real Adèle in web (backend conversations + SSE, replacing the mock).
 - [ ] Phase 4 — Cloud AI provider for chat + vision in production.
@@ -24,3 +24,43 @@ Branch: `beta-launch`.
 **Phase 0 (done)**
 - Created branch `beta-launch` from `fix/web-upload-photo-first`.
 - Added `docs/LAUNCH_PLAN.md` (verbatim mission), `CLAUDE.md`, this file.
+
+**Phase 1 (done)**
+- Root cause of the 422: the shared Axios instance (`frontend/src/services/http.ts`) sets a
+  global `Content-Type: application/json` default. Axios's default `transformRequest` checks
+  `headers.getContentType()`; when it resolves to an `application/json` content type and the
+  request body is a `FormData`, axios serializes the FormData to a JSON string instead of sending
+  it as multipart (`node_modules/axios/lib/defaults/index.js`, the `isFormData` branch). That is
+  why the backend's `UploadFile = File(...)` dependency failed FastAPI's request validation (422).
+  Reproduced this directly against the real backend using the repo's actual `axios` package
+  (`/tmp/verify_upload.mjs`, not committed): posting the same `FormData` with the default
+  `Content-Type: application/json` header reproduced the exact `422 {"loc": ["body", "image"]}`
+  error; overriding `Content-Type: undefined` on that same request returned `200` with a
+  populated `image_path` and `analysis_status: "queued"`.
+  Note: the WIP commit's theory that the `File` was "appended without filename" did not hold up
+  under testing — a `File` object already carries its own `.name`, so `formData.append("image", file)`
+  sends the correct filename even without a third argument, as long as the Content-Type is not
+  forced to JSON. The explicit `image.name || "garment.jpg"` filename argument added in
+  `frontend/src/services/clothingItemService.ts` is harmless but was not the actual fix; the
+  `Content-Type: undefined` override is what fixes the 422.
+- The missing piece was the "1-line edit" in `frontend/src/pages/WardrobePage.tsx`: the WIP
+  commit added a `submitError` prop to `AddClothingModal` (to surface `getApiErrorMessage` failures
+  inside the modal, e.g. a failed analyze-photo submit) but never passed `submitError={mutationError}`
+  when rendering `<AddClothingModal>`. Added that prop wiring.
+- Confirmed the photo-first flow in `AddClothingModal`/`WardrobePage`/`GarmentAnalysisDialog`
+  already matches the mission's description by reading the code: pick photo → "Analyze photo"
+  with no required fields → `GarmentAnalysisDialog` shows upload/queued/analyzing progress →
+  review prefilled from `fashion_metadata` on Confirm → validation only applies in manual/edit
+  mode → analysis failure offers Retry and "Fill in details manually" (routes to the edit form) →
+  a separate "Add without photo" path requires name+category → closing the `AddClothingModal`
+  mid-analysis is safe because `analysisItem`/upload state live in `WardrobePage` (the parent),
+  not in the modal that unmounts.
+- Live-verified the upload step against a local SQLite backend (`alembic upgrade head`,
+  `uvicorn` on 127.0.0.1:8000) using a real JPEG: registered a throwaway user via the API, created
+  a placeholder clothing item, and drove the exact `ClothingService.uploadImage` request shape
+  through the repo's real `axios` dependency — `200 OK`, file written under `uploads/`,
+  `analysis_status` transitioned to `queued`. Cleaned up the throwaway user/items afterward.
+  No browser-automation tool was available in this environment, so this verifies the network-layer
+  fix end-to-end rather than a full UI click-through; Phase 7's Playwright e2e smoke will cover the
+  UI path.
+- Ran `cd frontend && npm test` (11 passed) and `npm run build` (tsc -b + vite build): both green.

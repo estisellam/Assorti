@@ -261,6 +261,7 @@ export function WardrobePage() {
         initialItem={activeRouteItem}
         isOpen={shouldShowForm && (isNewRoute || Boolean(activeRouteItem))}
         isSaving={isSaving}
+        submitError={mutationError}
         onClose={closeForm}
         onSubmit={handleSubmit}
         onReanalyze={(item) => handleReanalyze(item).catch(() => undefined)}
