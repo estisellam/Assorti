@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 
 import { AccountInformation } from "../components/profile/AccountInformation";
 import { ChangePasswordCard } from "../components/profile/ChangePasswordCard";
+import { DeleteAccountCard } from "../components/profile/DeleteAccountCard";
 import { ProfileCard } from "../components/profile/ProfileCard";
 import {
   getInitialProfileValues,
@@ -34,7 +35,7 @@ const defaultPreferences: StylePreferencesValues = {
 };
 
 export function ProfilePage() {
-  const { refreshUser } = useAuth();
+  const { refreshUser, updateProfile } = useAuth();
   const { error, isLoading, recentActivity, stats, user } = useProfileData();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [formValues, setFormValues] = useState<ProfileFormValues | null>(null);
@@ -49,8 +50,12 @@ export function ProfilePage() {
     setPhotoUrl(user.avatar_url);
     setFormValues(getInitialProfileValues(user));
 
-    const savedPreferences = user.style_preferences;
-    if (savedPreferences && typeof savedPreferences === "object") {
+    const rawTaste = user.style_preferences?.taste;
+    const savedPreferences =
+      typeof rawTaste === "object" && rawTaste !== null
+        ? (rawTaste as Record<string, unknown>)
+        : null;
+    if (savedPreferences) {
       setPreferences((current) => ({
         brands: Array.isArray(savedPreferences.brands)
           ? savedPreferences.brands.filter((value): value is string => typeof value === "string")
@@ -92,6 +97,33 @@ export function ProfilePage() {
     email: formValues.email || user.email,
   };
 
+  async function handleProfileSave(values: ProfileFormValues): Promise<void> {
+    // gender/address/postal_code have no web UI yet; preserve whatever is already
+    // stored (e.g. set via mobile) instead of overwriting them with blanks.
+    const savedProfile = user?.style_preferences?.profile;
+    const existingProfile =
+      typeof savedProfile === "object" && savedProfile !== null
+        ? (savedProfile as Record<string, unknown>)
+        : {};
+    function existingField(key: string): string {
+      const value = existingProfile[key];
+      return typeof value === "string" ? value : "";
+    }
+
+    await updateProfile({
+      email: values.email.trim(),
+      first_name: values.firstName.trim(),
+      last_name: values.lastName.trim(),
+      phone: values.phone.trim(),
+      birth_date: values.birthDate.trim(),
+      gender: existingField("gender"),
+      address: existingField("address"),
+      city: values.city.trim(),
+      postal_code: existingField("postal_code"),
+      bio: values.bio.trim(),
+    });
+  }
+
   async function handlePhotoChange(file: File | null): Promise<string | null> {
     const updatedUser = file
       ? await uploadProfileAvatar(file)
@@ -116,6 +148,7 @@ export function ProfilePage() {
           <ProfileCard eyebrow="Personal" title="Personal Information">
             <ProfileForm
               onChange={setFormValues}
+              onSave={handleProfileSave}
               user={user}
               values={formValues}
             />
@@ -127,6 +160,10 @@ export function ProfilePage() {
 
           <ProfileCard eyebrow="Security" title="Change Password">
             <ChangePasswordCard />
+          </ProfileCard>
+
+          <ProfileCard eyebrow="Danger Zone" title="Delete Account">
+            <DeleteAccountCard />
           </ProfileCard>
         </div>
 

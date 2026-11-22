@@ -11,6 +11,7 @@ from app.cqrs.commands.auth import (
     LoginUserCommand,
     RegisterUserCommand,
     UpdateProfileCommand,
+    UpdateStylePreferencesCommand,
     UploadAvatarCommand,
 )
 from app.cqrs.commands.calendar import (
@@ -57,6 +58,7 @@ from app.cqrs.handlers.auth_command_handler import (
     LoginUserCommandHandler,
     RegisterUserCommandHandler,
     UpdateProfileCommandHandler,
+    UpdateStylePreferencesCommandHandler,
     UploadAvatarCommandHandler,
 )
 from app.cqrs.handlers.auth_query_handler import GetCurrentUserQueryHandler
@@ -157,6 +159,10 @@ def build_command_dispatcher(
     dispatcher.register(
         UpdateProfileCommand,
         UpdateProfileCommandHandler(auth_service).handle,
+    )
+    dispatcher.register(
+        UpdateStylePreferencesCommand,
+        UpdateStylePreferencesCommandHandler(auth_service).handle,
     )
     dispatcher.register(UploadAvatarCommand, UploadAvatarCommandHandler(auth_service).handle)
     dispatcher.register(DeleteAvatarCommand, DeleteAvatarCommandHandler(auth_service).handle)

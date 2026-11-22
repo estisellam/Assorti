@@ -10,7 +10,14 @@ import {
 
 import * as authService from "../services/authService";
 import { getApiErrorMessage, setUnauthorizedHandler } from "../services/http";
-import type { LoginRequest, RegisterRequest, User } from "../types/auth";
+import type {
+  ChangePasswordPayload,
+  LoginRequest,
+  RegisterRequest,
+  StylePreferencesPayload,
+  UpdateProfilePayload,
+  User,
+} from "../types/auth";
 import { clearImageToken, refreshImageToken } from "../utils/imageToken";
 import { isTokenExpired, tokenStorage } from "../utils/token";
 
@@ -23,6 +30,10 @@ interface AuthContextValue {
   register: (payload: RegisterRequest) => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<User>;
+  updateProfile: (payload: UpdateProfilePayload) => Promise<User>;
+  updateStylePreferences: (payload: StylePreferencesPayload) => Promise<User>;
+  changePassword: (payload: ChangePasswordPayload) => Promise<void>;
+  deleteAccount: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -111,6 +122,46 @@ export function AuthProvider({ children }: AuthProviderProps) {
     return currentUser;
   }, []);
 
+  const updateProfile = useCallback(async (payload: UpdateProfilePayload): Promise<User> => {
+    try {
+      const updatedUser = await authService.updateProfile(payload);
+      setUser(updatedUser);
+      return updatedUser;
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error));
+    }
+  }, []);
+
+  const updateStylePreferences = useCallback(
+    async (payload: StylePreferencesPayload): Promise<User> => {
+      try {
+        const updatedUser = await authService.updateStylePreferences(payload);
+        setUser(updatedUser);
+        return updatedUser;
+      } catch (error) {
+        throw new Error(getApiErrorMessage(error));
+      }
+    },
+    [],
+  );
+
+  const changePassword = useCallback(async (payload: ChangePasswordPayload): Promise<void> => {
+    try {
+      await authService.changePassword(payload);
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error));
+    }
+  }, []);
+
+  const deleteAccount = useCallback(async (): Promise<void> => {
+    try {
+      await authService.deleteAccount();
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error));
+    }
+    logout();
+  }, [logout]);
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user,
@@ -121,8 +172,24 @@ export function AuthProvider({ children }: AuthProviderProps) {
       register: handleRegister,
       logout,
       refreshUser,
+      updateProfile,
+      updateStylePreferences,
+      changePassword,
+      deleteAccount,
     }),
-    [handleLogin, handleRegister, isInitializing, logout, refreshUser, token, user],
+    [
+      changePassword,
+      deleteAccount,
+      handleLogin,
+      handleRegister,
+      isInitializing,
+      logout,
+      refreshUser,
+      token,
+      updateProfile,
+      updateStylePreferences,
+      user,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

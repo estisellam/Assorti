@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { useAuth } from "../../contexts/AuthContext";
 import {
   brandOptions,
   colorOptions,
@@ -31,7 +32,10 @@ const groups = [
 ] as const;
 
 export function StylePreferences({ values, onChange }: StylePreferencesProps) {
+  const { updateStylePreferences } = useAuth();
   const [savedMessage, setSavedMessage] = useState("");
+  const [error, setError] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   function toggleValue(key: keyof StylePreferencesValues, value: string): void {
     const currentValues = values[key];
@@ -41,6 +45,23 @@ export function StylePreferences({ values, onChange }: StylePreferencesProps) {
 
     onChange({ ...values, [key]: nextValues });
     setSavedMessage("");
+    setError("");
+  }
+
+  async function handleSave(): Promise<void> {
+    setError("");
+    setSavedMessage("");
+    setIsSaving(true);
+    try {
+      await updateStylePreferences(values);
+      setSavedMessage("Style preferences saved.");
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error ? saveError.message : "Failed to save style preferences.",
+      );
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -70,14 +91,18 @@ export function StylePreferences({ values, onChange }: StylePreferencesProps) {
         </fieldset>
       ))}
 
+      {error ? <p className={styles.error}>{error}</p> : null}
       {savedMessage ? <p className={styles.success}>{savedMessage}</p> : null}
 
       <button
         className={styles.saveButton}
-        onClick={() => setSavedMessage("Style preferences saved locally.")}
+        disabled={isSaving}
+        onClick={() => {
+          void handleSave();
+        }}
         type="button"
       >
-        Save Preferences
+        {isSaving ? "Saving..." : "Save Preferences"}
       </button>
     </div>
   );

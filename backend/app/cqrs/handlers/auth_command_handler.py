@@ -7,6 +7,7 @@ from app.cqrs.commands.auth import (
     LoginUserCommand,
     RegisterUserCommand,
     UpdateProfileCommand,
+    UpdateStylePreferencesCommand,
     UploadAvatarCommand,
 )
 from app.models.user import User
@@ -56,6 +57,17 @@ class UpdateProfileCommandHandler:
     def handle(self, command: UpdateProfileCommand) -> UserResponse:
         """Update the authenticated user's profile."""
         return self._auth_service.update_profile(command.user, command.payload)
+
+
+class UpdateStylePreferencesCommandHandler:
+    """Handle UpdateStylePreferencesCommand via the auth service."""
+
+    def __init__(self, auth_service: AuthService) -> None:
+        self._auth_service = auth_service
+
+    def handle(self, command: UpdateStylePreferencesCommand) -> UserResponse:
+        """Update the authenticated user's curated style taste."""
+        return self._auth_service.update_style_preferences(command.user, command.payload)
 
 
 class UploadAvatarCommandHandler:

@@ -129,6 +129,33 @@
   font-size: 0.82rem;
 }
 
+.logoutButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  transition: color 180ms var(--ease-standard);
+}
+
+.logoutButton svg {
+  stroke-width: 1.5;
+}
+
+.logoutButton:hover {
+  color: var(--color-error);
+}
+
+.logoutButton:focus-visible {
+  outline: 2px solid var(--color-olive-soft);
+  outline-offset: 3px;
+}
+
 @media (max-width: 1080px) {
   .sidebar {
     position: static;

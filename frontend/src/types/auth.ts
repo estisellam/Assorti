@@ -29,3 +29,29 @@ export interface ImageTokenResponse {
   token: string;
   expires_in: number;
 }
+
+export interface UpdateProfilePayload {
+  email: string;
+  first_name: string;
+  last_name: string;
+  phone: string;
+  birth_date: string;
+  gender: string;
+  address: string;
+  city: string;
+  postal_code: string;
+  bio: string;
+}
+
+export interface ChangePasswordPayload {
+  current_password: string;
+  new_password: string;
+}
+
+export interface StylePreferencesPayload {
+  brands: string[];
+  colors: string[];
+  occasions: string[];
+  seasons: string[];
+  styles: string[];
+}

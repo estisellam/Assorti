@@ -1,9 +1,12 @@
 import { http } from "./http";
 import type {
+  ChangePasswordPayload,
   ImageTokenResponse,
   LoginRequest,
   RegisterRequest,
+  StylePreferencesPayload,
   TokenResponse,
+  UpdateProfilePayload,
   User,
 } from "../types/auth";
 
@@ -25,4 +28,24 @@ export async function register(payload: RegisterRequest): Promise<User> {
 export async function getMe(): Promise<User> {
   const response = await http.get<User>("/auth/me");
   return response.data;
+}
+
+export async function updateProfile(payload: UpdateProfilePayload): Promise<User> {
+  const response = await http.put<User>("/auth/me", payload);
+  return response.data;
+}
+
+export async function updateStylePreferences(
+  payload: StylePreferencesPayload,
+): Promise<User> {
+  const response = await http.put<User>("/auth/me/style-preferences", payload);
+  return response.data;
+}
+
+export async function changePassword(payload: ChangePasswordPayload): Promise<void> {
+  await http.put("/auth/me/password", payload);
+}
+
+export async function deleteAccount(): Promise<void> {
+  await http.delete("/auth/me");
 }

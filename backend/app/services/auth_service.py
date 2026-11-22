@@ -18,6 +18,7 @@ from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
     RegisterRequest,
+    StylePreferencesRequest,
     TokenResponse,
     UpdateProfileRequest,
     UserResponse,
@@ -157,12 +158,39 @@ class AuthService:
             "address": payload.address.strip(),
             "city": payload.city.strip(),
             "postal_code": payload.postal_code.strip(),
+            "bio": payload.bio.strip(),
         }
 
         updated_user = self._user_repository.update_profile(
             user,
             email=normalized_email,
             display_name=display_name,
+            style_preferences=style_preferences,
+        )
+        return UserResponse.model_validate(updated_user)
+
+    def update_style_preferences(
+        self, user: User, payload: StylePreferencesRequest
+    ) -> UserResponse:
+        """Persist the authenticated user's curated style taste.
+
+        Stored under a dedicated "taste" key so it never collides with the
+        "profile" key (update_profile) or the AI-learned keys written by
+        app/api/recommendations.py on the same style_preferences JSON column.
+        """
+        style_preferences = dict(user.style_preferences or {})
+        style_preferences["taste"] = {
+            "brands": [value.strip() for value in payload.brands if value.strip()],
+            "colors": [value.strip() for value in payload.colors if value.strip()],
+            "occasions": [value.strip() for value in payload.occasions if value.strip()],
+            "seasons": [value.strip() for value in payload.seasons if value.strip()],
+            "styles": [value.strip() for value in payload.styles if value.strip()],
+        }
+
+        updated_user = self._user_repository.update_profile(
+            user,
+            email=user.email,
+            display_name=user.display_name,
             style_preferences=style_preferences,
         )
         return UserResponse.model_validate(updated_user)

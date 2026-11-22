@@ -1,6 +1,7 @@
 import {
   ChevronRight,
   Home,
+  LogOut,
   MessageCircleHeart,
   Shirt,
   Sparkles,
@@ -20,7 +21,7 @@ const navItems = [
 ];
 
 export function Sidebar() {
-  const { user } = useAuth();
+  const { logout, user } = useAuth();
   const displayName = user?.display_name ?? "Assorté";
   const initial = displayName.charAt(0).toUpperCase();
   const avatarUrl = resolveMediaUrl(user?.avatar_url ?? null);
@@ -63,6 +64,16 @@ export function Sidebar() {
           </span>
           <ChevronRight aria-hidden="true" color="var(--color-blush)" size={18} />
         </NavLink>
+
+        <button
+          aria-label="Log out"
+          className={styles.logoutButton}
+          onClick={logout}
+          type="button"
+        >
+          <LogOut aria-hidden="true" size={18} />
+          <span>Log out</span>
+        </button>
       </div>
     </aside>
   );

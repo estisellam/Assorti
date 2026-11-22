@@ -7,6 +7,7 @@ from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
     RegisterRequest,
+    StylePreferencesRequest,
     UpdateProfileRequest,
 )
 
@@ -39,6 +40,14 @@ class UpdateProfileCommand:
 
     user: User
     payload: UpdateProfileRequest
+
+
+@dataclass(frozen=True, slots=True)
+class UpdateStylePreferencesCommand:
+    """Update the authenticated user's curated style taste."""
+
+    user: User
+    payload: StylePreferencesRequest
 
 
 @dataclass(frozen=True, slots=True)

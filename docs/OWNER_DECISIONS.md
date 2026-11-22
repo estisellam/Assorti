@@ -50,3 +50,42 @@ which surfaced only as a generic `JSONDecodeError`/"garment_analysis_failed" log
 failure (`garment_analysis_vision_truncated`, raising `VisionResponseTruncatedError`)
 instead of a generic JSON parse error, so a future context/model change that reintroduces
 truncation is easy to spot in logs.
+
+## Phase 2: style preferences persisted via a new `taste` key; `bio` added to `profile`
+
+**Problem:** Web's Personal Information, Change Password, and Style Preferences cards in
+`ProfilePage` were stubs — they validated input locally but never called the backend
+(`"...saved locally."` / `"Backend integration is pending."` messages), and there was no
+account-deletion UI at all despite `DELETE /api/v1/auth/me` already being fully implemented
+and heavily tested at the service layer. `update_profile` already stores extended profile
+fields under `user.style_preferences["profile"]` (shared with mobile's identical pattern in
+`mobile/src/screens/ProfileScreen.tsx`), and `app/api/recommendations.py` separately writes
+`style_preferences["adele_learned"]`/`["hard_constraints"]` on the same JSON column — so the
+backend already supports persisting structured preferences; it just had no endpoint for the
+curated brand/color/occasion/season/style chips the web UI shows (mobile has no equivalent of
+this chip picker, so web stays richer here per the hard rules).
+
+**Decision:**
+- Added `PUT /api/v1/auth/me/style-preferences` (new `StylePreferencesRequest` schema,
+  `UpdateStylePreferencesCommand`/handler, `AuthService.update_style_preferences`), storing
+  the chips under a dedicated `style_preferences["taste"]` key so they can never collide with
+  `"profile"`, `"adele_learned"`, or `"hard_constraints"`. `update_profile`/`update_style_preferences`
+  both reuse `UserRepository.update_profile`, merging into the existing dict rather than
+  replacing it wholesale.
+- Added a `bio` field end-to-end (`UpdateProfileRequest.bio` → `style_preferences["profile"]["bio"]`)
+  since web's Personal Information form has a Bio field mobile does not — richer web behavior,
+  kept per the hard rules, given the backend JSON column.
+- Web's Personal Information form has no gender/address/postal_code fields (mobile does); since
+  `update_profile` replaces the whole `"profile"` sub-dict on every save, the web save handler
+  (`ProfilePage.handleProfileSave`) now reads those three fields back out of the user's existing
+  `style_preferences.profile` and resends them unchanged, so editing a profile from web can never
+  silently wipe out values a user set from mobile.
+- Added a visible "Log out" control to the web sidebar (previously `AuthContext.logout()` existed
+  and worked but no button called it) and a new Delete Account card requiring the user to type
+  their own email address to confirm before the destructive `DELETE /api/v1/auth/me` call fires.
+- Live-verified the full flow against the real local SQLite backend with a throwaway account:
+  register → login → `PUT /auth/me` (profile+bio persisted and re-readable via `GET /auth/me`)
+  → `PUT /auth/me/style-preferences` (taste persisted alongside, not clobbering, the existing
+  profile key) → `PUT /auth/me/password` (old password then rejected, new password then accepted)
+  → `DELETE /auth/me` (204, token invalidated immediately after). Cleaned up the throwaway
+  account via that same delete call.

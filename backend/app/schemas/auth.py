@@ -73,6 +73,7 @@ class UpdateProfileRequest(BaseModel):
     address: str = Field(default="", max_length=255)
     city: str = Field(default="", max_length=128)
     postal_code: str = Field(default="", max_length=32)
+    bio: str = Field(default="", max_length=1000)
 
 
 class ChangePasswordRequest(BaseModel):
@@ -80,3 +81,13 @@ class ChangePasswordRequest(BaseModel):
 
     current_password: BcryptPassword = Field(min_length=1, max_length=128)
     new_password: BcryptPassword = Field(min_length=8, max_length=128)
+
+
+class StylePreferencesRequest(BaseModel):
+    """Payload for updating the authenticated user's curated style taste."""
+
+    brands: list[str] = Field(default_factory=list, max_length=50)
+    colors: list[str] = Field(default_factory=list, max_length=50)
+    occasions: list[str] = Field(default_factory=list, max_length=50)
+    seasons: list[str] = Field(default_factory=list, max_length=50)
+    styles: list[str] = Field(default_factory=list, max_length=50)

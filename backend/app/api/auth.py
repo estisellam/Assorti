@@ -17,6 +17,7 @@ from app.cqrs.commands.auth import (
     LoginUserCommand,
     RegisterUserCommand,
     UpdateProfileCommand,
+    UpdateStylePreferencesCommand,
     UploadAvatarCommand,
 )
 from app.cqrs.dispatchers.command_dispatcher import CommandDispatcher
@@ -27,6 +28,7 @@ from app.schemas.auth import (
     ImageTokenResponse,
     LoginRequest,
     RegisterRequest,
+    StylePreferencesRequest,
     TokenResponse,
     UpdateProfileRequest,
     UserResponse,
@@ -137,6 +139,22 @@ def update_current_user_profile(
     """Update profile details for the authenticated user."""
     return command_dispatcher.execute(
         UpdateProfileCommand(user=current_user, payload=payload)
+    )
+
+
+@router.put(
+    "/me/style-preferences",
+    response_model=UserResponse,
+    summary="Update the current authenticated user's curated style taste",
+)
+def update_current_user_style_preferences(
+    payload: StylePreferencesRequest,
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> UserResponse:
+    """Update style preference chips (brands, colors, occasions, seasons, styles)."""
+    return command_dispatcher.execute(
+        UpdateStylePreferencesCommand(user=current_user, payload=payload)
     )
 
 

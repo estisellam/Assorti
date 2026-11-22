@@ -14,7 +14,13 @@ from app.core.dependencies import get_command_dispatcher, get_query_dispatcher, 
 from app.core.exception_handlers import app_error_handler, http_exception_handler, validation_error_handler, unexpected_error_handler
 from app.core.exceptions import AppError
 from app.core.security import create_access_token
-from app.cqrs.commands.auth import RegisterUserCommand, LoginUserCommand
+from app.cqrs.commands.auth import (
+    ChangePasswordCommand,
+    RegisterUserCommand,
+    LoginUserCommand,
+    UpdateProfileCommand,
+    UpdateStylePreferencesCommand,
+)
 from app.services.auth_service import AuthService
 
 
@@ -30,8 +36,14 @@ def auth_client(user_repository):
     def execute(command):
         if isinstance(command, RegisterUserCommand):
             return service.register(command.payload)
-        assert isinstance(command, LoginUserCommand)
-        return service.login(command.payload)
+        if isinstance(command, LoginUserCommand):
+            return service.login(command.payload)
+        if isinstance(command, UpdateProfileCommand):
+            return service.update_profile(command.user, command.payload)
+        if isinstance(command, UpdateStylePreferencesCommand):
+            return service.update_style_preferences(command.user, command.payload)
+        assert isinstance(command, ChangePasswordCommand)
+        return service.change_password(command.user, command.payload)
 
     app.dependency_overrides[get_command_dispatcher] = lambda: SimpleNamespace(execute=execute)
     app.dependency_overrides[get_query_dispatcher] = lambda: SimpleNamespace(execute=lambda query: service.get_current_user_profile(query.user))
@@ -114,3 +126,105 @@ def test_unhandled_auth_failure_returns_safe_machine_readable_500(auth_client):
     assert response.status_code == 500
     assert response.json()['error']['code'] == 'INTERNAL_SERVER_ERROR'
     assert 'private' not in response.text and 'Traceback' not in response.text
+
+
+def _auth_headers(account):
+    return {'Authorization': f"Bearer {account['access_token']}"}
+
+
+def _register_and_login(client):
+    account = register(client)
+    login = client.post('/api/v1/auth/login', json={'email': 'synthetic@example.com', 'password': ' synthetic-password '})
+    assert login.status_code == 200
+    return {**account, 'access_token': login.json()['access_token']}
+
+
+def test_update_profile_persists_and_is_readable_on_next_login(auth_client):
+    client, _, _ = auth_client
+    account = _register_and_login(client)
+    headers = _auth_headers(account)
+
+    response = client.put('/api/v1/auth/me', json={
+        'email': 'synthetic@example.com', 'first_name': 'Ada', 'last_name': 'Lovelace',
+        'phone': '555-0100', 'birth_date': '1990-01-01', 'gender': '', 'address': '',
+        'city': 'Lyon', 'postal_code': '', 'bio': 'Loves structured blazers.',
+    }, headers=headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body['display_name'] == 'Ada Lovelace'
+    assert body['style_preferences']['profile']['city'] == 'Lyon'
+    assert body['style_preferences']['profile']['bio'] == 'Loves structured blazers.'
+
+    profile = client.get('/api/v1/auth/me', headers=headers)
+    assert profile.json()['style_preferences']['profile']['bio'] == 'Loves structured blazers.'
+
+
+def test_update_profile_rejects_email_already_used_by_another_account(auth_client):
+    client, _, _ = auth_client
+    _register_and_login(client)
+    other = client.post('/api/v1/auth/register', json={
+        'email': 'other@example.com', 'password': 'other-password', 'display_name': 'Other',
+    })
+    assert other.status_code == 201
+    other_login = client.post('/api/v1/auth/login', json={'email': 'other@example.com', 'password': 'other-password'})
+    headers = {'Authorization': f"Bearer {other_login.json()['access_token']}"}
+
+    response = client.put('/api/v1/auth/me', json={
+        'email': 'synthetic@example.com', 'first_name': 'Other', 'last_name': '', 'phone': '',
+        'birth_date': '', 'gender': '', 'address': '', 'city': '', 'postal_code': '', 'bio': '',
+    }, headers=headers)
+
+    assert response.status_code == 409
+    assert response.json()['error']['code'] == 'EMAIL_ALREADY_REGISTERED'
+
+
+def test_change_password_succeeds_and_old_password_stops_working(auth_client):
+    client, _, _ = auth_client
+    account = _register_and_login(client)
+    headers = _auth_headers(account)
+
+    response = client.put('/api/v1/auth/me/password', json={
+        'current_password': ' synthetic-password ', 'new_password': 'new-synthetic-password',
+    }, headers=headers)
+    assert response.status_code == 204
+
+    old_login = client.post('/api/v1/auth/login', json={'email': 'synthetic@example.com', 'password': ' synthetic-password '})
+    assert old_login.status_code == 401
+    new_login = client.post('/api/v1/auth/login', json={'email': 'synthetic@example.com', 'password': 'new-synthetic-password'})
+    assert new_login.status_code == 200
+
+
+def test_change_password_rejects_wrong_current_password(auth_client):
+    client, _, _ = auth_client
+    account = _register_and_login(client)
+    headers = _auth_headers(account)
+
+    response = client.put('/api/v1/auth/me/password', json={
+        'current_password': 'not-the-real-password', 'new_password': 'new-synthetic-password',
+    }, headers=headers)
+
+    assert response.status_code == 401
+    assert response.json()['error']['code'] == 'INCORRECT_PASSWORD'
+
+
+def test_style_preferences_persist_without_clobbering_profile_fields(auth_client):
+    client, _, _ = auth_client
+    account = _register_and_login(client)
+    headers = _auth_headers(account)
+
+    client.put('/api/v1/auth/me', json={
+        'email': 'synthetic@example.com', 'first_name': 'Ada', 'last_name': 'Lovelace',
+        'phone': '', 'birth_date': '', 'gender': '', 'address': '', 'city': 'Lyon',
+        'postal_code': '', 'bio': '',
+    }, headers=headers)
+
+    response = client.put('/api/v1/auth/me/style-preferences', json={
+        'brands': ['COS', ' '], 'colors': ['Black'], 'occasions': [], 'seasons': [], 'styles': ['Minimal'],
+    }, headers=headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body['style_preferences']['taste']['brands'] == ['COS']
+    assert body['style_preferences']['taste']['colors'] == ['Black']
+    assert body['style_preferences']['profile']['city'] == 'Lyon'

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 
+import { useAuth } from "../../contexts/AuthContext";
 import styles from "./ChangePasswordCard.module.css";
 
 interface PasswordValues {
@@ -15,9 +16,11 @@ const emptyPasswords: PasswordValues = {
 };
 
 export function ChangePasswordCard() {
+  const { changePassword } = useAuth();
   const [values, setValues] = useState<PasswordValues>(emptyPasswords);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [isSaving, setIsSaving] = useState(false);
 
   function updateField<Field extends keyof PasswordValues>(
     field: Field,
@@ -26,7 +29,7 @@ export function ChangePasswordCard() {
     setValues((current) => ({ ...current, [field]: value }));
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>): void {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
 
     if (!values.currentPassword) {
@@ -48,12 +51,31 @@ export function ChangePasswordCard() {
     }
 
     setError("");
-    setSuccess("Password validation passed. Backend integration is pending.");
-    setValues(emptyPasswords);
+    setSuccess("");
+    setIsSaving(true);
+    try {
+      await changePassword({
+        current_password: values.currentPassword,
+        new_password: values.newPassword,
+      });
+      setSuccess("Password changed.");
+      setValues(emptyPasswords);
+    } catch (saveError) {
+      setError(saveError instanceof Error ? saveError.message : "Failed to change password.");
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
-    <form className={styles.form} id="security" noValidate onSubmit={handleSubmit}>
+    <form
+      className={styles.form}
+      id="security"
+      noValidate
+      onSubmit={(event) => {
+        void handleSubmit(event);
+      }}
+    >
       <label className={styles.field}>
         <span>Current Password</span>
         <input
@@ -82,8 +104,8 @@ export function ChangePasswordCard() {
       {error ? <p className={styles.error}>{error}</p> : null}
       {success ? <p className={styles.success}>{success}</p> : null}
 
-      <button className={styles.saveButton} type="submit">
-        Change Password
+      <button className={styles.saveButton} disabled={isSaving} type="submit">
+        {isSaving ? "Changing..." : "Change Password"}
       </button>
     </form>
   );
