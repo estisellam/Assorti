@@ -1,10 +1,9 @@
-import type { Category } from "../../types/category";
+import type { ClothingItemSort } from "../../types/clothingItem";
 import type { WardrobeFiltersState } from "../../hooks/useWardrobeData";
 import { occasionOptions, seasonOptions } from "./wardrobeOptions";
 import styles from "./WardrobeFilters.module.css";
 
 interface WardrobeFiltersProps {
-  categories: Category[];
   filters: WardrobeFiltersState;
   isOpen: boolean;
   onChange: (filters: WardrobeFiltersState) => void;
@@ -12,7 +11,6 @@ interface WardrobeFiltersProps {
 }
 
 export function WardrobeFilters({
-  categories,
   filters,
   isOpen,
   onChange,
@@ -24,23 +22,6 @@ export function WardrobeFilters({
 
   return (
     <section className={styles.panel} aria-label="Wardrobe filters">
-      <label className={styles.field}>
-        <span>Category</span>
-        <select
-          onChange={(event) =>
-            onChange({ ...filters, categoryId: event.target.value })
-          }
-          value={filters.categoryId}
-        >
-          <option value="">All categories</option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-      </label>
-
       <label className={styles.field}>
         <span>Season</span>
         <select
@@ -70,6 +51,20 @@ export function WardrobeFilters({
               {occasion}
             </option>
           ))}
+        </select>
+      </label>
+
+      <label className={styles.field}>
+        <span>Sort by</span>
+        <select
+          onChange={(event) =>
+            onChange({ ...filters, sort: event.target.value as ClothingItemSort })
+          }
+          value={filters.sort}
+        >
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="alphabetical">Alphabetical</option>
         </select>
       </label>
 

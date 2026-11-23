@@ -7,9 +7,10 @@ interface WardrobeGridProps {
   onDelete: (item: ClothingItem) => void;
   onEdit: (item: ClothingItem) => void;
   onReview?: (item: ClothingItem) => void;
+  onToggleFavorite: (item: ClothingItem) => void;
 }
 
-export function WardrobeGrid({ items, onDelete, onEdit, onReview }: WardrobeGridProps) {
+export function WardrobeGrid({ items, onDelete, onEdit, onReview, onToggleFavorite }: WardrobeGridProps) {
   return (
     <section className={styles.grid} aria-label="Clothing items">
       {items.map((item) => (
@@ -19,6 +20,7 @@ export function WardrobeGrid({ items, onDelete, onEdit, onReview }: WardrobeGrid
           onDelete={() => onDelete(item)}
           onEdit={() => onEdit(item)}
           onReview={() => onReview?.(item)}
+          onToggleFavorite={() => onToggleFavorite(item)}
         />
       ))}
     </section>

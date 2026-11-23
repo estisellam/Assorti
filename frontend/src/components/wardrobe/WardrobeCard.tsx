@@ -10,13 +10,24 @@ interface WardrobeCardProps {
   onDelete: () => void;
   onEdit: () => void;
   onReview: () => void;
+  onToggleFavorite: () => void;
 }
 
-export function WardrobeCard({ item, onDelete, onEdit, onReview }: WardrobeCardProps) {
+function needsReview(item: ClothingItem): boolean {
+  return Boolean(
+    item.review_needed ||
+      item.analysis_status === "pending_review" ||
+      item.analysis_status === "scene_review" ||
+      item.analysis_status === "failed",
+  );
+}
+
+export function WardrobeCard({ item, onDelete, onEdit, onReview, onToggleFavorite }: WardrobeCardProps) {
   const imageUrl = resolveMediaUrl(item.image_path);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
+  const reviewNeeded = needsReview(item);
 
   useEffect(() => {
     if (!isMenuOpen) {
@@ -50,102 +61,76 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview }: WardrobeCardP
           <img alt={item.name} className={styles.image} src={imageUrl} />
         ) : (
           <div className={styles.imageFallback} aria-hidden="true">
-            <Image size={32} />
+            <Image size={28} />
           </div>
         )}
-        {item.is_favorite ? (
-          <span className={styles.favoriteBadge}>
-            <Heart aria-hidden="true" size={14} />
-            Favorite
-          </span>
+
+        {reviewNeeded ? (
+          <button className={styles.reviewBadge} onClick={onReview} type="button">
+            To review
+          </button>
         ) : null}
-        {item.analysis_status && item.analysis_status !== "confirmed" && item.analysis_status !== "pending" ? (
-          <span className={styles.analysisBadge} data-status={item.analysis_status}>
-            {item.analysis_status.replaceAll("_", " ")}
-          </span>
-        ) : null}
+
+        <button
+          aria-label={item.is_favorite ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`}
+          aria-pressed={item.is_favorite}
+          className={styles.favoriteButton}
+          onClick={onToggleFavorite}
+          type="button"
+        >
+          <Heart aria-hidden="true" fill={item.is_favorite ? "currentColor" : "none"} size={16} />
+        </button>
       </div>
 
       <div className={styles.body}>
-        <div className={styles.headingRow}>
-          <div>
-            <h2 className={styles.name}>{item.name}</h2>
-            <p className={styles.brand}>{item.brand || "Unbranded"}</p>
-          </div>
-          {item.color ? (
-            <span
-              aria-label={`Color: ${item.color}`}
-              className={styles.colorChip}
-              title={`Color: ${item.color}`}
-            >
-              {item.color}
-            </span>
-          ) : null}
-          <div className={styles.menuWrap} ref={menuRef}>
-            <button
-              aria-controls={isMenuOpen ? menuId : undefined}
-              aria-expanded={isMenuOpen}
-              aria-haspopup="true"
-              aria-label={`More actions for ${item.name}`}
-              className={[styles.menuTrigger, isMenuOpen ? styles.menuTriggerOpen : ""]
-                .filter(Boolean)
-                .join(" ")}
-              onClick={() => setIsMenuOpen((open) => !open)}
-              type="button"
-            >
-              <MoreHorizontal aria-hidden="true" size={18} />
-            </button>
-            {isMenuOpen ? (
-              <div className={styles.menu} id={menuId} role="menu">
-                <button
-                  className={styles.menuItem}
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    onEdit();
-                  }}
-                  role="menuitem"
-                  type="button"
-                >
-                  <Edit3 aria-hidden="true" size={15} />
-                  Edit
-                </button>
-                <button
-                  className={[styles.menuItem, styles.menuItemDanger].join(" ")}
-                  onClick={() => {
-                    setIsMenuOpen(false);
-                    onDelete();
-                  }}
-                  role="menuitem"
-                  type="button"
-                >
-                  <Trash2 aria-hidden="true" size={15} />
-                  Delete
-                </button>
-              </div>
-            ) : null}
-          </div>
+        <div>
+          <h2 className={styles.name}>{item.name}</h2>
+          <p className={styles.category}>{item.category_name || "Uncategorized"}</p>
         </div>
 
-        <dl className={styles.meta}>
-          <div>
-            <dt>Category</dt>
-            <dd>{item.category_name || "Uncategorized"}</dd>
-          </div>
-          <div>
-            <dt>Season</dt>
-            <dd>{item.season || "Any"}</dd>
-          </div>
-          <div>
-            <dt>Occasion</dt>
-            <dd>{item.occasion || "Open"}</dd>
-          </div>
-        </dl>
-
-        {item.review_needed || item.analysis_status === "pending_review" || item.analysis_status === "scene_review" || item.analysis_status === "failed" ? (
-          <div className={styles.actions}>
-            <button className={styles.reviewButton} onClick={onReview} type="button">Review analysis</button>
-          </div>
-        ) : null}
+        <div className={styles.menuWrap} ref={menuRef}>
+          <button
+            aria-controls={isMenuOpen ? menuId : undefined}
+            aria-expanded={isMenuOpen}
+            aria-haspopup="true"
+            aria-label={`More actions for ${item.name}`}
+            className={[styles.menuTrigger, isMenuOpen ? styles.menuTriggerOpen : ""]
+              .filter(Boolean)
+              .join(" ")}
+            onClick={() => setIsMenuOpen((open) => !open)}
+            type="button"
+          >
+            <MoreHorizontal aria-hidden="true" size={16} />
+          </button>
+          {isMenuOpen ? (
+            <div className={styles.menu} id={menuId} role="menu">
+              <button
+                className={styles.menuItem}
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onEdit();
+                }}
+                role="menuitem"
+                type="button"
+              >
+                <Edit3 aria-hidden="true" size={15} />
+                Edit
+              </button>
+              <button
+                className={[styles.menuItem, styles.menuItemDanger].join(" ")}
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  onDelete();
+                }}
+                role="menuitem"
+                type="button"
+              >
+                <Trash2 aria-hidden="true" size={15} />
+                Delete
+              </button>
+            </div>
+          ) : null}
+        </div>
       </div>
     </article>
   );

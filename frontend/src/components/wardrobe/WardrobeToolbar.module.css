@@ -1,22 +1,15 @@
 .toolbar {
-  display: grid;
-  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.2fr);
-  gap: 32px;
+  display: flex;
+  flex-wrap: wrap;
   align-items: end;
-  padding: 14px 0 10px;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 24px;
 }
 
 .titleGroup {
   display: grid;
-  gap: 10px;
-}
-
-.kicker {
-  color: var(--color-accent);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1rem;
-  font-weight: 500;
+  gap: 6px;
 }
 
 .title {
@@ -25,135 +18,88 @@
   font-family: var(--font-display);
   font-size: var(--fs-h1);
   font-weight: 500;
-  letter-spacing: 0;
   line-height: 1.05;
 }
 
 .subtitle {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
 .controls {
-  display: grid;
-  grid-template-columns: minmax(180px, 1fr) 48px minmax(150px, 0.45fr) max-content;
-  gap: 12px;
-  align-items: center;
-}
-
-.search,
-.sort {
   display: flex;
   align-items: center;
-  min-height: 52px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-input-background);
-  color: var(--color-muted);
-  transition:
-    border-color 180ms var(--ease-standard),
-    background 180ms var(--ease-standard);
+  gap: 14px;
 }
 
 .search {
-  gap: 12px;
-  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 220px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-input-line);
+  color: var(--color-muted);
 }
 
-.search:focus-within,
-.sort:focus-within {
-  border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
-  background: var(--color-input-background);
-}
-
-.search svg,
-.iconButton svg {
-  color: var(--color-olive-soft);
-  stroke-width: 1.7;
-}
-
-.searchInput,
-.select {
-  width: 100%;
+.searchInput {
+  flex: 1 1 auto;
+  min-width: 0;
   border: 0;
   outline: 0;
   background: transparent;
   color: var(--color-text);
+  font-size: 0.875rem;
 }
 
 .searchInput::placeholder {
-  color: var(--color-soft);
+  color: var(--color-muted);
 }
 
-.select {
-  min-height: 52px;
-  padding: 0 16px;
-  appearance: none;
-  cursor: pointer;
-  font-size: 0.95rem;
-}
-
-.select option {
+.filterButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h);
+  padding: 0 18px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-text);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
-.iconButton,
 .addButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 48px;
-  border-radius: var(--radius-control);
-  font-weight: 700;
-  transition:
-    transform 180ms var(--ease-standard),
-    border-color 180ms var(--ease-standard),
-    background 180ms var(--ease-standard);
-}
-
-.iconButton {
-  width: 48px;
-  border: 1px solid color-mix(in srgb, var(--color-olive) 28%, transparent);
-  background: color-mix(in srgb, var(--color-olive) 10%, transparent);
-  color: var(--color-text);
-}
-
-.addButton {
-  gap: 10px;
+  min-height: var(--control-h);
   padding: 0 20px;
   border: 1px solid transparent;
+  border-radius: var(--radius-control);
   background: var(--color-button-bg);
   color: var(--color-on-accent);
-  box-shadow: 0 18px 40px color-mix(in srgb, var(--color-accent) 14%, transparent);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
-.iconButton:hover,
-.addButton:hover {
-  transform: translateY(-1px);
-}
-
-.iconButton:focus-visible,
+.filterButton:focus-visible,
 .addButton:focus-visible {
-  outline: 2px solid var(--color-blush);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
-}
-
-@media (max-width: 1120px) {
-  .toolbar {
-    grid-template-columns: 1fr;
-    align-items: start;
-  }
 }
 
 @media (max-width: 760px) {
   .controls {
-    grid-template-columns: 1fr 48px;
+    flex-wrap: wrap;
+    width: 100%;
   }
 
-  .sort,
-  .addButton {
-    grid-column: 1 / -1;
+  .search {
+    flex: 1 1 100%;
   }
 }

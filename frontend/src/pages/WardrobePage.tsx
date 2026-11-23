@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 
 import { AddClothingModal } from "../components/wardrobe/AddClothingModal";
+import { CategoryTabs } from "../components/wardrobe/CategoryTabs";
 import { GarmentAnalysisDialog } from "../components/wardrobe/GarmentAnalysisDialog";
 import { DeleteClothingModal } from "../components/wardrobe/DeleteClothingModal";
 import { WardrobeEmptyState } from "../components/wardrobe/WardrobeEmptyState";
@@ -15,6 +16,7 @@ import {
 } from "../hooks/useWardrobeData";
 import { routes } from "../routes/paths";
 import { getApiErrorMessage } from "../services/http";
+import { ClothingService } from "../services/clothingItemService";
 import { categorySlugFor } from "../components/wardrobe/garmentTaxonomy";
 import type { ClothingItem, ClothingItemPayload } from "../types/clothingItem";
 import styles from "./WardrobePage.module.css";
@@ -40,6 +42,7 @@ export function WardrobePage() {
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [analysisItem, setAnalysisItem] = useState<ClothingItem | null>(null);
   const [analysisBusy, setAnalysisBusy] = useState(false);
+  const [allItems, setAllItems] = useState<ClothingItem[]>([]);
 
   const {
     categories,
@@ -60,6 +63,33 @@ export function WardrobePage() {
     const fresh = items.find((item) => item.id === analysisItem.id);
     if (fresh) setAnalysisItem(fresh);
   }, [analysisItem, items]);
+
+  // Category tabs need every category's count regardless of the active
+  // category filter, so they're fetched unfiltered here rather than reusing
+  // `items` (which is server-filtered by the current `filters.categoryId`).
+  useEffect(() => {
+    void ClothingService.list({}).then((response) => setAllItems(response.items)).catch(() => undefined);
+  }, [items]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of allItems) {
+      counts.set(item.category_id, (counts.get(item.category_id) ?? 0) + 1);
+    }
+    return counts;
+  }, [allItems]);
+
+  const reviewCount = useMemo(
+    () =>
+      allItems.filter(
+        (item) =>
+          item.review_needed ||
+          item.analysis_status === "pending_review" ||
+          item.analysis_status === "scene_review" ||
+          item.analysis_status === "failed",
+      ).length,
+    [allItems],
+  );
 
   const activeRouteItem = useMemo(
     () => (id ? items.find((item) => item.id === id) ?? null : null),
@@ -203,20 +233,26 @@ export function WardrobePage() {
     }
   }
 
+  async function handleToggleFavorite(item: ClothingItem): Promise<void> {
+    try {
+      await updateItem(item.id, { is_favorite: !item.is_favorite });
+    } catch (toggleError) {
+      setMutationError(getApiErrorMessage(toggleError));
+    }
+  }
+
   return (
     <div className={styles.page}>
       <WardrobeToolbar
         itemCount={total}
         onAdd={() => navigate(`${routes.wardrobe}/new`)}
         onSearchChange={setSearchTerm}
-        onSortChange={(sort) => setFilters((current) => ({ ...current, sort }))}
         onToggleFilters={() => setFiltersOpen((current) => !current)}
+        reviewCount={reviewCount}
         searchValue={searchTerm}
-        sortValue={filters.sort}
       />
 
       <WardrobeFilters
-        categories={categories}
         filters={filters}
         isOpen={filtersOpen}
         onChange={setFilters}
@@ -224,6 +260,14 @@ export function WardrobePage() {
           setFilters(defaultFilters);
           setSearchTerm("");
         }}
+      />
+
+      <CategoryTabs
+        categories={categories}
+        counts={categoryCounts}
+        onSelect={(categoryId) => setFilters((current) => ({ ...current, categoryId }))}
+        selectedCategoryId={filters.categoryId}
+        totalCount={allItems.length}
       />
 
       {error ? (
@@ -246,6 +290,7 @@ export function WardrobePage() {
           onDelete={setItemToDelete}
           onEdit={(item) => navigate(`${routes.wardrobe}/${item.id}/edit`)}
           onReview={setAnalysisItem}
+          onToggleFavorite={(item) => void handleToggleFavorite(item)}
         />
       ) : null}
 

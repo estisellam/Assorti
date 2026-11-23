@@ -29,16 +29,18 @@ function renderCard(overrides: Partial<ClothingItem> = {}, handlers: Record<stri
   const onDelete = vi.fn();
   const onEdit = vi.fn();
   const onReview = vi.fn();
+  const onToggleFavorite = vi.fn();
   render(
     <WardrobeCard
       item={{ ...item, ...overrides }}
       onDelete={onDelete}
       onEdit={onEdit}
       onReview={onReview}
+      onToggleFavorite={onToggleFavorite}
       {...handlers}
     />,
   );
-  return { onDelete, onEdit, onReview };
+  return { onDelete, onEdit, onReview, onToggleFavorite };
 }
 
 describe("WardrobeCard", () => {
@@ -74,10 +76,21 @@ describe("WardrobeCard", () => {
     expect(screen.queryByRole("menu")).toBeNull();
   });
 
-  it("gives a truncated colour badge a full accessible name", () => {
-    renderCard({ color: "Deep forest green with a subtle sheen" });
-    expect(
-      screen.getByLabelText("Color: Deep forest green with a subtle sheen"),
-    ).toBeTruthy();
+  it("toggles the favorite button and reflects the pressed state", () => {
+    const { onToggleFavorite } = renderCard({ is_favorite: false });
+    const favoriteButton = screen.getByRole("button", { name: `Add ${item.name} to favorites` });
+    expect(favoriteButton.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(favoriteButton);
+    expect(onToggleFavorite).toHaveBeenCalledOnce();
+  });
+
+  it("shows a clickable 'To review' badge only when review is needed", () => {
+    renderCard({ review_needed: false, analysis_status: "confirmed" });
+    expect(screen.queryByRole("button", { name: "To review" })).toBeNull();
+
+    const { onReview } = renderCard({ review_needed: true });
+    fireEvent.click(screen.getByRole("button", { name: "To review" }));
+    expect(onReview).toHaveBeenCalledOnce();
   });
 });
