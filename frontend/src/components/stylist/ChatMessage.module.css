@@ -36,7 +36,7 @@
 
 .assistant .bubble {
   border-top-left-radius: 6px;
-  background: var(--color-tile);
+  background: var(--color-chip);
 }
 
 .user .bubble {

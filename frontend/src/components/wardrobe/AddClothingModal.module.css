@@ -73,7 +73,7 @@
   overflow: hidden;
   border: 1px dashed color-mix(in srgb, var(--color-olive) 42%, transparent);
   border-radius: var(--radius-card);
-  background: var(--color-tile);
+  background: var(--color-chip);
   cursor: pointer;
 }
 

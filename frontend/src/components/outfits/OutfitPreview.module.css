@@ -61,7 +61,7 @@
   padding: 8px;
   border: 1px solid color-mix(in srgb, var(--color-accent) 14%, transparent);
   border-radius: var(--radius-control);
-  background: var(--color-tile);
+  background: var(--color-chip);
   animation: selectedIn 180ms var(--ease-standard) both;
 }
 

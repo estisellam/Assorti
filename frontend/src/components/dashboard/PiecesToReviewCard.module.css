@@ -24,7 +24,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--color-olive-tint);
-  color: var(--color-olive);
+  color: var(--color-text);
   font-weight: 500;
 }
 

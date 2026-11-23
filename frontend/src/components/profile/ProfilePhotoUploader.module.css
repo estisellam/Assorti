@@ -6,7 +6,7 @@
   place-items: center;
   overflow: hidden;
   border-radius: 50%;
-  background: var(--color-tile);
+  background: var(--color-chip);
   color: var(--color-accent);
   font-family: var(--font-display);
   font-size: 1.8rem;

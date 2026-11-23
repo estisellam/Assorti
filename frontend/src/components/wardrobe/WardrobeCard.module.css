@@ -44,13 +44,12 @@
   align-items: center;
   gap: 7px;
   padding: 8px 10px;
-  border: 1px solid color-mix(in srgb, var(--color-olive) 28%, transparent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-surface) 82%, transparent);
-  backdrop-filter: blur(14px);
-  color: var(--color-olive-soft);
-  font-size: 0.68rem;
-  font-weight: 700;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.74rem;
+  font-weight: 500;
 }
 
 .favoriteBadge svg {
@@ -62,13 +61,12 @@
   left: 14px;
   top: 14px;
   padding: 7px 10px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+  border: 1px solid var(--color-line);
   border-radius: 999px;
-  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
-  backdrop-filter: blur(6px);
-  color: var(--color-blush);
-  font-size: .64rem;
-  font-weight: 800;
+  background: var(--color-surface);
+  color: var(--color-accent);
+  font-size: 0.7rem;
+  font-weight: 500;
 }
 
 .analysisBadge[data-status="failed"], .analysisBadge[data-status="scene_review"] { color: var(--color-warning); }
@@ -116,7 +114,7 @@
 .menuTrigger:hover,
 .menuTriggerOpen {
   border-color: var(--color-line);
-  background: var(--color-tile);
+  background: var(--color-chip);
 }
 
 .menuTrigger:focus-visible {
@@ -154,7 +152,7 @@
 
 .menuItem:hover,
 .menuItem:focus-visible {
-  background: var(--color-tile);
+  background: var(--color-chip);
   outline: none;
 }
 
