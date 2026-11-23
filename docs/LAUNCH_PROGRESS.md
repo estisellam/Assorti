@@ -34,9 +34,18 @@ Branch: `beta-launch`.
       in `docs/design/DIRECTIONS.md`) after owner feedback that the UI looks unprofessional;
       plus the sidebar "View profile" and birth-date-default bugs. **Waiting for the owner to pick
       A, B, or C before 3.5b-2.**
-    - [ ] Phase 3.5b-2 — Apply the chosen direction (update the 3.5a tokens) to all screens:
-      dashboard rethink, wardrobe, analysis/review, outfits, stylist, profile, login/register.
-      Originally: Wardrobe, analysis/review, outfits, stylist, and profile screens.
+    - [x] Phase 3.5b-2, part 1 — Approved `docs/design/DESIGN_SPEC.md` applied: design tokens,
+      self-hosted fonts, logo/branding/renaming, navigation (sidebar + phone bottom bar +
+      Calendar placeholder page), evening mode setting, accessibility (skip link, landmarks,
+      heading order, `/accessibility` page), and a deeper restyle of Home, Wardrobe, and the
+      wardrobe empty state (arch tiles, olive chips, Adèle note, no flat-lay). Birth date and
+      account-ID small fixes. App-wide token/colour/font cleanup, but **not** yet a structural
+      restyle of: Outfits, Stylist, the garment analysis/review dialog, or login/register beyond
+      the logo swap. See `docs/OWNER_DECISIONS.md` ("Phase 3.5b-2 (part 1)") for scope decisions.
+    - [ ] Phase 3.5b-2, part 2 — Remaining structural restyle: Outfits, Stylist, garment
+      analysis/review dialog, login/register, and (optional, larger) the dashboard information
+      architecture rebuild (le look du jour, pieces to review, colour palette of the wardrobe)
+      described in the spec's Home mockup.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
     phone/tablet/laptop widths, basic accessibility, before/after screenshots in
     docs/screenshots/ (synthetic data only).
@@ -689,3 +698,105 @@ restyled this session.
 4. On Profile, in Safari, the Birth Date field is empty with a "YYYY-MM-DD" placeholder (no
    today's date). Save with it empty, then with `1990-05-14` (both save), then `1990-13-45`
    (shows an error).
+
+### Session 2 — Phase 3.5b-2, part 1 — 2026-11-23
+
+The owner approved `docs/design/DESIGN_SPEC.md` directly (with mockups in `docs/design/mockups/`),
+resolving the pending A/B/C choice from Phase 3.5-direction. Asked to apply it to the web client.
+First resolved a directory mismatch: the spec says scope is `web/`, and brand assets had been
+placed at `web/public/brand/`, but the real, fully-built web client is `frontend/` (`web/` had
+nothing else in it). Confirmed with the owner that `web/` meant `frontend/`, moved the brand assets
+there, and removed `web/`. Full reasoning for every decision below is in `docs/OWNER_DECISIONS.md`
+("Phase 3.5b-2 (part 1)").
+
+**Part 1 (done)**
+- **Tokens, fonts, brand:** copied the approved `docs/design/tokens.css` into
+  `frontend/src/styles/tokens.css`, imported from `global.css`. Rather than rename every existing
+  CSS variable reference across ~50 files, `global.css` aliases the pre-existing names (e.g.
+  `--color-blush`, `--color-border`, `--radius-control`) onto the new tokens, so the whole app
+  re-skins immediately and safely. Self-hosted Cormorant Garamond + Jost
+  (`@fontsource/cormorant-garamond`, `@fontsource/jost`), replacing Rubik. Added
+  `--color-error`/`--color-warning`/`--color-disabled` as a small extension (not in the spec's
+  palette, but needed) following the same System/Day/Evening pattern as the real tokens.
+- **Logo and renaming:** new theme-aware `<Logo>` component (swaps to the evening wordmark),
+  wired into the sidebar and login/register; set favicon/apple-touch-icon/web manifest from the
+  owner's provided brand assets; removed the sidebar's plain-text "Assorté" brand mark; renamed
+  every remaining "Assorté" UI string and the `<title>` to "Assortie".
+- **Navigation:** sidebar nav is now Home/Wardrobe/Outfits/Calendar/Adèle, pill-shaped with a
+  tile-coloured active state, plus an Accessibility statement link; new phone `BottomNav`
+  (Home/Wardrobe/a centre camera button opening the add-a-photo flow/Calendar/Adèle) under 640px,
+  alongside the sidebar's existing tablet icon-row collapse under 1080px. New placeholder
+  `/calendar` route (the real feature is a later phase).
+- **Evening mode:** new `ThemeContext` (System/Day/Evening, localStorage-persisted, default
+  System), applying `data-theme` on `<html>`; exposed as a segmented control in
+  Profile > Theme.
+- **Accessibility:** skip-to-content link + landmark id in `AppLayout`; fixed a real pre-existing
+  bug surfaced while removing the sidebar's brand `<h1>` — every route previously had either two
+  `<h1>`s (the sidebar's brand text plus the page's own) or, after removing it, zero; promoted
+  each page's real title to `<h1>` (dashboard greeting, Login, Register) and made dashboard
+  section headers a consistent `<h2>`. New `/accessibility` statement page (conformance target,
+  what was checked, known limitations, contact), linked from the sidebar and the login/register
+  footer.
+- **Small fixes:** removed the visible Account ID from Profile; birth date is now a "Birth date
+  (optional)" fieldset of three selects (day/month/year, all starting unset) plus a Clear action,
+  replacing the YYYY-MM-DD text field.
+- **Restyle (Home, Wardrobe, first-visit/empty state):** WardrobeCard, dashboard category tiles,
+  and recent-outfit tiles now use the signature arch shape with a `--color-tile` background;
+  recent outfits' per-item preview was an edge-to-edge photo collage (a flat-lay) — now
+  individually-arched thumbnails with gaps, per the spec's "no flat-lay" rule. The dashboard's
+  quote card dropped the `WomanOutline` figure (an already-recorded owner decision from Phase
+  3.5-direction) for an olive-tint "Adèle" note; its dead "View calendar" stub now links to the
+  real `/calendar` route. WardrobeEmptyState/Filters/Toolbar re-skinned onto the light palette.
+  **Not done this part:** the dashboard's broader information-architecture rebuild described in
+  the spec's Home mockup (le look du jour, pieces to review, colour palette of the wardrobe), and
+  a structural restyle of Outfits, Stylist, the garment analysis/review dialog, and login/register
+  beyond the logo swap — all still have the app-wide token/colour/font cleanup below, so they're
+  visually consistent, just not redesigned to the spec's component patterns yet.
+- **App-wide token cleanup:** mechanical pass replacing every literal hard-coded colour in
+  `frontend/src` CSS (the old dark palette's exact rgba/hex values) with `color-mix()` over the
+  new tokens, and every hard-coded Georgia/"Times New Roman" heading font with
+  `var(--font-display)` — covers `common/`, Outfits, Stylist, and Profile too, not just the
+  screens with a deeper restyle. Caught and fixed a real bug this script introduced: blindly
+  recolouring every literal `#111` also hit 7 `<option>` text colours (which render in the OS's
+  native dropdown popup, not the page background) — paired each with an explicit background
+  instead, matching the existing `Select` component's convention.
+- Tests added: `ThemeContext.test.tsx` (5 — defaults to System with no attribute; Day/Evening set
+  and persist the attribute; System clears it; a saved setting restores on mount; the
+  outside-provider error) and rewritten `ProfileForm.test.tsx` birth-date cases (3 — starts empty
+  with Clear disabled, composes a valid date across the three selects and clears it, rejects an
+  impossible date without saving).
+- Suite results: frontend `npx vitest run --reporter=dot` → `21 files / 76 passed` (8 new);
+  `npm run build` (tsc -b + vite build) clean. No backend files changed this phase, so the backend
+  suite was not re-run. Mobile `npx tsc --noEmit` clean (sanity check only; no mobile files
+  touched). `gitleaks protect --staged` found no leaks (run before each of the 4 commits).
+- Live-verified once, at the end of the phase: `vite preview` serving the production build,
+  curled for the `<title>Assortie</title>` tag and a 200 on the favicon/wordmark/manifest paths.
+  No browser-automation tool is available in this environment for a real visual/click-through
+  check — the build, vitest suite, and this curl check are this phase's verification. The owner's
+  manual checklist below is the real visual/responsive check.
+
+**Manual test checklist for the owner (web, local dev):**
+1. `cd frontend && npm run dev`, open the app, and check the browser tab shows the Assortie
+   wordmark favicon and title.
+2. Desktop: the sidebar shows the Assortie wordmark logo (not text), with Home / Wardrobe /
+   Outfits / Calendar / Adèle as pill-shaped links; the active page's link has a soft tile-colour
+   background. Click Calendar — a simple "coming soon" placeholder page. Click "Accessibility
+   statement" at the bottom of the sidebar — the statement page opens.
+3. Narrow the browser below ~640px (or open on a phone): the sidebar's nav disappears and a fixed
+   bottom bar appears with Home / Wardrobe / a centre camera button / Calendar / Adèle. Tap the
+   camera button — it should open the add-a-photo flow directly (same as Wardrobe's "Add
+   Clothing").
+4. On the dashboard, the right-rail card above Filters should show an italic "Adèle" quote note
+   (no figure/illustration) on a soft olive-tinted background. In Wardrobe, item cards and the
+   dashboard's category/recent-outfit tiles should have the signature rounded-top "arch" shape.
+5. Go to Profile, find the new "Theme" card: try System, Day, and Evening. Evening should switch
+   the whole app to a dark palette (and the sidebar logo to its evening version) regardless of
+   your OS setting; Day forces light regardless of OS dark mode; System should follow your OS.
+   Reload the page — your choice should still be selected.
+6. Still on Profile: the Account Information card no longer shows an "Account ID" row. Under
+   Personal Information, "Birth date (optional)" is three selects (Day/Month/Year, all starting
+   blank) plus a Clear button — pick a date, save, reload, and confirm it stuck; click Clear and
+   save again to confirm it can go back to empty.
+7. Check keyboard navigation once: press Tab repeatedly from the top of any page — the very first
+   stop should be a "Skip to content" link (visually hidden until focused), and every subsequent
+   focusable element should show a visible focus ring.
