@@ -1,0 +1,87 @@
+.rows {
+  display: grid;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.rows > .row:last-of-type {
+  border-bottom: 0;
+}
+
+.label {
+  display: block;
+  color: var(--color-text);
+  font-size: 0.95rem;
+}
+
+.value {
+  margin: 2px 0 0;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.link {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.88rem;
+  text-decoration: underline;
+}
+
+.linkDanger {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--color-error);
+  font-size: 0.88rem;
+  text-decoration: underline;
+}
+
+.link:focus-visible,
+.linkDanger:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.inlineForm {
+  display: grid;
+  gap: 10px;
+  padding: 0 0 20px;
+}
+
+.inlineForm input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--color-input-line);
+  border-radius: var(--radius-control);
+  background: var(--color-input-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.inlineForm button[type="submit"] {
+  justify-self: start;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-button-bg);
+  color: var(--color-on-accent);
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: 0.82rem;
+}

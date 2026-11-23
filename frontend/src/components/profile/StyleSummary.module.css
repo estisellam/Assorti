@@ -1,0 +1,72 @@
+.headingRow {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.description {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.88rem;
+}
+
+.editLink {
+  flex: 0 0 auto;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.88rem;
+  text-decoration: underline;
+}
+
+.editLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.summary {
+  display: flex;
+  align-items: start;
+  gap: 16px;
+}
+
+.chipGroups {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.chipRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.chipRowLabel {
+  flex: 0 0 auto;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-olive);
+  color: var(--color-on-olive);
+  font-size: 0.8rem;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.85rem;
+}

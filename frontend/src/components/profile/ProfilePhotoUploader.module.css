@@ -1,22 +1,15 @@
-.uploader {
-  display: grid;
-  justify-items: center;
-  gap: 16px;
-}
-
 .photo {
   position: relative;
   display: grid;
-  width: clamp(132px, 18vw, 172px);
-  height: clamp(132px, 18vw, 172px);
+  width: 72px;
+  height: 72px;
   place-items: center;
   overflow: hidden;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
   border-radius: 50%;
   background: var(--color-tile);
-  color: var(--color-blush);
+  color: var(--color-accent);
   font-family: var(--font-display);
-  font-size: 4rem;
+  font-size: 1.8rem;
 }
 
 .photo img {
@@ -25,54 +18,32 @@
   object-fit: cover;
 }
 
-.camera {
-  position: absolute;
-  right: 18px;
-  bottom: 18px;
-  display: grid;
-  color: var(--color-olive-soft);
-  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--color-text) 40%, transparent));
-}
-
 .actions {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-.uploadButton,
-.removeButton {
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 0 14px;
-  border-radius: var(--radius-control);
-  font-size: 0.72rem;
-  font-weight: 800;
+  gap: 14px;
 }
 
-.uploadButton {
-  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-  color: var(--color-blush);
+.uploadLink,
+.removeLink {
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.85rem;
+  text-decoration: underline;
   cursor: pointer;
 }
 
-.uploadButton input {
-  display: none;
-}
-
-.removeButton {
-  border: 1px solid var(--color-border);
-  background: transparent;
+.removeLink {
   color: var(--color-muted);
 }
 
-.uploadButton:focus-within,
-.removeButton:focus-visible {
-  outline: 2px solid var(--color-blush);
-  outline-offset: 3px;
+.uploadLink input {
+  display: none;
+}
+
+.uploadLink:focus-within,
+.removeLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }

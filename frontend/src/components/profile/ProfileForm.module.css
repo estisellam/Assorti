@@ -12,9 +12,16 @@
 .field {
   display: grid;
   gap: 8px;
-  color: var(--color-blush);
-  font-size: 0.7rem;
-  font-weight: 800;
+  color: var(--color-text-2);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.hint {
+  margin: -4px 0 0;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 400;
 }
 
 .field input,
@@ -69,8 +76,8 @@
   border-radius: var(--radius-control);
   background: var(--color-button-bg);
   color: var(--color-on-accent);
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: 0.92rem;
+  font-weight: 500;
   transition:
     transform 180ms var(--ease-standard),
     box-shadow 180ms var(--ease-standard);
@@ -82,7 +89,7 @@
 }
 
 .saveButton:focus-visible {
-  outline: 2px solid var(--color-olive-soft);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 
@@ -95,9 +102,9 @@
 
 .birthDate legend {
   padding: 0;
-  color: var(--color-blush);
-  font-size: 0.7rem;
-  font-weight: 800;
+  color: var(--color-text-2);
+  font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .birthDateRow {

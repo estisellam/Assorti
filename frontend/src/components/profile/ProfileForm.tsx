@@ -4,13 +4,10 @@ import type { User } from "../../types/auth";
 import styles from "./ProfileForm.module.css";
 
 export interface ProfileFormValues {
-  bio: string;
   birthDate: string;
   city: string;
-  email: string;
   firstName: string;
   lastName: string;
-  phone: string;
 }
 
 interface ProfileFormProps {
@@ -35,13 +32,10 @@ export function getInitialProfileValues(user: User): ProfileFormValues {
   }
 
   return {
-    bio: stringField("bio", ""),
     birthDate: stringField("birth_date", ""),
     city: stringField("city", ""),
-    email: user.email,
     firstName: stringField("first_name", fallbackFirstName),
     lastName: stringField("last_name", fallbackRest.join(" ")),
-    phone: stringField("phone", ""),
   };
 }
 
@@ -191,14 +185,8 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
       return;
     }
 
-    if (!draft.email.includes("@")) {
-      setError("Enter a valid email address.");
-      setSavedMessage("");
-      return;
-    }
-
     if (draft.birthDate.trim() && !isValidBirthDate(draft.birthDate.trim())) {
-      setError("Enter birth date as YYYY-MM-DD, or leave it empty.");
+      setError("Enter a real birth date, or leave it empty.");
       setSavedMessage("");
       return;
     }
@@ -209,9 +197,9 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
     try {
       await onSave(draft);
       onChange(draft);
-      setSavedMessage("Profile details saved.");
+      setSavedMessage("Saved.");
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Failed to save profile.");
+      setError(saveError instanceof Error ? saveError.message : "Failed to save.");
     } finally {
       setIsSaving(false);
     }
@@ -226,42 +214,23 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
         void handleSubmit(event);
       }}
     >
+      <p className={styles.hint}>Only what Adèle needs to dress you well.</p>
+
       <div className={styles.grid}>
         <label className={styles.field}>
-          <span>First Name</span>
+          <span>First name</span>
           <input
             onChange={(event) => updateField("firstName", event.target.value)}
             value={draft.firstName}
           />
         </label>
         <label className={styles.field}>
-          <span>Last Name</span>
+          <span>Last name · optional</span>
           <input
             onChange={(event) => updateField("lastName", event.target.value)}
             value={draft.lastName}
           />
         </label>
-        <label className={styles.field}>
-          <span>Email</span>
-          <input
-            onChange={(event) => updateField("email", event.target.value)}
-            type="email"
-            value={draft.email}
-          />
-        </label>
-        <label className={styles.field}>
-          <span>Phone</span>
-          <input
-            onChange={(event) => updateField("phone", event.target.value)}
-            type="tel"
-            value={draft.phone}
-          />
-        </label>
-        <BirthDatePicker
-          key={user.id}
-          onChange={(value) => updateField("birthDate", value)}
-          value={draft.birthDate}
-        />
         <label className={styles.field}>
           <span>City</span>
           <input
@@ -269,22 +238,19 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
             value={draft.city}
           />
         </label>
-      </div>
-
-      <label className={styles.field}>
-        <span>Bio</span>
-        <textarea
-          onChange={(event) => updateField("bio", event.target.value)}
-          rows={5}
-          value={draft.bio}
+        <BirthDatePicker
+          key={user.id}
+          onChange={(value) => updateField("birthDate", value)}
+          value={draft.birthDate}
         />
-      </label>
+      </div>
+      <p className={styles.hint}>For the weather in your daily look</p>
 
       {error ? <p className={styles.error}>{error}</p> : null}
       {savedMessage ? <p className={styles.success}>{savedMessage}</p> : null}
 
       <button className={styles.saveButton} disabled={isSaving} type="submit">
-        {isSaving ? "Saving..." : "Save Information"}
+        {isSaving ? "Saving..." : "Save"}
       </button>
     </form>
   );

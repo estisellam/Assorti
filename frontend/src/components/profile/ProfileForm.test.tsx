@@ -56,7 +56,7 @@ describe("ProfileForm birth date", () => {
     fireEvent.change(screen.getByLabelText("Birth month"), { target: { value: "02" } });
     fireEvent.change(screen.getByLabelText("Birth year"), { target: { value: "1990" } });
     fireEvent.click(screen.getByRole("button", { name: /save/i }));
-    expect(screen.getByText(/YYYY-MM-DD/)).toBeTruthy();
+    expect(screen.getByText(/real birth date/)).toBeTruthy();
     expect(onSave).not.toHaveBeenCalled();
   });
 });
