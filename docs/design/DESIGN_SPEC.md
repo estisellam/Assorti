@@ -1,10 +1,10 @@
 # Assortie — Design Spec (approved direction)
 
-Status: approved by the owner on 2026-11-23. This file is the single source of truth for the web redesign.
-Mockups in `docs/design/mockups/` show layout and mood. **Where a mockup and this spec disagree, this spec wins**
-(the mockups still show a plain text logo and an older input-border colour).
+Status: approved by the owner on 2026-11-23, revised the same day after the first implementation review (revision 2). This file is the single source of truth for the web redesign.
+Mockups in `docs/design/mockups/` show layout and mood (regenerated for revision 2: no arches, olive-khaki, Adèle portrait, simple profile). **Where a mockup and this spec disagree, this spec wins**
+.
 
-Scope: **web client only** (`web/`). Do not change `mobile/` or the frozen desktop app.
+Scope: **web client only** (`frontend/`). Do not change `mobile/` or the frozen desktop app.
 
 ---
 
@@ -17,7 +17,7 @@ Scope: **web client only** (`web/`). Do not change `mobile/` or the frozen deskt
 
 ## 2. Logo (option A3 — "noir, signed in rose")
 
-Files in `web/public/brand/`:
+Files in `frontend/public/brand/`:
 
 | File | Use |
 |---|---|
@@ -25,7 +25,12 @@ Files in `web/public/brand/`:
 | `assortie-wordmark-evening.svg` | Same, evening mode (ivory name, light-rose arch). |
 | `assortie-app-icon.svg`, `app-icon-180/192/512.png` | PWA / apple-touch icons, web manifest. |
 | `assortie-app-icon-evening.svg` | Optional dark icon. |
-| `favicon.svg`, `favicon-32.png` | Browser tab. Uses the **solid** arch because a thin outline disappears at 16 px. |
+| `favicon.svg`, `favicon-32.png` | Browser tab. |
+| `adele-avatar.jpg` (512²) | Adèle's face crop, shown in a circle (32–72px) next to her notes and in the chat header. Decorative: `alt=""` next to her visible name. |
+| `adele-portrait.jpg` (900²) | Head and shoulders, for the Adèle chat empty state / intro. |
+| `adele-full.jpg` | Half-body, for onboarding and large empty states. |
+
+Adèle is an illustrated character (editorial ink and watercolour). Never replace her with a photo. Wherever she first appears, and in the chat header, label her "Adèle · AI stylist" (AI disclosure). The old `adele.svg` and the blank placeholder files under `desktop/` and `mobile/` must not be used.
 
 Rules:
 - The logo is an image: `<img src="/brand/assortie-wordmark.svg" alt="Assortie">` (or inline SVG with `role="img" aria-label="Assortie"`). Swap file by colour scheme (`<picture>` with `prefers-color-scheme`, plus the manual evening toggle).
@@ -36,7 +41,7 @@ Rules:
 
 ## 3. Colour tokens
 
-Implement as CSS custom properties in one tokens file (e.g. `web/src/styles/tokens.css`), consumed everywhere. No hard-coded hex values in components.
+Implement as CSS custom properties in one tokens file (`frontend/src/styles/tokens.css`), consumed everywhere. No hard-coded hex values in components.
 
 ### Light (default)
 
@@ -44,7 +49,7 @@ Implement as CSS custom properties in one tokens file (e.g. `web/src/styles/toke
 |---|---|---|
 | `--color-bg` | `#FAF6F1` | Page background (porcelain) |
 | `--color-surface` | `#FFFDFA` | Cards, panels, inputs (paper) |
-| `--color-tile` | `#F2E4DF` | Garment arch tiles, active nav pill (rose poudré) |
+| `--color-tile` | `#EFE9E3` | Garment frames, active nav pill (linen) |
 | `--color-line` | `#EADFD8` | Hairlines, card borders (decorative only) |
 | `--color-text` | `#2A2224` | Primary text (noir) |
 | `--color-text-2` | `#4A3F42` | Secondary text |
@@ -52,9 +57,9 @@ Implement as CSS custom properties in one tokens file (e.g. `web/src/styles/toke
 | `--color-accent` | `#6E2637` | Primary buttons, links, eyebrows (bordeaux) |
 | `--color-accent-hover` | `#4F1A27` | Hover/pressed |
 | `--color-on-accent` | `#FFFDFA` | Text on accent |
-| `--color-olive` | `#4F5A2A` | Selected tab/segment background, "worn" check (7.3:1 with white) |
-| `--color-olive-tint` | `#E9ECDA` | Adèle note background |
-| `--color-olive-deco` | `#7A8546` | Decorative only, never text |
+| `--color-olive` | `#4A4B33` | Dark olive-khaki: selected tab/segment background, "worn" check |
+| `--color-olive-tint` | `#ECEAE0` | Adèle note background (warm greige, not lime) |
+| `--color-olive-deco` | `#7C7A5C` | Decorative only, never text |
 | `--color-rose` | `#B8646C` | Logo arch, small decorative accents, dashed "+ look" outline |
 | `--color-chip` | `#FBF4F1` | Chip background |
 | `--color-chip-line` | `#E3D3CC` | Chip border (chip text carries the meaning) |
@@ -69,7 +74,7 @@ Activated by `prefers-color-scheme: dark` **and** a manual three-way setting (Sy
 |---|---|
 | `--color-bg` | `#1E1719` |
 | `--color-surface` | `#2A2124` |
-| `--color-tile` | `#F2E4DF` (unchanged so garments stay true to colour) |
+| `--color-tile` | `#EFE9E3` (stays light so garments stay true to colour) |
 | `--color-line` | `#3D3034` |
 | `--color-text` | `#F3EAE4` |
 | `--color-text-2` | `#E0D4D0` |
@@ -78,8 +83,8 @@ Activated by `prefers-color-scheme: dark` **and** a manual three-way setting (Sy
 | `--color-accent-hover` | `#F0C3C6` |
 | `--color-button-bg` (primary button) | `#8C3247` with text `#F3EAE4` (6.6:1) |
 | `--color-nav-active` | `#3A2C30` |
-| `--color-olive` | `#4F5A2A` with text `#F3EAE4` |
-| `--color-olive-tint` | `#2C3122` |
+| `--color-olive` | `#4A4B33` with text `#F3EAE4` |
+| `--color-olive-tint` | `#2E2D24` |
 | `--color-rose` | `#E3A1A6` |
 | `--color-chip` / `--color-chip-line` | `#33282B` / `#4A3B3F` |
 | `--color-input-line` | `#7A6A6D` |
@@ -103,21 +108,21 @@ Cormorant is a display face: never use it below 16 px.
 
 ## 5. Shape, spacing, components
 
-- **Arch tile** (signature): garment images sit in tiles with `border-radius: 999px 999px 16px 16px` (top fully rounded), `--color-tile` background. Same shape at every size (cards, calendar thumbnails, look tiles).
-- Card radius 22–24 px; inputs and buttons fully rounded (999 px). Spacing scale 4/8/12/16/20/24/32/40/56.
+- **NO ARCHES.** The owner rejected arch-shaped tiles. Garments sit in editorial portrait frames: aspect ratio 3:4, `border-radius: 6px` (3px for thumbnails under 40px), `--color-tile` background, garment centred with generous padding. Same frame everywhere (wardrobe, look of the day, calendar thumbnails, outfit cards).
+- Card radius 20–24 px, flat surface + 1px `--color-line` border, no gradients, at most a very soft shadow; inputs and buttons fully rounded (999 px). Spacing scale 4/8/12/16/20/24/32/40/56.
 - **Buttons:** primary (accent fill), secondary (surface + `--color-input-line` border), text link. Min height 44 px.
 - **Chips / filters:** pill, 44 px tall hit area; selected = olive fill + on-olive text, with `aria-pressed="true"`.
 - **Category tabs:** selected tab olive.
-- **Adèle note:** olive-tint panel, eyebrow "Adèle" in italic serif.
+- **Adèle note:** olive-tint panel with Adèle's avatar (`frontend/public/brand/adele-avatar.jpg`, in a 44–72px circle) on the left, eyebrow "Adèle" in italic serif, then a concrete suggestion about today's look (never a generic quote).
 - **Nav:** desktop left sidebar (Home, Wardrobe, Outfits, Calendar, Adèle; profile at the bottom; active item = tile-coloured pill with `aria-current="page"`). Phone bottom bar: Home, Wardrobe, camera button (centre, accent, "Add a piece from a photo"), Calendar, Adèle.
 - Icons: 1.5 px stroke line icons, 18–22 px, `aria-hidden="true"` when next to a text label.
 - Motion: subtle (150–250 ms ease); everything respects `prefers-reduced-motion: reduce`.
-- **No flat-lay** collage for the daily look: show looks as a row/grid of arch tiles.
+- **No flat-lay** collage for the daily look: show looks as a row/grid of garment frames.
 
 ## 6. Screens (see mockups)
 
-1. **Home** (`01-home`, `05-phone-home`): greeting "Bonjour, {first name}" with date and weather; *le look du jour* with arch tiles, Adèle note, "Wear today" / "Another idea"; Add a piece card with privacy microcopy; pieces to review; Ask Adèle; colour palette of the wardrobe; recently added.
-2. **Wardrobe** (`02-wardrobe`): search, Filter, sort; category tabs; "Dress for" occasion chips; grid of arch cards with favourite (heart) button and "To review" badge.
+1. **Home** (`01-home`, `05-phone-home`): greeting "Bonjour, {first name}" with date and weather; *le look du jour* with garment frames, Adèle note, "Wear today" / "Another idea"; Add a piece card with privacy microcopy; pieces to review; Ask Adèle; colour palette of the wardrobe; recently added.
+2. **Wardrobe** (`02-wardrobe`): search, Filter, sort; category tabs; "Dress for" occasion chips; grid of garment cards with favourite (heart) button and "To review" badge.
 3. **Calendar** (`03-calendar`, `06-phone-calendar`): see section 8.
 4. **First visit / empty wardrobe** (`08-phone-first-visit`): 3 steps, "Photograph your first piece", photo tip, privacy note.
 5. **Evening mode** (`04-home-evening`, `07-phone-evening`).
@@ -126,7 +131,7 @@ Cormorant is a display face: never use it below 16 px.
 
 Phone photos often have messy backgrounds. Requirements:
 - After upload, remove the background **locally on our server** (no third-party API): e.g. `rembg` (MIT) with a small model (`u2netp` or `isnet-general-use`), run off the request thread.
-- Keep **both** the original and the cleaned PNG. Show the cleaned version on the arch tile by default; provide a per-item toggle "Show original photo".
+- Keep **both** the original and the cleaned PNG. Show the cleaned version in the garment frame by default; provide a per-item toggle "Show original photo".
 - If removal fails or the result is poor (e.g. almost empty mask), fall back to the original image centre-cropped to the tile ratio, and flag nothing scary to the user.
 - Never send user photos anywhere else. Update the privacy microcopy accordingly.
 
@@ -160,3 +165,15 @@ Purpose: plan looks for days and events, and remember what was worn.
 - **Birth date:** the profile field must be optional and empty by default (no pre-filled date). Use a friendly picker: three selects (day, month, year) or a native date input with clear label "Birth date (optional)" and a "Clear" action.
 - **Account ID:** remove any visible internal account/user ID from the UI.
 - Replace every remaining "Assorti"/"Assorté" string in the web UI and `<title>` with "Assortie".
+
+## 11. Luxury rules (revision 2 — mandatory)
+
+The first implementation looked dated and "SaaS-like". These rules fix that:
+1. **No gradients and no translucent dark panels anywhere in light mode.** No `linear-gradient`, `radial-gradient` or `rgba(…)` dark backgrounds in components (the old dark theme left many in `*.module.css`: ProfileHeader, ChangePasswordCard, ChatWindow, ChatMessage, OutfitsEmptyState, Card…). Surfaces are `--color-surface` or `--color-bg`. Remove the radial blobs on `body`. Add an automated guard (a small test or script run in CI) that fails if any `frontend/src/**/*.css` contains `gradient(` or a hard-coded `rgba(`/hex colour outside `styles/tokens.css`.
+2. **No all-caps, letter-spaced labels.** Buttons, eyebrows and section titles use sentence case. Eyebrows are Cormorant italic (e.g. *ma garde-robe*), section titles Cormorant 500. Small caps only for tiny metadata if ever.
+3. **Calm hierarchy:** one primary action per screen area; secondary actions as text links or an overflow (⋯) menu. Edit/Delete on wardrobe cards move into a ⋯ menu shown on hover/focus (always reachable by keyboard).
+4. **Show only what exists:** hide empty categories, empty stats and empty sections, or show one friendly empty state.
+5. **Dashboard = Home, not a control panel:** no wardrobe filters, colour pickers or big search on Home; no bell/hamburger icons duplicating the sidebar. Home content and order follow mockup `01-home.png`: greeting, look of the day + Adèle note, add a piece, pieces to review, ask Adèle, colour palette, recently added.
+6. **Profile is short** (mockup `11-profile.png`): compact header (avatar, name, email, Change photo); "About you" (first name, last name optional, city for weather, birth date optional); "Your style" (selected colours and styles summary + "Edit style" opening the full chip lists incl. brands); "Appearance" (System/Day/Evening); "Account" rows (email, password, delete account). Remove phone, bio, account-information card, wardrobe statistics, recent activity and the "member" badge from Profile.
+7. **Text contrast everywhere ≥ 4.5:1**, including chat bubbles (the assistant bubble currently renders dark text on a dark panel), empty-state captions and form labels.
+8. **Logo:** `assortie-wordmark.svg` in the sidebar at 32–36px height, left-aligned with the nav, not floating in empty space.

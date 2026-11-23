@@ -6,7 +6,7 @@
   color-scheme: light;
   --color-bg: #FAF6F1;
   --color-surface: #FFFDFA;
-  --color-tile: #F2E4DF;
+  --color-tile: #EFE9E3;
   --color-line: #EADFD8;
   --color-text: #2A2224;
   --color-text-2: #4A3F42;
@@ -15,11 +15,11 @@
   --color-accent-hover: #4F1A27;
   --color-button-bg: #6E2637;
   --color-on-accent: #FFFDFA;
-  --color-nav-active: #F2E4DF;
-  --color-olive: #4F5A2A;
+  --color-nav-active: #EFE9E3;
+  --color-olive: #4A4B33;
   --color-on-olive: #FFFDFA;
-  --color-olive-tint: #E9ECDA;
-  --color-olive-deco: #7A8546;
+  --color-olive-tint: #ECEAE0;
+  --color-olive-deco: #7C7A5C;
   --color-rose: #B8646C;
   --color-chip: #FBF4F1;
   --color-chip-line: #E3D3CC;
@@ -31,7 +31,8 @@
 
   --radius-card: 24px;
   --radius-pill: 999px;
-  --radius-arch: 999px 999px 16px 16px;
+  --radius-frame: 6px;
+  --radius-thumb: 3px;
   --tap-min: 44px;
   --motion-fast: 180ms;
 }
@@ -41,7 +42,7 @@
     color-scheme: dark;
     --color-bg: #1E1719;
     --color-surface: #2A2124;
-    --color-tile: #F2E4DF;
+    --color-tile: #EFE9E3;
     --color-line: #3D3034;
     --color-text: #F3EAE4;
     --color-text-2: #E0D4D0;
@@ -51,9 +52,9 @@
     --color-button-bg: #8C3247;
     --color-on-accent: #F3EAE4;
     --color-nav-active: #3A2C30;
-    --color-olive: #4F5A2A;
+    --color-olive: #4A4B33;
     --color-on-olive: #F3EAE4;
-    --color-olive-tint: #2C3122;
+    --color-olive-tint: #2E2D24;
     --color-rose: #E3A1A6;
     --color-chip: #33282B;
     --color-chip-line: #4A3B3F;
@@ -66,7 +67,7 @@
   color-scheme: dark;
   --color-bg: #1E1719;
   --color-surface: #2A2124;
-  --color-tile: #F2E4DF;
+  --color-tile: #EFE9E3;
   --color-line: #3D3034;
   --color-text: #F3EAE4;
   --color-text-2: #E0D4D0;
@@ -76,9 +77,9 @@
   --color-button-bg: #8C3247;
   --color-on-accent: #F3EAE4;
   --color-nav-active: #3A2C30;
-  --color-olive: #4F5A2A;
+  --color-olive: #4A4B33;
   --color-on-olive: #F3EAE4;
-  --color-olive-tint: #2C3122;
+  --color-olive-tint: #2E2D24;
   --color-rose: #E3A1A6;
   --color-chip: #33282B;
   --color-chip-line: #4A3B3F;
