@@ -6,10 +6,8 @@
   padding: 34px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  background:
-    radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--color-olive) 12%, transparent), transparent 30%),
-    linear-gradient(135deg, rgba(36, 36, 36, 0.8), rgba(23, 23, 23, 0.92));
-  box-shadow: var(--shadow-strong);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-soft);
 }
 
 .identity {
@@ -19,11 +17,11 @@
 }
 
 .kicker {
-  color: var(--color-olive-soft);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .identity h1 {
@@ -65,8 +63,6 @@
   color: var(--color-text);
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .quickActions {
@@ -87,8 +83,6 @@
   color: var(--color-muted);
   font-size: 0.74rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   transition:
     border-color 180ms var(--ease-standard),
     color 180ms var(--ease-standard),

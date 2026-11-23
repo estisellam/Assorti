@@ -37,8 +37,6 @@
   background: transparent;
   font-size: 0.82rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   transition: color 180ms var(--ease-standard);
 }
 

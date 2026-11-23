@@ -4,8 +4,7 @@
   padding: 18px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  background:
-    linear-gradient(180deg, rgba(36, 36, 36, 0.78), rgba(23, 23, 23, 0.94));
+  background: var(--color-surface);
   box-shadow: var(--shadow-soft);
   animation: cardIn 220ms var(--ease-standard) both;
 }
@@ -18,11 +17,11 @@
 }
 
 .header span {
-  color: var(--color-olive-soft);
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 .header h3 {
@@ -41,11 +40,9 @@
 }
 
 .confidence span {
-  color: var(--color-olive-soft);
-  font-size: 0.66rem;
-  font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  color: var(--color-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
 }
 
 .confidence strong {
@@ -123,11 +120,9 @@
   border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
   border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-  color: var(--color-blush);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: var(--color-accent);
+  font-size: 0.85rem;
+  font-weight: 500;
   transition:
     border-color 180ms var(--ease-standard),
     transform 180ms var(--ease-standard);

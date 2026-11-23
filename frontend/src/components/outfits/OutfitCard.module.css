@@ -2,7 +2,7 @@
   overflow: hidden;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  background: linear-gradient(180deg, rgba(36, 36, 36, 0.82), rgba(23, 23, 23, 0.95));
+  background: var(--color-surface);
   box-shadow: var(--shadow-soft);
   transition:
     border-color 220ms var(--ease-standard),
@@ -18,10 +18,8 @@
 
 .cover {
   position: relative;
-  aspect-ratio: 16 / 12;
-  background:
-    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 36%),
-    var(--color-surface-light);
+  aspect-ratio: 3 / 4;
+  background: var(--color-tile);
 }
 
 .image {
@@ -48,12 +46,10 @@
   padding: 8px 10px;
   border: 1px solid color-mix(in srgb, var(--color-olive) 28%, transparent);
   border-radius: 999px;
-  background: rgba(15, 15, 16, 0.72);
-  color: var(--color-olive-soft);
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  background: color-mix(in srgb, var(--color-surface) 88%, transparent);
+  color: var(--color-olive);
+  font-size: 0.72rem;
+  font-weight: 500;
   backdrop-filter: blur(14px);
 }
 
@@ -107,8 +103,6 @@
   color: var(--color-soft);
   font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .meta dd {
@@ -136,8 +130,6 @@
   border-radius: var(--radius-control);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   transition:
     border-color 180ms var(--ease-standard),
     color 180ms var(--ease-standard);

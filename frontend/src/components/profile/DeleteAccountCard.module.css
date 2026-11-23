@@ -21,7 +21,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   outline: 0;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--color-input-background);
   color: var(--color-text);
   transition:
     border-color 180ms var(--ease-standard),
@@ -30,7 +30,7 @@
 
 .confirmInput:focus {
   border-color: var(--color-error);
-  box-shadow: 0 0 0 4px rgba(214, 90, 90, 0.08);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-error) 8%, transparent);
 }
 
 .error {
@@ -51,8 +51,6 @@
   border-radius: var(--radius-control);
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .deleteButton {

@@ -3,10 +3,7 @@
   min-height: 100vh;
   place-items: center;
   padding: 32px;
-  background:
-    radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--color-rose) 9%, transparent), transparent 24%),
-    radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--color-olive) 8%, transparent), transparent 28%),
-    var(--color-background);
+  background: var(--color-bg);
 }
 
 .panel {
@@ -14,9 +11,8 @@
   padding: 42px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
+  background: var(--color-surface);
   box-shadow: var(--shadow-strong);
-  backdrop-filter: blur(16px);
 }
 
 .brand {

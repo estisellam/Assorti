@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(0, 0, 0, 0.76);
+  background: color-mix(in srgb, var(--color-text) 76%, transparent);
   backdrop-filter: blur(18px);
 }
 
@@ -43,9 +43,9 @@
   width: 58px;
   height: 58px;
   place-items: center;
-  border: 1px solid rgba(212, 163, 95, 0.22);
+  border: 1px solid color-mix(in srgb, var(--color-warning) 22%, transparent);
   border-radius: 50%;
-  background: rgba(212, 163, 95, 0.08);
+  background: color-mix(in srgb, var(--color-warning) 8%, transparent);
   color: var(--color-warning);
 }
 
@@ -78,8 +78,6 @@
   border-radius: var(--radius-control);
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .secondaryButton {

@@ -7,9 +7,7 @@
   padding: 20px;
   border: 1px solid color-mix(in srgb, var(--color-olive) 22%, transparent);
   border-radius: var(--radius-card);
-  background:
-    radial-gradient(circle at 70% 10%, color-mix(in srgb, var(--color-olive) 12%, transparent), transparent 34%),
-    var(--color-surface-light);
+  background: var(--color-surface);
 }
 
 .header {
@@ -20,11 +18,11 @@
 }
 
 .header span {
-  color: var(--color-blush);
-  font-size: 0.72rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 .header strong {
@@ -47,8 +45,6 @@
   color: var(--color-muted);
   font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
 }
 
 .slotItems {
@@ -65,7 +61,7 @@
   padding: 8px;
   border: 1px solid color-mix(in srgb, var(--color-accent) 14%, transparent);
   border-radius: var(--radius-control);
-  background: rgba(15, 15, 16, 0.38);
+  background: var(--color-tile);
   animation: selectedIn 180ms var(--ease-standard) both;
 }
 
@@ -73,7 +69,7 @@
 .previewFallback {
   width: 54px;
   height: 48px;
-  border-radius: 6px;
+  border-radius: var(--radius-thumb);
 }
 
 .previewImage {
@@ -82,7 +78,7 @@
 
 .previewFallback {
   display: block;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 12%, transparent), color-mix(in srgb, var(--color-olive) 18%, transparent));
+  background: color-mix(in srgb, var(--color-olive) 14%, transparent);
 }
 
 .previewName {
@@ -108,7 +104,7 @@
   display: grid;
   min-height: 64px;
   place-items: center;
-  border: 1px dashed rgba(255, 255, 255, 0.12);
+  border: 1px dashed var(--color-line);
   border-radius: var(--radius-control);
   color: var(--color-soft);
   font-size: 0.8rem;

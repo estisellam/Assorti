@@ -21,7 +21,7 @@
   inset: 18px;
   border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
   border-radius: 50%;
-  background: radial-gradient(circle, color-mix(in srgb, var(--color-olive) 18%, transparent), transparent 68%);
+  background: color-mix(in srgb, var(--color-olive) 10%, transparent);
 }
 
 .line {
@@ -29,7 +29,7 @@
   bottom: 20px;
   width: 112px;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--color-olive-soft), transparent);
+  background: var(--color-line);
 }
 
 .empty h2 {

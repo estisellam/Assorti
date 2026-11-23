@@ -58,8 +58,6 @@
   color: var(--color-olive-soft);
   font-size: 0.9rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
 }
 
 .filterList {
@@ -74,8 +72,6 @@
   color: var(--color-blush);
   font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .check {
@@ -119,8 +115,6 @@
   color: var(--color-muted);
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   transition:
     border-color 180ms var(--ease-standard),
     color 180ms var(--ease-standard),
@@ -182,9 +176,9 @@
   flex: 0 0 auto;
   width: 20px;
   height: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-surface) 28%, transparent);
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.28);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-text) 28%, transparent);
 }
 
 .dotBlack {
@@ -273,8 +267,6 @@
   color: var(--color-blush);
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   transition: color 180ms var(--ease-standard);
 }
 

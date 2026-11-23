@@ -16,8 +16,6 @@
   color: var(--color-blush);
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .field select {
@@ -67,8 +65,6 @@
   color: var(--color-muted);
   font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .clearButton:focus-visible,

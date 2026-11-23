@@ -13,9 +13,7 @@
   overflow: hidden;
   border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
   border-radius: 50%;
-  background:
-    radial-gradient(circle at 60% 20%, color-mix(in srgb, var(--color-olive) 24%, transparent), transparent 42%),
-    var(--color-surface-light);
+  background: var(--color-tile);
   color: var(--color-blush);
   font-family: var(--font-display);
   font-size: 4rem;
@@ -33,7 +31,7 @@
   bottom: 18px;
   display: grid;
   color: var(--color-olive-soft);
-  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.4));
+  filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--color-text) 40%, transparent));
 }
 
 .actions {
@@ -54,8 +52,6 @@
   border-radius: var(--radius-control);
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .uploadButton {

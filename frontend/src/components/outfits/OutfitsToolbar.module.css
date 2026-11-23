@@ -15,8 +15,6 @@
   color: var(--color-olive-soft);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
 }
 
 .title {
@@ -49,7 +47,7 @@
   min-height: 52px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--color-input-background);
   color: var(--color-muted);
   transition:
     border-color 180ms var(--ease-standard),
@@ -64,7 +62,7 @@
 .search:focus-within,
 .sort:focus-within {
   border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
-  background: rgba(255, 255, 255, 0.055);
+  background: var(--color-input-background);
 }
 
 .search svg,
@@ -107,8 +105,6 @@
   min-height: 48px;
   border-radius: var(--radius-control);
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   transition:
     transform 180ms var(--ease-standard),
     border-color 180ms var(--ease-standard),
@@ -126,7 +122,7 @@
   gap: 10px;
   padding: 0 20px;
   border: 1px solid transparent;
-  background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
+  background: var(--color-button-bg);
   color: var(--color-on-accent);
   box-shadow: 0 18px 40px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }

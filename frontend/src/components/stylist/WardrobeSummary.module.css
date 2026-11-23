@@ -4,18 +4,16 @@
   padding: 20px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  background:
-    radial-gradient(circle at 84% 18%, color-mix(in srgb, var(--color-olive) 12%, transparent), transparent 32%),
-    rgba(23, 23, 23, 0.78);
+  background: var(--color-surface);
 }
 
 .header span,
 .colorNote span {
-  color: var(--color-olive-soft);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  font-weight: 500;
 }
 
 .header h2 {

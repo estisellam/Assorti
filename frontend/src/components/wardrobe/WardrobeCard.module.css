@@ -1,7 +1,7 @@
 .card {
   overflow: hidden;
   border: 1px solid var(--color-border);
-  border-radius: 999px 999px var(--radius-card) var(--radius-card);
+  border-radius: var(--radius-frame);
   background: var(--color-surface);
   box-shadow: var(--shadow-soft);
   transition:
@@ -18,10 +18,8 @@
 
 .imageFrame {
   position: relative;
-  aspect-ratio: 4 / 5;
-  background:
-    linear-gradient(135deg, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent),
-    var(--color-surface-light);
+  aspect-ratio: 3 / 4;
+  background: var(--color-tile);
 }
 
 .image {
@@ -53,8 +51,6 @@
   color: var(--color-olive-soft);
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .favoriteBadge svg {
@@ -73,8 +69,6 @@
   color: var(--color-blush);
   font-size: .64rem;
   font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
 }
 
 .analysisBadge[data-status="failed"], .analysisBadge[data-status="scene_review"] { color: var(--color-warning); }
@@ -89,6 +83,83 @@
   display: flex;
   gap: 14px;
   justify-content: space-between;
+}
+
+.menuWrap {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.menuTrigger {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  opacity: 0;
+  transition:
+    opacity 150ms var(--ease-standard),
+    border-color 150ms var(--ease-standard),
+    background 150ms var(--ease-standard);
+}
+
+.card:hover .menuTrigger,
+.card:focus-within .menuTrigger,
+.menuTrigger:focus-visible,
+.menuTriggerOpen {
+  opacity: 1;
+}
+
+.menuTrigger:hover,
+.menuTriggerOpen {
+  border-color: var(--color-line);
+  background: var(--color-tile);
+}
+
+.menuTrigger:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 5;
+  display: grid;
+  min-width: 148px;
+  padding: 6px;
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  background: var(--color-surface);
+  box-shadow: var(--shadow-strong);
+}
+
+.menuItem {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.88rem;
+  text-align: left;
+}
+
+.menuItem:hover,
+.menuItem:focus-visible {
+  background: var(--color-tile);
+  outline: none;
+}
+
+.menuItemDanger {
+  color: var(--color-error);
 }
 
 .name {
@@ -116,9 +187,7 @@
   color: var(--color-blush);
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
   text-overflow: ellipsis;
-  text-transform: uppercase;
   white-space: nowrap;
 }
 
@@ -141,8 +210,6 @@
   color: var(--color-soft);
   font-size: 0.64rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
 }
 
 .meta dd {
@@ -156,12 +223,8 @@
 
 .actions {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
 }
 
-.editButton,
-.deleteButton,
 .reviewButton {
   display: inline-flex;
   align-items: center;
@@ -169,42 +232,18 @@
   gap: 8px;
   min-height: 40px;
   border-radius: var(--radius-control);
-  font-size: 0.74rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.85rem;
+  font-weight: 500;
+  border: 1px solid color-mix(in srgb, var(--color-olive) 40%, transparent);
+  background: color-mix(in srgb, var(--color-olive) 12%, transparent);
+  color: var(--color-olive);
   transition:
     border-color 180ms var(--ease-standard),
     background 180ms var(--ease-standard),
     color 180ms var(--ease-standard);
 }
 
-.reviewButton { grid-column: 1 / -1; border: 1px solid color-mix(in srgb, var(--color-olive) 40%, transparent); background: color-mix(in srgb, var(--color-olive) 12%, transparent); color: var(--color-olive-soft); }
-
-.editButton {
-  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-  color: var(--color-blush);
-}
-
-.deleteButton {
-  border: 1px solid color-mix(in srgb, var(--color-error) 28%, transparent);
-  background: transparent;
-  color: var(--color-muted);
-}
-
-.editButton:hover {
-  border-color: var(--color-blush);
-}
-
-.deleteButton:hover {
-  border-color: var(--color-error);
-  color: var(--color-error);
-}
-
-.editButton:focus-visible,
-.reviewButton:focus-visible,
-.deleteButton:focus-visible {
-  outline: 2px solid var(--color-blush);
+.reviewButton:focus-visible {
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }

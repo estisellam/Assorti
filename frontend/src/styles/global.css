@@ -1,33 +1,11 @@
 @import "./tokens.css";
 
 /* App wiring on top of the Assortie design tokens (./tokens.css, source of truth:
-   docs/design/DESIGN_SPEC.md). Two kinds of additions live here:
-   1. A handful of tokens the spec doesn't define (error/warning/disabled) — same
-      three-selector pattern as tokens.css so they track System/Day/Evening correctly.
-   2. Compatibility aliases from this codebase's pre-existing variable names (e.g.
-      --color-blush, --color-border) onto the new tokens, so every component built
-      during 3.5a/3.5b-1 re-skins to the approved palette without a per-file rewrite. */
-
-:root,
-:root[data-theme="day"] {
-  --color-error: #a3293b;
-  --color-warning: #8a5a1e;
-  --color-disabled: #b9aca8;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="day"]) {
-    --color-error: #e8a5a5;
-    --color-warning: #d9a96b;
-    --color-disabled: #4a3b3f;
-  }
-}
-
-:root[data-theme="evening"] {
-  --color-error: #e8a5a5;
-  --color-warning: #d9a96b;
-  --color-disabled: #4a3b3f;
-}
+   docs/design/DESIGN_SPEC.md). Compatibility aliases from this codebase's
+   pre-existing variable names (e.g. --color-blush, --color-border) onto the new
+   tokens, so every component re-skins to the approved palette without a
+   per-file rewrite. No literal hex/rgba/gradient values below this point —
+   styles/tokens.css is the one file allowed to define them (see cssTokenGuard.test.ts). */
 
 :root {
   /* Legacy name -> token alias (always resolves through the active theme above). */
@@ -49,10 +27,10 @@
   --color-button-primary-disabled: var(--color-disabled);
   --color-button-secondary: var(--color-chip);
   --color-button-secondary-pressed: var(--color-chip-line);
-  --color-shadow: rgba(32, 24, 26, 0.18);
+  --color-shadow: color-mix(in srgb, var(--color-text) 18%, transparent);
 
-  --shadow-soft: 0 16px 48px var(--color-shadow);
-  --shadow-strong: 0 26px 70px var(--color-shadow);
+  --shadow-soft: 0 10px 28px color-mix(in srgb, var(--color-text) 7%, transparent);
+  --shadow-strong: 0 20px 48px color-mix(in srgb, var(--color-text) 14%, transparent);
 
   --radius-control: var(--radius-pill);
   --radius-toast: 16px;
@@ -99,18 +77,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background:
-    radial-gradient(
-      circle at 55% 16%,
-      color-mix(in srgb, var(--color-rose) 10%, transparent),
-      transparent 28%
-    ),
-    radial-gradient(
-      circle at 86% 12%,
-      color-mix(in srgb, var(--color-olive) 8%, transparent),
-      transparent 24%
-    ),
-    var(--color-bg);
+  background: var(--color-bg);
   font-feature-settings: "kern";
   text-rendering: geometricPrecision;
 }

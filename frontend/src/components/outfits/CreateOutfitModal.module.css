@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: 24px;
-  background: rgba(0, 0, 0, 0.76);
+  background: color-mix(in srgb, var(--color-text) 76%, transparent);
   backdrop-filter: blur(18px);
 }
 
@@ -30,7 +30,7 @@
   gap: 18px;
   padding: 26px 28px 20px;
   border-bottom: 1px solid var(--color-border);
-  background: rgba(23, 23, 23, 0.94);
+  background: color-mix(in srgb, var(--color-text) 94%, transparent);
   backdrop-filter: blur(16px);
 }
 
@@ -38,8 +38,6 @@
   color: var(--color-olive-soft);
   font-size: 0.68rem;
   font-weight: 800;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
 }
 
 .header h2 {
@@ -85,8 +83,6 @@
   color: var(--color-blush);
   font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .field input,
@@ -98,7 +94,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   outline: 0;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--color-input-background);
   color: var(--color-text);
   font-size: 0.95rem;
   letter-spacing: 0;
@@ -179,8 +175,6 @@
   border-radius: var(--radius-control);
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   transition:
     border-color 180ms var(--ease-standard),
     color 180ms var(--ease-standard),
@@ -195,7 +189,7 @@
 
 .primaryButton {
   border: 1px solid transparent;
-  background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
+  background: var(--color-button-bg);
   color: var(--color-on-accent);
 }
 

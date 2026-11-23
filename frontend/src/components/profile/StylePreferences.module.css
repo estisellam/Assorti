@@ -16,8 +16,6 @@
   color: var(--color-blush);
   font-size: 0.7rem;
   font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
 }
 
 .chips {
@@ -73,12 +71,10 @@
   padding: 0 18px;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
-  background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
+  background: var(--color-button-bg);
   color: var(--color-on-accent);
   font-size: 0.78rem;
   font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
 }
 
 .chip:focus-visible,

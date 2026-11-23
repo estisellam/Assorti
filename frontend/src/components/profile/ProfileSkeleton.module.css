@@ -31,15 +31,8 @@
 .lineLarge,
 .lineSmall,
 .block {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.05),
-    color-mix(in srgb, var(--color-accent) 9%, transparent),
-    color-mix(in srgb, var(--color-olive) 7%, transparent),
-    rgba(255, 255, 255, 0.05)
-  );
-  background-size: 240% 100%;
-  animation: shimmer 1.5s var(--ease-standard) infinite;
+  background: var(--color-tile);
+  animation: pulse 1.6s ease-in-out infinite;
 }
 
 .avatar {
@@ -71,13 +64,14 @@
   border-radius: var(--radius-card);
 }
 
-@keyframes shimmer {
-  from {
-    background-position: 120% 0;
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
   }
 
-  to {
-    background-position: -120% 0;
+  50% {
+    opacity: 0.55;
   }
 }
 

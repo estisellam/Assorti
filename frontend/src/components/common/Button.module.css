@@ -7,10 +7,8 @@
   padding: 0 var(--space-md);
   border: 1px solid transparent;
   border-radius: var(--radius-control);
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-size: 0.92rem;
+  font-weight: 500;
   transition:
     transform 180ms var(--ease-standard),
     border-color 180ms var(--ease-standard),
@@ -33,9 +31,8 @@
 }
 
 .primary {
-  background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
+  background: var(--color-button-bg);
   color: var(--color-on-accent);
-  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 
 .primary:not(:disabled):hover {
@@ -68,7 +65,7 @@
 }
 
 .ghost {
-  background: rgba(255, 255, 255, 0.025);
+  background: transparent;
   border-color: var(--color-border);
   color: var(--color-text);
 }

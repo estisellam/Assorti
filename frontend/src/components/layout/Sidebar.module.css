@@ -33,7 +33,6 @@
   color: var(--color-text-2);
   font-family: var(--font-ui);
   font-size: 0.92rem;
-  letter-spacing: 0.01em;
   transition:
     background 180ms var(--ease-standard),
     color 180ms var(--ease-standard),
@@ -134,7 +133,6 @@
   background: transparent;
   color: var(--color-muted);
   font-size: 0.82rem;
-  letter-spacing: 0.02em;
   transition: color 180ms var(--ease-standard);
 }
 

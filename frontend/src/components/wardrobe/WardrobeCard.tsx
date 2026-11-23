@@ -1,4 +1,5 @@
-import { Edit3, Heart, Image, Trash2 } from "lucide-react";
+import { Edit3, Heart, Image, MoreHorizontal, Trash2 } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type { ClothingItem } from "../../types/clothingItem";
 import { resolveMediaUrl } from "../../utils/imageUrl";
@@ -13,6 +14,34 @@ interface WardrobeCardProps {
 
 export function WardrobeCard({ item, onDelete, onEdit, onReview }: WardrobeCardProps) {
   const imageUrl = resolveMediaUrl(item.image_path);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const menuId = useId();
+
+  useEffect(() => {
+    if (!isMenuOpen) {
+      return;
+    }
+
+    function handlePointerDown(event: MouseEvent): void {
+      if (!menuRef.current?.contains(event.target as Node)) {
+        setIsMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent): void {
+      if (event.key === "Escape") {
+        setIsMenuOpen(false);
+      }
+    }
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isMenuOpen]);
 
   return (
     <article className={styles.card}>
@@ -44,10 +73,57 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview }: WardrobeCardP
             <p className={styles.brand}>{item.brand || "Unbranded"}</p>
           </div>
           {item.color ? (
-            <span className={styles.colorChip} title={`Color: ${item.color}`}>
+            <span
+              aria-label={`Color: ${item.color}`}
+              className={styles.colorChip}
+              title={`Color: ${item.color}`}
+            >
               {item.color}
             </span>
           ) : null}
+          <div className={styles.menuWrap} ref={menuRef}>
+            <button
+              aria-controls={isMenuOpen ? menuId : undefined}
+              aria-expanded={isMenuOpen}
+              aria-haspopup="true"
+              aria-label={`More actions for ${item.name}`}
+              className={[styles.menuTrigger, isMenuOpen ? styles.menuTriggerOpen : ""]
+                .filter(Boolean)
+                .join(" ")}
+              onClick={() => setIsMenuOpen((open) => !open)}
+              type="button"
+            >
+              <MoreHorizontal aria-hidden="true" size={18} />
+            </button>
+            {isMenuOpen ? (
+              <div className={styles.menu} id={menuId} role="menu">
+                <button
+                  className={styles.menuItem}
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onEdit();
+                  }}
+                  role="menuitem"
+                  type="button"
+                >
+                  <Edit3 aria-hidden="true" size={15} />
+                  Edit
+                </button>
+                <button
+                  className={[styles.menuItem, styles.menuItemDanger].join(" ")}
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    onDelete();
+                  }}
+                  role="menuitem"
+                  type="button"
+                >
+                  <Trash2 aria-hidden="true" size={15} />
+                  Delete
+                </button>
+              </div>
+            ) : null}
+          </div>
         </div>
 
         <dl className={styles.meta}>
@@ -65,19 +141,11 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview }: WardrobeCardP
           </div>
         </dl>
 
-        <div className={styles.actions}>
-          {item.review_needed || item.analysis_status === "pending_review" || item.analysis_status === "scene_review" || item.analysis_status === "failed" ? (
+        {item.review_needed || item.analysis_status === "pending_review" || item.analysis_status === "scene_review" || item.analysis_status === "failed" ? (
+          <div className={styles.actions}>
             <button className={styles.reviewButton} onClick={onReview} type="button">Review analysis</button>
-          ) : null}
-          <button className={styles.editButton} onClick={onEdit} type="button">
-            <Edit3 aria-hidden="true" size={16} />
-            Edit
-          </button>
-          <button className={styles.deleteButton} onClick={onDelete} type="button">
-            <Trash2 aria-hidden="true" size={16} />
-            Delete
-          </button>
-        </div>
+          </div>
+        ) : null}
       </div>
     </article>
   );

@@ -5,7 +5,7 @@
   display: grid;
   place-items: center;
   padding: var(--space-lg);
-  background: rgba(0, 0, 0, 0.76);
+  background: color-mix(in srgb, var(--color-text) 55%, transparent);
   backdrop-filter: blur(18px);
 }
 

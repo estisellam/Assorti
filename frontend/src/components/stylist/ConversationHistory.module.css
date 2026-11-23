@@ -4,7 +4,7 @@
   padding: 20px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  background: rgba(23, 23, 23, 0.78);
+  background: var(--color-surface);
 }
 
 .header {
@@ -14,11 +14,11 @@
 }
 
 .header span {
-  color: var(--color-olive-soft);
-  font-size: 0.68rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .header h2 {
@@ -58,7 +58,7 @@
   padding: 10px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--color-tile);
 }
 
 .itemActive {
@@ -121,6 +121,6 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   outline: 0;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--color-input-background);
   color: var(--color-text);
 }
