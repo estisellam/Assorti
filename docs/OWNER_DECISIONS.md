@@ -488,3 +488,59 @@ a different existing test because jsdom's CSS engine doesn't reliably support th
 CSS for testing-library's accessible-name computation. Final answer: a local ambient `.d.ts` shim
 (`styles/node-fs-shim.d.ts`) typing only the few `node:fs`/`node:path` functions actually used, as
 scoped module declarations — no new dependency, no global config change, nothing to collide with.
+
+## Phase 3.5b-2, revision 3 ("Quiet luxury") — the owner rejected revision 2 too
+
+The owner reviewed revision 2 and called it "too big, not luxurious, fussy" — too much
+whitespace/padding, pill-shaped everything, rounded cards with shadows. They sent a REVISION 3
+block in `docs/design/DESIGN_SPEC.md` (overrides everything below it) with four new mockups
+(`01-home.png`, `02-wardrobe.png`, `11-profile.png`, `12-chat.png`) and a 9-item punch list: much
+smaller type/control scale (14px body, 38/40px controls, 2px radius everywhere except the chat
+suggestion chips), a plain-text sidebar, hairline-separated sections instead of bordered cards, and
+full rebuilds of Home/Wardrobe/Chat/Profile plus a lighter pass on every remaining page. This entry
+records decisions and flagged deviations made while applying it; implementation detail for each
+item is in its own commit message.
+
+**⚠️ Flagged: outfit-recommendation Like/Dislike feedback removed from the chat UI (item 6).** The
+new chat mockup (`12-chat.png`) only shows "Save outfit"/"Add to calendar"/"Swap a piece" on an
+outfit card — no thumbs-up/down. This is a real, previously-shipped, backend-connected feature
+(Phase 3c's `POST /recommendations/feedback`) being dropped from the UI, which conflicts with the
+general "don't remove user-facing features" rule. Followed the owner's own explicit, detailed
+mockup here rather than the general rule, since the mockup is the more specific and more recent
+instruction — but flagging it clearly rather than silently complying, since it's exactly the kind
+of change that rule exists to catch. `services/recommendationService.ts` and its test are left in
+place and still fully functional, just unreferenced by any component now, so the buttons can be
+re-added in one sitting if this wasn't intentional.
+
+**Chat "attach a photo" button is a stub (item 6).** The mockup's composer has a "＋" button that
+"adds a photo of a piece" inline in the conversation. No backend endpoint accepts an image
+attached to a chat message today — building that (upload handling, associating an image with a
+turn, surfacing it back through SSE) is a real feature well beyond a frontend design pass. The
+button renders and is keyboard-reachable per the mockup, but shows a "coming soon" toast instead.
+
+**Chat "Add to calendar" is also a stub.** Calendar itself is still the Phase-8 placeholder page
+(§8 of the base spec explicitly scopes the real Calendar feature as future work, and REVISION 3
+doesn't change that). "Add to calendar" shows the same "coming soon" toast rather than linking to
+a feature that doesn't exist yet.
+
+**Chat suggestion chips now use real backend data.** While rebuilding the composer's suggestion
+chips to match the mockup, found that the backend's structured chat response already defines
+`follow_up_suggestions` (`AdelleStructuredResponse.follow_up_suggestions`) but the web client never
+read it anywhere. Wired it through (`StylistMessage.followUpSuggestions`, extracted in
+`useStylist.ts`) so these chips show Adèle's real per-turn suggestions once a conversation is
+under way, falling back to 4 static starter prompts only for a brand-new conversation (which has no
+assistant turn to draw suggestions from yet). Better than inventing a static generic set, and no
+backend change was needed since the field already existed.
+
+**Wardrobe category tab counts need an extra unfiltered fetch (item 5).** The category tabs on
+`02-wardrobe.png` show every category's count regardless of which one is selected, but
+`useWardrobeData`'s `items` are server-filtered by the active category. Added a second, always-
+unfiltered `ClothingService.list({})` call in `WardrobePage` just for counting, refetched whenever
+the filtered `items` change. Acceptable for a beta-sized wardrobe with no pagination; worth
+revisiting (e.g. a dedicated counts endpoint) if wardrobes grow large enough for this to matter.
+
+**Wardrobe cards gained a real favourite toggle.** The mockup's heart icon on every card is clearly
+an interactive toggle (filled vs. outline), not the old read-only "Favorite" badge shown only on
+already-favourited items. Wired a new `onToggleFavorite` through `WardrobeCard`/`WardrobeGrid` to
+the existing `updateItem({ is_favorite })` call — no backend change needed, the capability already
+existed, it just wasn't exposed as a one-click toggle from the grid before.
