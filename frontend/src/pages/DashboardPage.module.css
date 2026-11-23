@@ -1,13 +1,19 @@
-.layout {
+.page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 388px;
-  gap: 34px;
+  gap: 28px;
+  padding-bottom: 24px;
 }
 
-.mainColumn {
+.topGrid {
   display: grid;
-  gap: 26px;
-  min-width: 0;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.sideColumn {
+  display: grid;
+  gap: 18px;
 }
 
 .error {
@@ -18,14 +24,8 @@
   color: var(--color-error);
 }
 
-.emptySearch {
-  margin: 0;
-  padding: 18px 0;
-  color: var(--color-muted);
-}
-
 @media (max-width: 980px) {
-  .layout {
+  .topGrid {
     grid-template-columns: 1fr;
   }
 }

@@ -1,0 +1,71 @@
+.card {
+  display: grid;
+  gap: 14px;
+  padding: 24px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.card h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.photoButton {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px dashed var(--color-rose);
+  border-radius: var(--radius-control);
+  background: var(--color-chip);
+  text-align: left;
+}
+
+.photoButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.iconWrap {
+  display: grid;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-accent);
+}
+
+.photoButton strong {
+  display: block;
+  color: var(--color-text);
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.hint,
+.privacy {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+}
+
+.manualLink {
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.88rem;
+  text-decoration: underline;
+}
+
+.manualLink:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

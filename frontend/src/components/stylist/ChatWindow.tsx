@@ -2,6 +2,7 @@ import { ArrowUp, Plus, Square } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import type { StylistConversation } from "../../types/stylist";
+import { AdeleAvatar } from "../common/AdeleAvatar";
 import { ChatMessage } from "./ChatMessage";
 import { EmptyConversation } from "./EmptyConversation";
 import { TypingIndicator } from "./TypingIndicator";
@@ -57,9 +58,12 @@ export function ChatWindow({
       className={styles.chat}
     >
       <header className={styles.header}>
-        <div>
-          <span className={styles.kicker}>AI Stylist</span>
-          <h1>{conversation.title}</h1>
+        <div className={styles.headerIdentity}>
+          <AdeleAvatar size={40} />
+          <div>
+            <span className={styles.kicker}>Adèle · AI stylist</span>
+            <h1>{conversation.title}</h1>
+          </div>
         </div>
         <button className={styles.newButton} onClick={onNewConversation} type="button">
           <Plus aria-hidden="true" size={17} />

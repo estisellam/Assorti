@@ -1,0 +1,118 @@
+.card {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+  padding: 28px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.headingRow {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.eyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.card h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 500;
+}
+
+.empty {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.items {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 14px;
+}
+
+.item {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.item figcaption {
+  color: var(--color-text-2);
+  font-size: 0.85rem;
+}
+
+.adeleNote {
+  display: flex;
+  gap: 14px;
+  align-items: start;
+  padding: 18px;
+  border-radius: var(--radius-control);
+  background: var(--color-olive-tint);
+}
+
+.adeleEyebrow {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.adeleNote p {
+  margin: 0;
+  color: var(--color-text);
+  line-height: 1.55;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-control);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.primary {
+  border: 1px solid transparent;
+  background: var(--color-button-bg);
+  color: var(--color-on-accent);
+}
+
+.secondary {
+  border: 1px solid var(--color-input-line);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}

@@ -1,61 +1,56 @@
-.layout {
+.page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 388px;
-  gap: 34px;
-}
-
-.main {
-  display: grid;
-  gap: 22px;
+  gap: 24px;
 }
 
 .header {
-  height: 92px;
+  height: 68px;
 }
 
-.search {
-  height: 58px;
-}
-
-.stats {
-  height: 120px;
-}
-
-.strip {
+.topGrid {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  gap: 12px;
+  grid-template-columns: minmax(0, 1.6fr) minmax(260px, 1fr);
+  gap: 24px;
 }
 
-.category {
-  height: 222px;
+.look {
+  height: 520px;
 }
 
-.outfits {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 14px;
-}
-
-.outfit {
-  height: 232px;
-}
-
-.rail {
+.sideColumn {
   display: grid;
   gap: 18px;
-}
-
-.quote {
-  height: 402px;
+  align-content: start;
 }
 
 .panel {
-  height: 256px;
+  height: 160px;
+}
+
+.panelSmall {
+  height: 80px;
+}
+
+.palette {
+  height: 160px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.item {
+  height: 220px;
 }
 
 @media (max-width: 980px) {
-  .layout {
+  .topGrid {
     grid-template-columns: 1fr;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

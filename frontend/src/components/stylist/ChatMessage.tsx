@@ -1,6 +1,5 @@
-import { Sparkles } from "lucide-react";
-
 import type { StylistMessage } from "../../types/stylist";
+import { AdeleAvatar } from "../common/AdeleAvatar";
 import { OutfitRecommendationCard } from "./OutfitRecommendationCard";
 import styles from "./ChatMessage.module.css";
 
@@ -20,11 +19,7 @@ export function ChatMessage({ message, conversationId, onRefine }: ChatMessagePr
           .filter(Boolean)
           .join(" ")}
       >
-        {isAssistant ? (
-          <span className={styles.avatar}>
-            <Sparkles aria-hidden="true" size={16} />
-          </span>
-        ) : null}
+        {isAssistant ? <AdeleAvatar className={styles.avatar} size={36} /> : null}
         <div className={styles.bubble}>
           <p>{message.content}</p>
         </div>

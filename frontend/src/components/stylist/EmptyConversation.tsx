@@ -1,5 +1,3 @@
-import { Sparkles } from "lucide-react";
-
 import { SuggestionChip } from "./SuggestionChip";
 import styles from "./EmptyConversation.module.css";
 
@@ -18,11 +16,8 @@ interface EmptyConversationProps {
 export function EmptyConversation({ onPrompt }: EmptyConversationProps) {
   return (
     <section className={styles.empty}>
-      <div className={styles.illustration} aria-hidden="true">
-        <span className={styles.orbit} />
-        <Sparkles size={34} />
-        <span className={styles.line} />
-      </div>
+      <img alt="" className={styles.portrait} src="/brand/adele-portrait.jpg" />
+      <span className={styles.kicker}>Adèle · AI stylist</span>
       <h2>Your personal stylist is ready</h2>
       <p>
         Ask for a mood, an occasion, a season, or a specific piece. Assortie will

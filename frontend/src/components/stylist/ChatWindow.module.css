@@ -19,6 +19,12 @@
   background: var(--color-surface);
 }
 
+.headerIdentity {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .kicker {
   color: var(--color-accent);
   font-family: var(--font-display);

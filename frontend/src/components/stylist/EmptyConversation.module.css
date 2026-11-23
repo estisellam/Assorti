@@ -7,29 +7,19 @@
   text-align: center;
 }
 
-.illustration {
-  position: relative;
-  display: grid;
-  width: 150px;
-  height: 150px;
-  place-items: center;
-  color: var(--color-olive-soft);
-}
-
-.orbit {
-  position: absolute;
-  inset: 18px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
+.portrait {
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
-  background: color-mix(in srgb, var(--color-olive) 10%, transparent);
+  object-fit: cover;
 }
 
-.line {
-  position: absolute;
-  bottom: 20px;
-  width: 112px;
-  height: 1px;
-  background: var(--color-line);
+.kicker {
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .empty h2 {
