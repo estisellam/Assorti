@@ -86,7 +86,11 @@ Branch: `beta-launch`.
         CategoryTabs (text + live counts + underline active state), cards use
         object-fit: contain frames with a real favourite toggle, clickable "To review"
         badge, and just name/category under the image (no metadata table).
-      - [ ] Item 6 — Adèle chat rebuild to `12-chat.png` (keep existing chat logic/SSE/tests).
+      - [x] Item 6 — Chat rebuilt: asymmetric bubbles (Adèle plain text + avatar/name/time, user
+        in a noir bubble), role="log", real backend follow_up_suggestions wired into the
+        suggestion chips, right rail now adele-full.jpg + Conversations list. SSE/streaming/
+        persistence logic untouched. ⚠️ Flagged: outfit-card Like/Dislike removed per the
+        mockup — see OWNER_DECISIONS.md.
       - [ ] Item 7 — Profile rebuild to `11-profile.png` + backend custom-tag support
         (Alembic migration + test).
       - [ ] Item 8 — Restyle remaining pages (Outfits, Calendar placeholder, garment review
