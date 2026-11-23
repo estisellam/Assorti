@@ -4,9 +4,9 @@
   gap: 12px;
   align-items: end;
   padding: 18px;
-  border: 1px solid rgba(122, 132, 98, 0.2);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
-  background: rgba(23, 23, 23, 0.86);
+  background: var(--color-surface);
   animation: reveal 220ms var(--ease-standard) both;
 }
 
@@ -37,7 +37,8 @@
 }
 
 .field option {
-  color: #111;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .check {
@@ -46,10 +47,10 @@
   gap: 10px;
   min-height: 52px;
   padding: 0 16px;
-  border: 1px solid rgba(122, 132, 98, 0.24);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 24%, transparent);
   border-radius: var(--radius-control);
   color: var(--color-text);
-  background: rgba(122, 132, 98, 0.1);
+  background: color-mix(in srgb, var(--color-olive) 10%, transparent);
   white-space: nowrap;
 }
 

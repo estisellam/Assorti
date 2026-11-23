@@ -59,7 +59,7 @@
   justify-self: start;
   border: 1px solid transparent;
   background: var(--color-error);
-  color: #fff;
+  color: var(--color-on-accent);
 }
 
 .deleteButton:disabled {

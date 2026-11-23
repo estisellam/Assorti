@@ -7,8 +7,8 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background:
-    radial-gradient(circle at 50% 28%, rgba(122, 132, 98, 0.12), transparent 32%),
-    linear-gradient(180deg, rgba(36, 36, 36, 0.6), rgba(23, 23, 23, 0.72));
+    radial-gradient(circle at 50% 28%, color-mix(in srgb, var(--color-olive) 10%, transparent), transparent 32%),
+    var(--color-surface);
   text-align: center;
 }
 
@@ -59,18 +59,18 @@
   top: 74px;
   width: 118px;
   height: 112px;
-  border: 1px solid rgba(167, 176, 138, 0.52);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 52%, transparent);
   border-radius: 58px 58px 8px 8px;
-  background: linear-gradient(145deg, rgba(122, 132, 98, 0.38), rgba(233, 201, 207, 0.1));
-  box-shadow: inset 0 0 40px rgba(15, 15, 16, 0.5);
+  background: linear-gradient(145deg, color-mix(in srgb, var(--color-olive) 38%, transparent), color-mix(in srgb, var(--color-accent) 10%, transparent));
+  box-shadow: inset 0 0 40px var(--color-shadow);
 }
 
 .empty h2 {
   margin: 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: clamp(2rem, 4vw, 3.35rem);
-  font-weight: 400;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 2.8rem);
+  font-weight: 500;
   letter-spacing: 0;
 }
 
@@ -91,7 +91,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
-  color: #111;
+  color: var(--color-on-accent);
   font-size: 0.8rem;
   font-weight: 800;
   letter-spacing: 0.08em;

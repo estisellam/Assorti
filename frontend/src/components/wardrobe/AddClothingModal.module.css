@@ -45,7 +45,7 @@
 .header h2 {
   margin: 6px 0 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -73,10 +73,10 @@
   min-height: 230px;
   place-items: center;
   overflow: hidden;
-  border: 1px dashed rgba(167, 176, 138, 0.42);
+  border: 1px dashed color-mix(in srgb, var(--color-olive) 42%, transparent);
   border-radius: var(--radius-card);
   background:
-    radial-gradient(circle at 50% 42%, rgba(122, 132, 98, 0.14), transparent 32%),
+    radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--color-olive) 14%, transparent), transparent 32%),
     var(--color-surface-light);
   cursor: pointer;
 }
@@ -138,7 +138,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   outline: 0;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--color-input-background);
   color: var(--color-text);
   font-size: 0.95rem;
   letter-spacing: 0;
@@ -163,7 +163,7 @@
 .field select:focus,
 .field textarea:focus {
   border-color: var(--color-blush);
-  box-shadow: 0 0 0 4px rgba(233, 201, 207, 0.06);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 6%, transparent);
 }
 
 .field input::placeholder {
@@ -171,7 +171,8 @@
 }
 
 .field option {
-  color: #111;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .error {
@@ -188,9 +189,9 @@
   width: fit-content;
   min-height: 42px;
   padding: 0 14px;
-  border: 1px solid rgba(122, 132, 98, 0.24);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 24%, transparent);
   border-radius: 999px;
-  background: rgba(122, 132, 98, 0.1);
+  background: color-mix(in srgb, var(--color-olive) 10%, transparent);
   color: var(--color-text);
 }
 
@@ -233,7 +234,7 @@
 .primaryButton {
   border: 1px solid transparent;
   background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
-  color: #111;
+  color: var(--color-on-accent);
 }
 
 .secondaryButton {

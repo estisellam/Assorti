@@ -11,13 +11,13 @@
   height: clamp(132px, 18vw, 172px);
   place-items: center;
   overflow: hidden;
-  border: 1px solid rgba(233, 201, 207, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
   border-radius: 50%;
   background:
-    radial-gradient(circle at 60% 20%, rgba(122, 132, 98, 0.24), transparent 42%),
+    radial-gradient(circle at 60% 20%, color-mix(in srgb, var(--color-olive) 24%, transparent), transparent 42%),
     var(--color-surface-light);
   color: var(--color-blush);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 4rem;
 }
 
@@ -59,8 +59,8 @@
 }
 
 .uploadButton {
-  border: 1px solid rgba(233, 201, 207, 0.24);
-  background: rgba(233, 201, 207, 0.08);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   color: var(--color-blush);
   cursor: pointer;
 }

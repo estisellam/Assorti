@@ -43,8 +43,8 @@
 
 .chip:hover,
 .chipSelected {
-  border-color: rgba(122, 132, 98, 0.46);
-  background: rgba(122, 132, 98, 0.12);
+  border-color: color-mix(in srgb, var(--color-olive) 46%, transparent);
+  background: color-mix(in srgb, var(--color-olive) 12%, transparent);
   color: var(--color-text);
   transform: translateY(-1px);
 }
@@ -74,7 +74,7 @@
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
-  color: #111;
+  color: var(--color-on-accent);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.08em;

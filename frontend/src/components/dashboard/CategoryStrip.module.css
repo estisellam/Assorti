@@ -8,6 +8,7 @@
   overflow: hidden;
   cursor: pointer;
   min-height: 222px;
+  border-radius: var(--radius-arch) !important;
   transition:
     border-color 200ms var(--ease-standard),
     box-shadow 200ms var(--ease-standard),
@@ -20,7 +21,7 @@
 }
 
 .card:hover {
-  border-color: rgba(122, 132, 98, 0.36);
+  border-color: color-mix(in srgb, var(--color-olive) 36%, transparent);
   box-shadow: var(--shadow-soft);
   transform: translateY(-3px);
 }
@@ -29,10 +30,7 @@
   display: grid;
   height: 158px;
   place-items: center;
-  background:
-    radial-gradient(circle at 50% 24%, rgba(122, 132, 98, 0.14), transparent 34%),
-    linear-gradient(135deg, rgba(233, 201, 207, 0.18), rgba(255, 255, 255, 0.04)),
-    var(--color-elevated);
+  background: var(--color-tile);
 }
 
 .media img {
@@ -48,7 +46,7 @@
 
 .body {
   padding: 12px 14px 14px;
-  background: rgba(15, 15, 16, 0.72);
+  background: var(--color-chip);
 }
 
 .name {

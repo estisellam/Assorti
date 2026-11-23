@@ -19,9 +19,9 @@
 .orbit {
   position: absolute;
   inset: 18px;
-  border: 1px solid rgba(233, 201, 207, 0.2);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(122, 132, 98, 0.18), transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--color-olive) 18%, transparent), transparent 68%);
 }
 
 .line {
@@ -35,7 +35,7 @@
 .empty h2 {
   margin: 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 3.2rem);
   font-weight: 400;
   letter-spacing: 0;

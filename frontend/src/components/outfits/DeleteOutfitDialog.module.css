@@ -52,7 +52,7 @@
 .dialog h2 {
   margin: 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 2rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -89,8 +89,8 @@
 }
 
 .dangerButton {
-  border: 1px solid rgba(201, 92, 92, 0.42);
-  background: rgba(201, 92, 92, 0.12);
+  border: 1px solid color-mix(in srgb, var(--color-error) 42%, transparent);
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
   color: var(--color-error);
 }
 

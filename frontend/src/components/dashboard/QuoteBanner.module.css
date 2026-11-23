@@ -11,7 +11,7 @@
 }
 
 .banner:hover {
-  border-color: rgba(122, 132, 98, 0.28);
+  border-color: color-mix(in srgb, var(--color-olive) 28%, transparent);
   transform: translateY(-1px);
 }
 

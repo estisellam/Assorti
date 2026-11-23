@@ -18,8 +18,8 @@
   background: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0.05),
-    rgba(233, 201, 207, 0.09),
-    rgba(122, 132, 98, 0.07),
+    color-mix(in srgb, var(--color-accent) 9%, transparent),
+    color-mix(in srgb, var(--color-olive) 7%, transparent),
     rgba(255, 255, 255, 0.05)
   );
   background-size: 240% 100%;

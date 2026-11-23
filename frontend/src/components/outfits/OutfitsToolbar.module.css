@@ -22,7 +22,7 @@
 .title {
   margin: 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: clamp(2.4rem, 6vw, 5.4rem);
   font-weight: 400;
   letter-spacing: 0;
@@ -63,7 +63,7 @@
 
 .search:focus-within,
 .sort:focus-within {
-  border-color: rgba(233, 201, 207, 0.42);
+  border-color: color-mix(in srgb, var(--color-accent) 42%, transparent);
   background: rgba(255, 255, 255, 0.055);
 }
 
@@ -95,7 +95,8 @@
 }
 
 .select option {
-  color: #111;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .iconButton,
@@ -116,8 +117,8 @@
 
 .iconButton {
   width: 48px;
-  border: 1px solid rgba(122, 132, 98, 0.28);
-  background: rgba(122, 132, 98, 0.1);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 28%, transparent);
+  background: color-mix(in srgb, var(--color-olive) 10%, transparent);
   color: var(--color-text);
 }
 
@@ -126,8 +127,8 @@
   padding: 0 20px;
   border: 1px solid transparent;
   background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
-  color: #111;
-  box-shadow: 0 18px 40px rgba(233, 201, 207, 0.14);
+  color: var(--color-on-accent);
+  box-shadow: 0 18px 40px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
 .iconButton:hover,

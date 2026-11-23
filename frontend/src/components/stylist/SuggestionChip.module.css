@@ -1,9 +1,9 @@
 .chip {
   min-height: 40px;
   padding: 0 15px;
-  border: 1px solid rgba(122, 132, 98, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 28%, transparent);
   border-radius: 999px;
-  background: rgba(122, 132, 98, 0.1);
+  background: color-mix(in srgb, var(--color-olive) 10%, transparent);
   color: var(--color-text);
   font-size: 0.82rem;
   transition:
@@ -15,8 +15,8 @@
 }
 
 .chip:hover {
-  border-color: rgba(233, 201, 207, 0.38);
-  background: rgba(233, 201, 207, 0.08);
+  border-color: color-mix(in srgb, var(--color-accent) 38%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   color: var(--color-blush);
   transform: translateY(-1px);
 }

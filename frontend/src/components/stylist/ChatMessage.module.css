@@ -18,9 +18,9 @@
   width: 36px;
   height: 36px;
   place-items: center;
-  border: 1px solid rgba(122, 132, 98, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 28%, transparent);
   border-radius: 50%;
-  background: rgba(122, 132, 98, 0.12);
+  background: color-mix(in srgb, var(--color-olive) 12%, transparent);
   color: var(--color-olive-soft);
 }
 
@@ -40,9 +40,9 @@
 }
 
 .user .bubble {
-  border-color: rgba(233, 201, 207, 0.22);
+  border-color: color-mix(in srgb, var(--color-accent) 22%, transparent);
   border-top-right-radius: 6px;
-  background: rgba(233, 201, 207, 0.1);
+  background: color-mix(in srgb, var(--color-accent) 10%, transparent);
 }
 
 .bubble p {

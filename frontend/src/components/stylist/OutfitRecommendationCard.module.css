@@ -28,7 +28,7 @@
 .header h3 {
   margin: 6px 0 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -50,7 +50,7 @@
 
 .confidence strong {
   color: var(--color-blush);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 1.3rem;
   font-weight: 400;
 }
@@ -70,9 +70,9 @@
 .meta span {
   min-height: 30px;
   padding: 6px 10px;
-  border: 1px solid rgba(122, 132, 98, 0.24);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 24%, transparent);
   border-radius: 999px;
-  background: rgba(122, 132, 98, 0.08);
+  background: color-mix(in srgb, var(--color-olive) 8%, transparent);
   color: var(--color-muted);
   font-size: 0.78rem;
 }
@@ -95,9 +95,9 @@
   width: 64px;
   height: 64px;
   border-radius: var(--radius-control);
-  border: 1px solid rgba(122, 132, 98, 0.24);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 24%, transparent);
   object-fit: cover;
-  background: rgba(122, 132, 98, 0.08);
+  background: color-mix(in srgb, var(--color-olive) 8%, transparent);
 }
 
 .item span {
@@ -120,9 +120,9 @@
   gap: 8px;
   min-height: 38px;
   padding: 0 14px;
-  border: 1px solid rgba(233, 201, 207, 0.22);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
   border-radius: var(--radius-control);
-  background: rgba(233, 201, 207, 0.08);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   color: var(--color-blush);
   font-size: 0.72rem;
   font-weight: 800;
@@ -145,16 +145,16 @@
 
 .feedbackActive {
   border-color: var(--color-olive-soft) !important;
-  background: rgba(122, 132, 98, 0.18) !important;
+  background: color-mix(in srgb, var(--color-olive) 18%, transparent) !important;
   color: var(--color-olive-soft) !important;
 }
 
 .errorMessage {
   margin: 0;
   padding: 9px 11px;
-  border: 1px solid rgba(233, 201, 207, 0.3);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
   border-radius: var(--radius-control);
-  background: rgba(233, 201, 207, 0.08);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   color: var(--color-blush);
   font-size: 0.78rem;
   line-height: 1.5;

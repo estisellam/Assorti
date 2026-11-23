@@ -34,8 +34,8 @@
 
 .primary {
   background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
-  color: #111;
-  box-shadow: 0 14px 34px rgba(233, 201, 207, 0.16);
+  color: var(--color-on-accent);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-accent) 16%, transparent);
 }
 
 .primary:not(:disabled):hover {
@@ -58,13 +58,13 @@
 }
 
 .danger {
-  background: rgba(201, 92, 92, 0.12);
-  border-color: rgba(201, 92, 92, 0.42);
+  background: color-mix(in srgb, var(--color-error) 12%, transparent);
+  border-color: color-mix(in srgb, var(--color-error) 42%, transparent);
   color: var(--color-error);
 }
 
 .danger:not(:disabled):hover {
-  background: rgba(201, 92, 92, 0.2);
+  background: color-mix(in srgb, var(--color-error) 20%, transparent);
 }
 
 .ghost {
@@ -74,7 +74,7 @@
 }
 
 .ghost:hover {
-  border-color: rgba(122, 132, 98, 0.36);
+  border-color: color-mix(in srgb, var(--color-olive) 36%, transparent);
 }
 
 .icon {

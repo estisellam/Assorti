@@ -11,7 +11,7 @@
 }
 
 .card:hover {
-  border-color: rgba(122, 132, 98, 0.4);
+  border-color: color-mix(in srgb, var(--color-olive) 40%, transparent);
   box-shadow: var(--shadow-strong);
   transform: translateY(-4px);
 }
@@ -20,7 +20,7 @@
   position: relative;
   aspect-ratio: 16 / 12;
   background:
-    radial-gradient(circle at 50% 30%, rgba(233, 201, 207, 0.1), transparent 36%),
+    radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--color-accent) 10%, transparent), transparent 36%),
     var(--color-surface-light);
 }
 
@@ -46,7 +46,7 @@
   align-items: center;
   gap: 7px;
   padding: 8px 10px;
-  border: 1px solid rgba(167, 176, 138, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 28%, transparent);
   border-radius: 999px;
   background: rgba(15, 15, 16, 0.72);
   color: var(--color-olive-soft);
@@ -76,7 +76,7 @@
 .heading h2 {
   margin: 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 1.34rem;
   font-weight: 400;
   line-height: 1.2;
@@ -100,7 +100,7 @@
   gap: 4px;
   min-width: 0;
   padding-left: 10px;
-  border-left: 1px solid rgba(122, 132, 98, 0.32);
+  border-left: 1px solid color-mix(in srgb, var(--color-olive) 32%, transparent);
 }
 
 .meta dt {
@@ -144,14 +144,14 @@
 }
 
 .actionButton {
-  border: 1px solid rgba(233, 201, 207, 0.24);
-  background: rgba(233, 201, 207, 0.08);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   color: var(--color-blush);
 }
 
 .deleteButton {
   grid-column: 1 / -1;
-  border: 1px solid rgba(201, 92, 92, 0.28);
+  border: 1px solid color-mix(in srgb, var(--color-error) 28%, transparent);
   background: transparent;
   color: var(--color-muted);
 }

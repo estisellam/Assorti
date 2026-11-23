@@ -4,8 +4,8 @@
   place-items: center;
   padding: 32px;
   background:
-    radial-gradient(circle at 50% 20%, rgba(233, 201, 207, 0.09), transparent 24%),
-    radial-gradient(circle at 80% 80%, rgba(122, 132, 98, 0.08), transparent 28%),
+    radial-gradient(circle at 50% 20%, color-mix(in srgb, var(--color-rose) 9%, transparent), transparent 24%),
+    radial-gradient(circle at 80% 80%, color-mix(in srgb, var(--color-olive) 8%, transparent), transparent 28%),
     var(--color-background);
 }
 
@@ -14,20 +14,15 @@
   padding: 42px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
-  background: rgba(23, 23, 23, 0.72);
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
   box-shadow: var(--shadow-strong);
   backdrop-filter: blur(16px);
 }
 
 .brand {
-  margin: 0 0 34px;
-  color: var(--color-blush);
-  font-family: var(--font-display);
-  font-size: 2.2rem;
-  font-weight: 400;
-  letter-spacing: 0.22em;
-  text-align: center;
-  text-transform: uppercase;
+  display: block;
+  height: 36px;
+  margin: 0 auto 34px;
 }
 
 .title {
@@ -52,9 +47,9 @@
 .error {
   margin: 0;
   padding: 12px 14px;
-  border: 1px solid rgba(201, 92, 92, 0.32);
+  border: 1px solid color-mix(in srgb, var(--color-error) 32%, transparent);
   border-radius: var(--radius-card);
-  background: rgba(201, 92, 92, 0.08);
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
   color: var(--color-error);
   font-size: 0.9rem;
 }
@@ -89,6 +84,17 @@
 }
 
 .switchPrompt a:hover {
+  text-decoration: underline;
+}
+
+.footer {
+  margin-top: 18px;
+  text-align: center;
+}
+
+.footer a {
+  color: var(--color-muted);
+  font-size: 0.8rem;
   text-decoration: underline;
 }
 

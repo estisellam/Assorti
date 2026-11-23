@@ -13,8 +13,8 @@
   background: linear-gradient(
     90deg,
     transparent,
-    rgba(233, 201, 207, 0.1),
-    rgba(122, 132, 98, 0.08),
+    color-mix(in srgb, var(--color-accent) 10%, transparent),
+    color-mix(in srgb, var(--color-olive) 8%, transparent),
     transparent
   );
   animation: shimmer 1.45s var(--ease-standard) infinite;

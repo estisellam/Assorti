@@ -5,7 +5,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background:
-    radial-gradient(circle at 84% 18%, rgba(122, 132, 98, 0.12), transparent 32%),
+    radial-gradient(circle at 84% 18%, color-mix(in srgb, var(--color-olive) 12%, transparent), transparent 32%),
     rgba(23, 23, 23, 0.78);
 }
 
@@ -21,7 +21,7 @@
 .header h2 {
   margin: 6px 0 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 1.35rem;
   font-weight: 400;
   letter-spacing: 0;
@@ -38,9 +38,9 @@
   gap: 6px;
   min-height: 104px;
   padding: 14px;
-  border: 1px solid rgba(122, 132, 98, 0.22);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 22%, transparent);
   border-radius: var(--radius-control);
-  background: rgba(122, 132, 98, 0.08);
+  background: color-mix(in srgb, var(--color-olive) 8%, transparent);
 }
 
 .stat svg {
@@ -49,7 +49,7 @@
 
 .stat strong {
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: 1.6rem;
   font-weight: 400;
   letter-spacing: 0;

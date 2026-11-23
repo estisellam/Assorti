@@ -6,7 +6,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-card);
   background:
-    radial-gradient(circle at 12% 10%, rgba(233, 201, 207, 0.08), transparent 28%),
+    radial-gradient(circle at 12% 10%, color-mix(in srgb, var(--color-accent) 8%, transparent), transparent 28%),
     rgba(23, 23, 23, 0.84);
   box-shadow: var(--shadow-soft);
 }
@@ -32,7 +32,7 @@
 .header h1 {
   margin: 8px 0 0;
   color: var(--color-text);
-  font-family: Georgia, "Times New Roman", serif;
+  font-family: var(--font-display);
   font-size: clamp(1.8rem, 4vw, 3.2rem);
   font-weight: 400;
   letter-spacing: 0;
@@ -45,9 +45,9 @@
   gap: 8px;
   min-height: 42px;
   padding: 0 14px;
-  border: 1px solid rgba(233, 201, 207, 0.24);
+  border: 1px solid color-mix(in srgb, var(--color-accent) 24%, transparent);
   border-radius: var(--radius-control);
-  background: rgba(233, 201, 207, 0.08);
+  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
   color: var(--color-blush);
   font-size: 0.72rem;
   font-weight: 800;
@@ -79,9 +79,9 @@
 .error {
   margin: 0 24px 14px;
   padding: 12px 14px;
-  border: 1px solid rgba(201, 92, 92, 0.32);
+  border: 1px solid color-mix(in srgb, var(--color-error) 32%, transparent);
   border-radius: var(--radius-control);
-  background: rgba(201, 92, 92, 0.08);
+  background: color-mix(in srgb, var(--color-error) 8%, transparent);
   color: var(--color-error);
 }
 
@@ -108,7 +108,7 @@
 
 .inputWrap:focus-within {
   border-color: var(--color-blush);
-  box-shadow: 0 0 0 4px rgba(233, 201, 207, 0.06);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 6%, transparent);
 }
 
 .inputWrap textarea {
@@ -134,7 +134,7 @@
   border: 1px solid transparent;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
-  color: #111;
+  color: var(--color-on-accent);
   transition:
     opacity 180ms var(--ease-standard),
     transform 180ms var(--ease-standard);
