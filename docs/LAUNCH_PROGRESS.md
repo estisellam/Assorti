@@ -78,7 +78,10 @@ Branch: `beta-launch`.
       - [x] Item 3 — Sidebar rebuilt: 24px wordmark, plain-text nav rows with a 2px bordeaux
         active-line (no icons, no pill fill), footer is just name/Log out/Accessibility.
         AppLayout content width narrowed to ~1000px per the new scale. Bottom bar flattened.
-      - [ ] Item 4 — Home rebuild to `01-home.png`.
+      - [x] Item 4 — Home rebuilt: Today's Look is now a two-column layout (garment frames +
+        a side-by-side Adèle note), Add a piece/pieces-to-review/Ask Adèle merged into a
+        two-column hairline section, wardrobe colours are one stacked bar + dot legend, and
+        empty sections (colours, recently added) hide outright.
       - [ ] Item 5 — Wardrobe rebuild to `02-wardrobe.png`.
       - [ ] Item 6 — Adèle chat rebuild to `12-chat.png` (keep existing chat logic/SSE/tests).
       - [ ] Item 7 — Profile rebuild to `11-profile.png` + backend custom-tag support
