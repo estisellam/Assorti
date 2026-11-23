@@ -72,7 +72,9 @@ Branch: `beta-launch`.
       everywhere (no pills except chat suggestion chips), no shadows, hairline-separated sections,
       English-only copy, a plain-text sidebar. In progress, one commit per item:
       - [x] Item 1 — Tokens and scale synced; CSS guard still passing.
-      - [ ] Item 2 — Language: remove French eyebrows, update greeting/theme-option copy.
+      - [x] Item 2 — Language: every French eyebrow string removed app-wide; greeting is now
+        time-of-day English ("Good morning/afternoon/evening, {name}"); theme labels are "Match
+        device/Light/Dark" (values unchanged, labels only).
       - [ ] Item 3 — Sidebar + mobile bottom bar restyle.
       - [ ] Item 4 — Home rebuild to `01-home.png`.
       - [ ] Item 5 — Wardrobe rebuild to `02-wardrobe.png`.
