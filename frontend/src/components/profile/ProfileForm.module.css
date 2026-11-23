@@ -27,7 +27,7 @@
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
   outline: 0;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--color-input-background);
   color: var(--color-text);
   letter-spacing: 0;
   text-transform: none;
@@ -46,7 +46,7 @@
 .field input:focus,
 .field textarea:focus {
   border-color: var(--color-blush);
-  box-shadow: 0 0 0 4px rgba(233, 201, 207, 0.06);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 6%, transparent);
 }
 
 .error,
@@ -69,8 +69,8 @@
   padding: 0 18px;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
-  background: linear-gradient(135deg, var(--color-blush), var(--color-blush-strong));
-  color: #111;
+  background: var(--color-button-bg);
+  color: var(--color-on-accent);
   font-size: 0.78rem;
   font-weight: 800;
   letter-spacing: 0.08em;
@@ -82,12 +82,74 @@
 
 .saveButton:hover {
   transform: translateY(-1px);
-  box-shadow: 0 14px 34px rgba(233, 201, 207, 0.14);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--color-accent) 14%, transparent);
 }
 
 .saveButton:focus-visible {
   outline: 2px solid var(--color-olive-soft);
   outline-offset: 3px;
+}
+
+.birthDate {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.birthDate legend {
+  padding: 0;
+  color: var(--color-blush);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.birthDateRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.birthDateRow select {
+  min-height: 48px;
+  min-width: 108px;
+  padding: 0 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-input-background);
+  color: var(--color-text);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.birthDateRow select:focus-visible {
+  border-color: var(--color-blush);
+}
+
+.clearBirthDate {
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: transparent;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.clearBirthDate:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.clearBirthDate:not(:disabled):hover {
+  border-color: var(--color-error);
+  color: var(--color-error);
 }
 
 @media (max-width: 720px) {

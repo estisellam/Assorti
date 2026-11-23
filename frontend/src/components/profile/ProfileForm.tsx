@@ -45,12 +45,124 @@ export function getInitialProfileValues(user: User): ProfileFormValues {
   };
 }
 
-// Birth date is optional free text in YYYY-MM-DD (same as mobile). A native
-// type="date" input renders today's date when empty in Safari, which read as a default.
+// Birth date is optional and empty by default (no pre-filled date). A native
+// type="date" input renders today's date when empty in Safari, which read as a default,
+// so it's built from three plain selects (day/month/year) instead — none of which can
+// ever resolve to "today" by accident.
 export function isValidBirthDate(value: string): boolean {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) && date <= new Date();
+}
+
+const MONTHS = [
+  { value: "01", label: "January" },
+  { value: "02", label: "February" },
+  { value: "03", label: "March" },
+  { value: "04", label: "April" },
+  { value: "05", label: "May" },
+  { value: "06", label: "June" },
+  { value: "07", label: "July" },
+  { value: "08", label: "August" },
+  { value: "09", label: "September" },
+  { value: "10", label: "October" },
+  { value: "11", label: "November" },
+  { value: "12", label: "December" },
+];
+
+const DAYS = Array.from({ length: 31 }, (_, index) => String(index + 1).padStart(2, "0"));
+
+const CURRENT_YEAR = new Date().getFullYear();
+const YEARS = Array.from({ length: 96 }, (_, index) => String(CURRENT_YEAR - 5 - index));
+
+interface BirthDateParts {
+  day: string;
+  month: string;
+  year: string;
+}
+
+function parseBirthDate(value: string): BirthDateParts {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) {
+    return { day: "", month: "", year: "" };
+  }
+  return { year: match[1], month: match[2], day: match[3] };
+}
+
+function composeBirthDate(parts: BirthDateParts): string {
+  if (!parts.day || !parts.month || !parts.year) {
+    return "";
+  }
+  return `${parts.year}-${parts.month}-${parts.day}`;
+}
+
+interface BirthDatePickerProps {
+  value: string;
+  onChange: (value: string) => void;
+}
+
+function BirthDatePicker({ value, onChange }: BirthDatePickerProps) {
+  // Local state is the source of truth while editing: composeBirthDate only
+  // produces a non-empty string once all three parts are set, so deriving
+  // `parts` from the (still-empty) composed value on every keystroke would
+  // discard the day/month the user already picked before the third is set.
+  const [parts, setParts] = useState<BirthDateParts>(() => parseBirthDate(value));
+  const isEmpty = !parts.day && !parts.month && !parts.year;
+
+  function updatePart(field: keyof BirthDateParts, next: string): void {
+    const nextParts = { ...parts, [field]: next };
+    setParts(nextParts);
+    onChange(composeBirthDate(nextParts));
+  }
+
+  function clear(): void {
+    setParts({ day: "", month: "", year: "" });
+    onChange("");
+  }
+
+  return (
+    <fieldset className={styles.birthDate}>
+      <legend>Birth date (optional)</legend>
+      <div className={styles.birthDateRow}>
+        <label>
+          <span className="srOnly">Birth day</span>
+          <select onChange={(event) => updatePart("day", event.target.value)} value={parts.day}>
+            <option value="">Day</option>
+            {DAYS.map((day) => (
+              <option key={day} value={day}>
+                {day}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="srOnly">Birth month</span>
+          <select onChange={(event) => updatePart("month", event.target.value)} value={parts.month}>
+            <option value="">Month</option>
+            {MONTHS.map((month) => (
+              <option key={month.value} value={month.value}>
+                {month.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          <span className="srOnly">Birth year</span>
+          <select onChange={(event) => updatePart("year", event.target.value)} value={parts.year}>
+            <option value="">Year</option>
+            {YEARS.map((year) => (
+              <option key={year} value={year}>
+                {year}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button className={styles.clearBirthDate} disabled={isEmpty} onClick={clear} type="button">
+          Clear
+        </button>
+      </div>
+    </fieldset>
+  );
 }
 
 export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps) {
@@ -145,17 +257,11 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
             value={draft.phone}
           />
         </label>
-        <label className={styles.field}>
-          <span>Birth Date</span>
-          <input
-            autoComplete="bday"
-            inputMode="numeric"
-            onChange={(event) => updateField("birthDate", event.target.value)}
-            placeholder="YYYY-MM-DD"
-            type="text"
-            value={draft.birthDate}
-          />
-        </label>
+        <BirthDatePicker
+          key={user.id}
+          onChange={(value) => updateField("birthDate", value)}
+          value={draft.birthDate}
+        />
         <label className={styles.field}>
           <span>City</span>
           <input

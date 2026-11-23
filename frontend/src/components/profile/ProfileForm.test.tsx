@@ -26,18 +26,35 @@ function renderForm(onSave = vi.fn().mockResolvedValue(undefined)) {
 describe("ProfileForm birth date", () => {
   it("starts empty (no today default) and saves an empty birth date", async () => {
     const onSave = renderForm();
-    const input = screen.getByLabelText("Birth Date") as HTMLInputElement;
-    expect(input.value).toBe("");
-    expect(input.type).toBe("text");
+    expect((screen.getByLabelText("Birth day") as HTMLSelectElement).value).toBe("");
+    expect((screen.getByLabelText("Birth month") as HTMLSelectElement).value).toBe("");
+    expect((screen.getByLabelText("Birth year") as HTMLSelectElement).value).toBe("");
+    expect((screen.getByRole("button", { name: "Clear" }) as HTMLButtonElement).disabled).toBe(true);
 
     fireEvent.click(screen.getByRole("button", { name: /save/i }));
     await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
     expect(onSave.mock.calls[0][0].birthDate).toBe("");
   });
 
-  it("rejects an invalid birth date without saving", () => {
+  it("composes a valid birth date from day/month/year and clears it", async () => {
     const onSave = renderForm();
-    fireEvent.change(screen.getByLabelText("Birth Date"), { target: { value: "1990-13-45" } });
+    fireEvent.change(screen.getByLabelText("Birth day"), { target: { value: "14" } });
+    fireEvent.change(screen.getByLabelText("Birth month"), { target: { value: "05" } });
+    fireEvent.change(screen.getByLabelText("Birth year"), { target: { value: "1990" } });
+
+    fireEvent.click(screen.getByRole("button", { name: /save/i }));
+    await waitFor(() => expect(onSave).toHaveBeenCalledOnce());
+    expect(onSave.mock.calls[0][0].birthDate).toBe("1990-05-14");
+
+    fireEvent.click(screen.getByRole("button", { name: "Clear" }));
+    expect((screen.getByLabelText("Birth day") as HTMLSelectElement).value).toBe("");
+  });
+
+  it("rejects an invalid (impossible) birth date without saving", () => {
+    const onSave = renderForm();
+    fireEvent.change(screen.getByLabelText("Birth day"), { target: { value: "31" } });
+    fireEvent.change(screen.getByLabelText("Birth month"), { target: { value: "02" } });
+    fireEvent.change(screen.getByLabelText("Birth year"), { target: { value: "1990" } });
     fireEvent.click(screen.getByRole("button", { name: /save/i }));
     expect(screen.getByText(/YYYY-MM-DD/)).toBeTruthy();
     expect(onSave).not.toHaveBeenCalled();

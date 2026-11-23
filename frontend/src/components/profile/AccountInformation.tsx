@@ -10,10 +10,6 @@ export function AccountInformation({ user }: AccountInformationProps) {
   return (
     <dl className={styles.list}>
       <div>
-        <dt>Account ID</dt>
-        <dd>{user.id}</dd>
-      </div>
-      <div>
         <dt>Email</dt>
         <dd>{user.email}</dd>
       </div>
