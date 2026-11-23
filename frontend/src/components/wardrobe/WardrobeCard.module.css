@@ -183,7 +183,7 @@
   border-radius: 999px;
   overflow: hidden;
   color: var(--color-blush);
-  font-size: 0.68rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -206,7 +206,7 @@
 
 .meta dt {
   color: var(--color-soft);
-  font-size: 0.64rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 

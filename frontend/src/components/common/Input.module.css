@@ -4,9 +4,9 @@
 }
 
 .label {
-  color: var(--color-blush);
-  font-size: 0.72rem;
-  font-weight: 700;
+  color: var(--color-text-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .inputWrap {

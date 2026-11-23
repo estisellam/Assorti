@@ -6,6 +6,42 @@ Mockups in `docs/design/mockups/` show layout and mood (regenerated for revision
 
 Scope: **web client only** (`frontend/`). Do not change `mobile/` or the frozen desktop app.
 
+
+> ## REVISION 3 — "Quiet luxury" (approved 2026-11-23). OVERRIDES everything below where they conflict.
+>
+> The owner rejected revision 2 as "too big, not luxurious, fussy". Revision 3 mockups: `01-home.png`, `02-wardrobe.png`, `11-profile.png`, `12-chat.png` (these four are the visual reference for every page). Mockups `03`–`09` show **layout/content only**; restyle them with the rules below.
+>
+> **Scale & shape**
+> - Body 14px Jost; small 12–13px; page title (h1) Cormorant 500 30–34px; section title (h2) Cormorant 500 22px (18px in side rails). Nothing larger anywhere.
+> - Buttons 38px high, `border-radius: 2px`, 13px Jost 500, sentence case, letter-spacing .02em. Primary = bordeaux fill; secondary = 1px noir outline; tertiary = underlined text link.
+> - Inputs 40px, 1px `--color-input-line`, radius 2px. Search fields may be an underline-only input.
+> - Radius 2px for buttons, inputs, garment frames, cards and chips. **No pills** except the small chat suggestion chips (30px, radius 15px).
+> - Sections are separated by 1px hairlines and whitespace, not by rounded cards with shadows. No drop shadows. No dashed boxes (except "add your own" chips).
+> - Content max-width ~1000px, page padding 48px/64px.
+>
+> **Navigation**: sidebar 220px, wordmark 24px high, nav items as plain 14px text (36px rows); active item = noir text + 2px bordeaux line on the left. No filled pills, no icons required. Bottom: user name, Log out, Accessibility link.
+>
+> **Language**: plain English only. Remove all French eyebrows ("le look du jour", "mon profil", "la palette", "nouveautés", "le calendrier", "ma garde-robe" …). The greeting is "Good morning/afternoon/evening, {first name}". Theme options are "Match device / Light / Dark".
+>
+> **Home** (`01-home.png`): date + weather line (if no weather, date only); h1 greeting; counts on the right; Today's look = row of 3:4 garment frames with captions + Adèle note on the right (avatar 40px, "Adèle / AI stylist", italic serif suggestion, "Wear today" + "Show another look"); two columns "Add a piece" / "Ask Adèle" (underline input + 3 suggestion links); "Your colours" = one 6px stacked bar with a dot legend (real wardrobe colours, muted swatches, not saturated UI blue/pink); "Recently added" row. Hide any section without data.
+>
+> **Wardrobe** (`02-wardrobe.png`): h1 + counts; underline search, "Filter" (secondary), "Add a piece" (primary); category tabs as text with underline on the active tab and counts; 4-column grid of 3:4 frames; heart icon top-right; "To review" small label top-left; name + category under the image; ⋯ menu for Edit/Delete. No metadata tables on cards.
+>
+> **Adèle chat** (`12-chat.png`) must feel like a real chat:
+> - Header: avatar 36px, "Adèle", "AI stylist · knows your N pieces", "New chat" link.
+> - Messages: Adèle on the left with avatar + name + time; user on the right in a noir bubble (white text). `role="log" aria-live="polite"`.
+> - Outfit suggestions render inline as a card: title (occasion), garment frames from the user's wardrobe, actions "Save outfit" (primary), "Add to calendar", "Swap a piece".
+> - Typing indicator "Adèle is typing…". Suggestion chips above the composer. Composer: "＋" to attach a garment photo, input, "Send" button. Footnote: "Adèle is an AI and can make mistakes."
+> - Right rail (240px): `adele-full.jpg` (standing illustration) with caption, then the conversation history list. The empty state (no messages yet) shows the same layout with Adèle's greeting as the first message and 4 starter suggestions.
+>
+> **Profile** (`11-profile.png`): compact header; sections in a 2-column layout (title + one-line explanation on the left, fields on the right), separated by hairlines: "Personal details", "Style preferences", "Appearance", "Account".
+> - **Style preferences**: explanation "Adèle uses these when she suggests outfits. Choose as many as you like, or add your own." Group "Colours you like to wear": a full list of ~18 colours as square chips with a colour dot; selected = 1px noir border + bold + ✓, `aria-pressed`. A dashed "add your own" chip lets the user type any colour name and add it. Group "Styles that feel like you": ~10 styles + "+ Add your own". "More options" reveals brands and occasions, also with add-your-own. One "Save preferences" button.
+> - Custom values must persist: check the backend profile/preferences schema; if it only accepts a fixed enum, extend it to accept user-defined strings (trimmed, max 40 chars, max 30 per list, deduplicated case-insensitively), with an Alembic migration if needed and a backend test.
+>
+> **Adèle images**: `adele-avatar.jpg` only as the small circular avatar; `adele-full.jpg` for the chat rail, onboarding and large empty states; `adele-portrait.jpg` where a medium square image is needed.
+>
+> **Accessibility** (unchanged target WCAG 2.1 AA): primary controls 38–40px; every target at least 24×24px; text contrast ≥ 4.5:1; visible focus; colour never the only signal (selected chips also get ✓ and bold).
+
 ---
 
 ## 1. Brand

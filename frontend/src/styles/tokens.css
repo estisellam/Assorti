@@ -4,13 +4,13 @@
 :root,
 :root[data-theme="day"] {
   color-scheme: light;
-  --color-bg: #FAF6F1;
-  --color-surface: #FFFDFA;
-  --color-tile: #EFE9E3;
-  --color-line: #EADFD8;
-  --color-text: #2A2224;
-  --color-text-2: #4A3F42;
-  --color-muted: #6E6265;
+  --color-bg: #FAF7F3;
+  --color-surface: #FFFFFF;
+  --color-tile: #F1ECE6;
+  --color-line: #E8E2DA;
+  --color-text: #1F1A1C;
+  --color-text-2: #4A4245;
+  --color-muted: #6F6668;
   --color-accent: #6E2637;
   --color-accent-hover: #4F1A27;
   --color-button-bg: #6E2637;
@@ -26,21 +26,27 @@
   --color-input-line: #8C7D7F;
   --color-focus: #6E2637;
 
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Jost", system-ui, sans-serif;
+
+  --radius-card: 2px;
+  --radius-pill: 999px;
+  --radius-frame: 2px;
+  --radius-thumb: 2px;
+  --control-h: 38px;
+  --input-h: 40px;
+  --radius-control: 2px;
+  --fs-body: 14px;
+  --fs-small: 12px;
+  --fs-h1: 34px;
+  --fs-h2: 22px;
+  --motion-fast: 180ms;
+
   /* Not in DESIGN_SPEC.md §3's palette, but needed for form/status states;
      same System/Day/Evening pattern as the rest of this file. */
   --color-error: #A3293B;
   --color-warning: #8A5A1E;
   --color-disabled: #B9ACA8;
-
-  --font-display: "Cormorant Garamond", Georgia, serif;
-  --font-ui: "Jost", system-ui, sans-serif;
-
-  --radius-card: 24px;
-  --radius-pill: 999px;
-  --radius-frame: 6px;
-  --radius-thumb: 3px;
-  --tap-min: 44px;
-  --motion-fast: 180ms;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -48,7 +54,7 @@
     color-scheme: dark;
     --color-bg: #1E1719;
     --color-surface: #2A2124;
-    --color-tile: #EFE9E3;
+    --color-tile: #F1ECE6;
     --color-line: #3D3034;
     --color-text: #F3EAE4;
     --color-text-2: #E0D4D0;
@@ -76,7 +82,7 @@
   color-scheme: dark;
   --color-bg: #1E1719;
   --color-surface: #2A2124;
-  --color-tile: #EFE9E3;
+  --color-tile: #F1ECE6;
   --color-line: #3D3034;
   --color-text: #F3EAE4;
   --color-text-2: #E0D4D0;

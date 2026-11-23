@@ -27,25 +27,33 @@
   --color-button-primary-disabled: var(--color-disabled);
   --color-button-secondary: var(--color-chip);
   --color-button-secondary-pressed: var(--color-chip-line);
+  /* REVISION 3 ("quiet luxury"): no drop shadows anywhere — defining these as
+     `none` here (rather than hunting every var(--shadow-soft)/--shadow-strong
+     usage) is what makes "no shadows" app-wide in one place. */
   --color-shadow: color-mix(in srgb, var(--color-text) 18%, transparent);
+  --shadow-soft: none;
+  --shadow-strong: none;
 
-  --shadow-soft: 0 10px 28px color-mix(in srgb, var(--color-text) 7%, transparent);
-  --shadow-strong: 0 20px 48px color-mix(in srgb, var(--color-text) 14%, transparent);
-
-  --radius-control: var(--radius-pill);
-  --radius-toast: 16px;
+  /* --radius-control is defined directly in tokens.css now (2px); no alias
+     here. --radius-pill (999px) stays reserved for the one exception
+     REVISION 3 allows: the chat suggestion chips. */
+  --radius-toast: var(--radius-control);
   --radius-empty: var(--radius-card);
 
   --font-sans: var(--font-ui), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", sans-serif;
 
+  /* REVISION 3 scale: body 14px, small 12-13px, h1 30-34px, h2 22px (18px in
+     side rails). Legacy font-size-* names kept so existing components that
+     reference them shrink automatically; --font-size-lg/xl/xxl/display were
+     used for headings that are now capped at --fs-h1/--fs-h2. */
   --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-md: 1rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.25rem;
-  --font-size-xxl: 1.5rem;
-  --font-size-display: 1.75rem;
+  --font-size-sm: var(--fs-body);
+  --font-size-md: var(--fs-body);
+  --font-size-lg: 1rem;
+  --font-size-xl: 1.125rem;
+  --font-size-xxl: calc(var(--fs-h2) / 16 * 1rem);
+  --font-size-display: calc(var(--fs-h1) / 16 * 1rem);
   --line-height-tight: 1.3;
   --line-height-base: 1.5;
 
@@ -55,11 +63,12 @@
   --space-lg: 24px;
   --space-xl: 32px;
 
-  --control-height: 48px;
-  --control-height-lg: 52px;
+  --control-height: var(--control-h);
+  --control-height-lg: var(--input-h);
+  --tap-min: 32px;
 
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --sidebar-width: 244px;
+  --sidebar-width: 220px;
 
   font-family: var(--font-sans);
   color: var(--color-text);
@@ -78,6 +87,7 @@ body {
   min-height: 100vh;
   margin: 0;
   background: var(--color-bg);
+  font-size: var(--fs-body);
   font-feature-settings: "kern";
   text-rendering: geometricPrecision;
 }
