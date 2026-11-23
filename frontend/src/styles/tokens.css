@@ -1,0 +1,101 @@
+/* Assortie design tokens — copy into the web app's styles and import once at the root.
+   Source of truth: docs/design/DESIGN_SPEC.md */
+
+:root,
+:root[data-theme="day"] {
+  color-scheme: light;
+  --color-bg: #FAF6F1;
+  --color-surface: #FFFDFA;
+  --color-tile: #F2E4DF;
+  --color-line: #EADFD8;
+  --color-text: #2A2224;
+  --color-text-2: #4A3F42;
+  --color-muted: #6E6265;
+  --color-accent: #6E2637;
+  --color-accent-hover: #4F1A27;
+  --color-button-bg: #6E2637;
+  --color-on-accent: #FFFDFA;
+  --color-nav-active: #F2E4DF;
+  --color-olive: #4F5A2A;
+  --color-on-olive: #FFFDFA;
+  --color-olive-tint: #E9ECDA;
+  --color-olive-deco: #7A8546;
+  --color-rose: #B8646C;
+  --color-chip: #FBF4F1;
+  --color-chip-line: #E3D3CC;
+  --color-input-line: #8C7D7F;
+  --color-focus: #6E2637;
+
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-ui: "Jost", system-ui, sans-serif;
+
+  --radius-card: 24px;
+  --radius-pill: 999px;
+  --radius-arch: 999px 999px 16px 16px;
+  --tap-min: 44px;
+  --motion-fast: 180ms;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) {
+    color-scheme: dark;
+    --color-bg: #1E1719;
+    --color-surface: #2A2124;
+    --color-tile: #F2E4DF;
+    --color-line: #3D3034;
+    --color-text: #F3EAE4;
+    --color-text-2: #E0D4D0;
+    --color-muted: #BFB1AE;
+    --color-accent: #E3A1A6;
+    --color-accent-hover: #F0C3C6;
+    --color-button-bg: #8C3247;
+    --color-on-accent: #F3EAE4;
+    --color-nav-active: #3A2C30;
+    --color-olive: #4F5A2A;
+    --color-on-olive: #F3EAE4;
+    --color-olive-tint: #2C3122;
+    --color-rose: #E3A1A6;
+    --color-chip: #33282B;
+    --color-chip-line: #4A3B3F;
+    --color-input-line: #7A6A6D;
+    --color-focus: #E3A1A6;
+  }
+}
+
+:root[data-theme="evening"] {
+  color-scheme: dark;
+  --color-bg: #1E1719;
+  --color-surface: #2A2124;
+  --color-tile: #F2E4DF;
+  --color-line: #3D3034;
+  --color-text: #F3EAE4;
+  --color-text-2: #E0D4D0;
+  --color-muted: #BFB1AE;
+  --color-accent: #E3A1A6;
+  --color-accent-hover: #F0C3C6;
+  --color-button-bg: #8C3247;
+  --color-on-accent: #F3EAE4;
+  --color-nav-active: #3A2C30;
+  --color-olive: #4F5A2A;
+  --color-on-olive: #F3EAE4;
+  --color-olive-tint: #2C3122;
+  --color-rose: #E3A1A6;
+  --color-chip: #33282B;
+  --color-chip-line: #4A3B3F;
+  --color-input-line: #7A6A6D;
+  --color-focus: #E3A1A6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

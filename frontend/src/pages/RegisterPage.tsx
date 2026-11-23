@@ -5,6 +5,7 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { Button } from "../components/common/Button";
 import { Card } from "../components/common/Card";
 import { Input } from "../components/common/Input";
+import { Logo } from "../components/common/Logo";
 import { useAuth } from "../contexts/AuthContext";
 import { routes } from "../routes/paths";
 import type { ApiErrorPayload } from "../types/api";
@@ -119,8 +120,8 @@ export function RegisterPage() {
   return (
     <main className={styles.page}>
       <Card className={styles.panel}>
-        <h1 className={styles.brand}>Assorté</h1>
-        <h2 className={styles.title}>Create your account</h2>
+        <Logo className={styles.brand} />
+        <h1 className={styles.title}>Create your account</h1>
         <p className={styles.subtitle}>Start curating a wardrobe that feels like you.</p>
 
         <form aria-busy={isSubmitting} className={styles.form} noValidate onSubmit={handleSubmit}>
@@ -182,6 +183,9 @@ export function RegisterPage() {
         <p className={styles.switchPrompt}>
           Already have an account? <Link to={routes.login}>Sign in</Link>
         </p>
+        <footer className={styles.footer}>
+          <Link to={routes.accessibility}>Accessibility statement</Link>
+        </footer>
       </Card>
     </main>
   );

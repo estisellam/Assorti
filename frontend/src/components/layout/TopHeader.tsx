@@ -21,10 +21,10 @@ export function TopHeader({ displayName }: TopHeaderProps) {
     <header className={styles.header}>
       <div>
         <p className={styles.eyebrow}>Welcome back,</p>
-        <h2 className={styles.title}>
+        <h1 className={styles.title}>
           {getFirstName(displayName)}
           <Sparkle aria-hidden="true" className={styles.spark} size={34} />
-        </h2>
+        </h1>
       </div>
       <div className={styles.actions}>
         <button

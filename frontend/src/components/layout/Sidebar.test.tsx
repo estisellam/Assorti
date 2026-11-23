@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { Sidebar } from "./Sidebar";
 import { useAuth } from "../../contexts/AuthContext";
+import { ThemeProvider } from "../../contexts/ThemeContext";
 
 vi.mock("../../contexts/AuthContext", () => ({ useAuth: vi.fn() }));
 
@@ -16,9 +17,11 @@ describe("Sidebar profile link", () => {
       user: { display_name: "Ada Test", avatar_url: null },
     } as unknown as ReturnType<typeof useAuth>);
     render(
-      <MemoryRouter>
-        <Sidebar />
-      </MemoryRouter>,
+      <ThemeProvider>
+        <MemoryRouter>
+          <Sidebar />
+        </MemoryRouter>
+      </ThemeProvider>,
     );
 
     expect(screen.getByRole("link", { name: "Ada Test, view profile" })).toBeTruthy();

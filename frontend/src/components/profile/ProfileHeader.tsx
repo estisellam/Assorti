@@ -47,7 +47,7 @@ export function ProfileHeader({
         </div>
         <div className={styles.badge}>
           <Sparkles aria-hidden="true" size={16} />
-          Assorté Member
+          Assortie Member
         </div>
       </div>
 

@@ -32,18 +32,29 @@ const StylistPage = lazy(() =>
     default: module.StylistPage,
   })),
 );
+const CalendarPage = lazy(() =>
+  import("../pages/CalendarPage").then((module) => ({
+    default: module.CalendarPage,
+  })),
+);
 const ProfilePage = lazy(() =>
   import("../pages/ProfilePage").then((module) => ({
     default: module.ProfilePage,
   })),
 );
+const AccessibilityPage = lazy(() =>
+  import("../pages/AccessibilityPage").then((module) => ({
+    default: module.AccessibilityPage,
+  })),
+);
 
 export function AppRoutes() {
   return (
-    <Suspense fallback={<FullPageLoader label="Preparing Assorté" />}>
+    <Suspense fallback={<FullPageLoader label="Preparing Assortie" />}>
       <Routes>
         <Route path={routes.login} element={<LoginPage />} />
         <Route path={routes.register} element={<RegisterPage />} />
+        <Route path={routes.accessibility} element={<AccessibilityPage />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
             <Route index element={<DashboardPage />} />
@@ -56,6 +67,7 @@ export function AppRoutes() {
             <Route path="outfits/:id" element={<OutfitsPage />} />
             <Route path="outfits/:id/edit" element={<OutfitsPage />} />
             <Route path="stylist" element={<StylistPage />} />
+            <Route path="calendar" element={<CalendarPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<Navigate to={routes.dashboard} replace />} />
           </Route>

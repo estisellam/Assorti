@@ -1,0 +1,162 @@
+# Assortie — Design Spec (approved direction)
+
+Status: approved by the owner on 2026-11-23. This file is the single source of truth for the web redesign.
+Mockups in `docs/design/mockups/` show layout and mood. **Where a mockup and this spec disagree, this spec wins**
+(the mockups still show a plain text logo and an older input-border colour).
+
+Scope: **web client only** (`web/`). Do not change `mobile/` or the frozen desktop app.
+
+---
+
+## 1. Brand
+
+- **Name:** Assortie (French: "matched, coordinated", feminine form). Always written `Assortie`, never "Assorti" or "Assorté" in UI text.
+- **Feeling:** Parisian, feminine, quietly luxurious. Restraint over decoration. Generous white space. No emoji in UI chrome.
+- **Voice:** warm, short, confident. Small French touches only as decorative eyebrows (e.g. *le look du jour*, *ma garde-robe*, *le calendrier*); every functional label stays in plain English.
+- **Stylist name:** Adèle.
+
+## 2. Logo (option A3 — "noir, signed in rose")
+
+Files in `web/public/brand/`:
+
+| File | Use |
+|---|---|
+| `assortie-wordmark.svg` | Header/sidebar logo, light mode. Noir name, rose arch over the i. |
+| `assortie-wordmark-evening.svg` | Same, evening mode (ivory name, light-rose arch). |
+| `assortie-app-icon.svg`, `app-icon-180/192/512.png` | PWA / apple-touch icons, web manifest. |
+| `assortie-app-icon-evening.svg` | Optional dark icon. |
+| `favicon.svg`, `favicon-32.png` | Browser tab. Uses the **solid** arch because a thin outline disappears at 16 px. |
+
+Rules:
+- The logo is an image: `<img src="/brand/assortie-wordmark.svg" alt="Assortie">` (or inline SVG with `role="img" aria-label="Assortie"`). Swap file by colour scheme (`<picture>` with `prefers-color-scheme`, plus the manual evening toggle).
+- Minimum wordmark height 24 px. Below that, use the app icon.
+- Clear space around the logo ≥ the height of the letter "o".
+- Do not recolour, stretch, add shadows, or re-type the logo in a font.
+- The circled "A" monogram placeholder in the current sidebar is replaced by the wordmark alone.
+
+## 3. Colour tokens
+
+Implement as CSS custom properties in one tokens file (e.g. `web/src/styles/tokens.css`), consumed everywhere. No hard-coded hex values in components.
+
+### Light (default)
+
+| Token | Hex | Use |
+|---|---|---|
+| `--color-bg` | `#FAF6F1` | Page background (porcelain) |
+| `--color-surface` | `#FFFDFA` | Cards, panels, inputs (paper) |
+| `--color-tile` | `#F2E4DF` | Garment arch tiles, active nav pill (rose poudré) |
+| `--color-line` | `#EADFD8` | Hairlines, card borders (decorative only) |
+| `--color-text` | `#2A2224` | Primary text (noir) |
+| `--color-text-2` | `#4A3F42` | Secondary text |
+| `--color-muted` | `#6E6265` | Captions, meta (5.4:1 on bg) |
+| `--color-accent` | `#6E2637` | Primary buttons, links, eyebrows (bordeaux) |
+| `--color-accent-hover` | `#4F1A27` | Hover/pressed |
+| `--color-on-accent` | `#FFFDFA` | Text on accent |
+| `--color-olive` | `#4F5A2A` | Selected tab/segment background, "worn" check (7.3:1 with white) |
+| `--color-olive-tint` | `#E9ECDA` | Adèle note background |
+| `--color-olive-deco` | `#7A8546` | Decorative only, never text |
+| `--color-rose` | `#B8646C` | Logo arch, small decorative accents, dashed "+ look" outline |
+| `--color-chip` | `#FBF4F1` | Chip background |
+| `--color-chip-line` | `#E3D3CC` | Chip border (chip text carries the meaning) |
+| `--color-input-line` | `#8C7D7F` | Input/control borders (3.9:1, meets WCAG 1.4.11) |
+| `--color-focus` | `#6E2637` | Focus ring |
+
+### Evening mode
+
+Activated by `prefers-color-scheme: dark` **and** a manual three-way setting (System / Day / Evening) stored per user (localStorage is fine for beta). Light is the default: research shows light backgrounds read better for most people; evening is an option, not the brand.
+
+| Token | Hex |
+|---|---|
+| `--color-bg` | `#1E1719` |
+| `--color-surface` | `#2A2124` |
+| `--color-tile` | `#F2E4DF` (unchanged so garments stay true to colour) |
+| `--color-line` | `#3D3034` |
+| `--color-text` | `#F3EAE4` |
+| `--color-text-2` | `#E0D4D0` |
+| `--color-muted` | `#BFB1AE` |
+| `--color-accent` (links, eyebrows) | `#E3A1A6` |
+| `--color-accent-hover` | `#F0C3C6` |
+| `--color-button-bg` (primary button) | `#8C3247` with text `#F3EAE4` (6.6:1) |
+| `--color-nav-active` | `#3A2C30` |
+| `--color-olive` | `#4F5A2A` with text `#F3EAE4` |
+| `--color-olive-tint` | `#2C3122` |
+| `--color-rose` | `#E3A1A6` |
+| `--color-chip` / `--color-chip-line` | `#33282B` / `#4A3B3F` |
+| `--color-input-line` | `#7A6A6D` |
+
+In light mode the primary button uses `--color-accent`; in evening mode it uses `--color-button-bg`. Define a `--color-button-bg` token in both modes to keep components simple.
+
+## 4. Typography
+
+Self-host fonts (privacy, no Google requests): `@fontsource/cormorant-garamond` and `@fontsource/jost` (both OFL).
+
+| Role | Font | Size / weight |
+|---|---|---|
+| Page title (h1) | Cormorant Garamond 500 | 44 px desktop, 32–36 px phone, line-height 1.05 |
+| Section title (h2) | Cormorant Garamond 500 | 26–30 px |
+| Eyebrow (French, decorative) | Cormorant Garamond italic 500 | 16–18 px, `--color-accent` |
+| Body / UI | Jost 400 | 15–16 px, line-height 1.5–1.6 |
+| Labels, buttons | Jost 500 | 14–15 px |
+| Captions | Jost 400 | 12–13 px, `--color-muted` (never below 12 px) |
+
+Cormorant is a display face: never use it below 16 px.
+
+## 5. Shape, spacing, components
+
+- **Arch tile** (signature): garment images sit in tiles with `border-radius: 999px 999px 16px 16px` (top fully rounded), `--color-tile` background. Same shape at every size (cards, calendar thumbnails, look tiles).
+- Card radius 22–24 px; inputs and buttons fully rounded (999 px). Spacing scale 4/8/12/16/20/24/32/40/56.
+- **Buttons:** primary (accent fill), secondary (surface + `--color-input-line` border), text link. Min height 44 px.
+- **Chips / filters:** pill, 44 px tall hit area; selected = olive fill + on-olive text, with `aria-pressed="true"`.
+- **Category tabs:** selected tab olive.
+- **Adèle note:** olive-tint panel, eyebrow "Adèle" in italic serif.
+- **Nav:** desktop left sidebar (Home, Wardrobe, Outfits, Calendar, Adèle; profile at the bottom; active item = tile-coloured pill with `aria-current="page"`). Phone bottom bar: Home, Wardrobe, camera button (centre, accent, "Add a piece from a photo"), Calendar, Adèle.
+- Icons: 1.5 px stroke line icons, 18–22 px, `aria-hidden="true"` when next to a text label.
+- Motion: subtle (150–250 ms ease); everything respects `prefers-reduced-motion: reduce`.
+- **No flat-lay** collage for the daily look: show looks as a row/grid of arch tiles.
+
+## 6. Screens (see mockups)
+
+1. **Home** (`01-home`, `05-phone-home`): greeting "Bonjour, {first name}" with date and weather; *le look du jour* with arch tiles, Adèle note, "Wear today" / "Another idea"; Add a piece card with privacy microcopy; pieces to review; Ask Adèle; colour palette of the wardrobe; recently added.
+2. **Wardrobe** (`02-wardrobe`): search, Filter, sort; category tabs; "Dress for" occasion chips; grid of arch cards with favourite (heart) button and "To review" badge.
+3. **Calendar** (`03-calendar`, `06-phone-calendar`): see section 8.
+4. **First visit / empty wardrobe** (`08-phone-first-visit`): 3 steps, "Photograph your first piece", photo tip, privacy note.
+5. **Evening mode** (`04-home-evening`, `07-phone-evening`).
+
+## 7. User photos (backgrounds)
+
+Phone photos often have messy backgrounds. Requirements:
+- After upload, remove the background **locally on our server** (no third-party API): e.g. `rembg` (MIT) with a small model (`u2netp` or `isnet-general-use`), run off the request thread.
+- Keep **both** the original and the cleaned PNG. Show the cleaned version on the arch tile by default; provide a per-item toggle "Show original photo".
+- If removal fails or the result is poor (e.g. almost empty mask), fall back to the original image centre-cropped to the tile ratio, and flag nothing scary to the user.
+- Never send user photos anywhere else. Update the privacy microcopy accordingly.
+
+## 8. Calendar (new feature)
+
+Purpose: plan looks for days and events, and remember what was worn.
+- **Month view** (desktop default) and **week strip** (phone default). Week starts on Sunday (Israel). Today has a filled bordeaux circle; selected day a 2 px bordeaux border.
+- Each day can hold: zero or more **events** (title, optional time and place) and at most one **look** (ordered list of wardrobe items), with state `planned` or `worn`.
+- Day cell shows: date, first event title (ellipsis), up to 3 arch thumbnails of the look; ✓ in olive when worn; a dashed rose "+ look" pill when the day has an event but no look.
+- **Day panel** (desktop right side / phone card): weekday + date eyebrow, event title, time and place, weather if available, the look as arch tiles, Adèle suggestion, actions "Change look" and contextual Adèle action, list "Coming up without a look" with "Ask Adèle".
+- Actions: "Plan a look" (pick a date, then choose items or a saved outfit, or ask Adèle); mark as worn; remove.
+- Monthly insight line: looks worn this month, most-worn piece, pieces not yet worn.
+- **External calendar sync** ("Connect your calendar") is **out of scope for the beta**: hide the button or show it disabled with "Coming soon". Manual events only.
+- Accessibility: month grid as a real `<table>` with a visually hidden caption and `<th scope="col">` weekday headers; each day is a `<button>` whose `aria-label` reads e.g. "Thursday 26 November, Anniversary dinner, look planned"; selected day `aria-pressed="true"`; arrow-key navigation between days; prev/next month buttons with labels.
+
+## 9. Accessibility (target WCAG 2.1 AA, Israeli IS 5568)
+
+- Contrast: text ≥ 4.5:1 (large text ≥ 3:1); control borders and focus indicators ≥ 3:1. The tokens above already comply; do not introduce new colours without checking.
+- Visible focus on every interactive element: `outline: 2px solid var(--color-focus); outline-offset: 2px` (in evening mode use `--color-accent`).
+- Touch targets ≥ 44 × 44 px.
+- Colour is never the only signal (selected chips also change weight/fill and set `aria-pressed`; worn days have a ✓ icon plus label text).
+- One `<h1>` per page, logical heading order, landmarks (`header`, `nav`, `main`, `aside`), skip link "Skip to content".
+- All images have alt text (garment name); decorative SVGs `aria-hidden="true"`.
+- Forms: visible labels, errors in text linked with `aria-describedby`.
+- Respect `prefers-reduced-motion`; no auto-playing motion.
+- No accessibility overlay widgets.
+- Add an **Accessibility statement** page (route `/accessibility`, linked in the footer and the sidebar) containing: conformance target (WCAG 2.1 AA / IS 5568), what was checked, known limitations, date of last review, and an accessibility contact (placeholder email `accessibility@example.com` for the owner to replace; do not invent a real person).
+
+## 10. Small fixes to include
+
+- **Birth date:** the profile field must be optional and empty by default (no pre-filled date). Use a friendly picker: three selects (day, month, year) or a native date input with clear label "Birth date (optional)" and a "Clear" action.
+- **Account ID:** remove any visible internal account/user ID from the UI.
+- Replace every remaining "Assorti"/"Assorté" string in the web UI and `<title>` with "Assortie".

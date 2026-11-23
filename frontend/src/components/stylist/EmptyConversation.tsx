@@ -25,7 +25,7 @@ export function EmptyConversation({ onPrompt }: EmptyConversationProps) {
       </div>
       <h2>Your personal stylist is ready</h2>
       <p>
-        Ask for a mood, an occasion, a season, or a specific piece. Assorté will
+        Ask for a mood, an occasion, a season, or a specific piece. Assortie will
         shape the edit around what is already in your wardrobe.
       </p>
       <div className={styles.prompts} aria-label="Suggested prompts">

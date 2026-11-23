@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   ChevronRight,
   Home,
   LogOut,
@@ -11,24 +12,26 @@ import { NavLink } from "react-router-dom";
 import { useAuth } from "../../contexts/AuthContext";
 import { routes } from "../../routes/paths";
 import { resolveMediaUrl } from "../../utils/imageUrl";
+import { Logo } from "../common/Logo";
 import styles from "./Sidebar.module.css";
 
 const navItems = [
-  { label: "Overview", path: routes.dashboard, icon: Home },
+  { label: "Home", path: routes.dashboard, icon: Home },
   { label: "Wardrobe", path: routes.wardrobe, icon: Shirt },
   { label: "Outfits", path: routes.outfits, icon: Sparkles },
-  { label: "AI Stylist", path: routes.stylist, icon: MessageCircleHeart },
+  { label: "Calendar", path: routes.calendar, icon: CalendarDays },
+  { label: "Adèle", path: routes.stylist, icon: MessageCircleHeart },
 ];
 
 export function Sidebar() {
   const { logout, user } = useAuth();
-  const displayName = user?.display_name ?? "Assorté";
+  const displayName = user?.display_name ?? "Assortie";
   const initial = displayName.charAt(0).toUpperCase();
   const avatarUrl = resolveMediaUrl(user?.avatar_url ?? null);
 
   return (
     <aside className={styles.sidebar} aria-label="Primary navigation">
-      <h1 className={styles.brand}>Assorté</h1>
+      <Logo className={styles.brand} />
 
       <nav className={styles.nav}>
         {navItems.map((item) => {
@@ -78,6 +81,10 @@ export function Sidebar() {
           <LogOut aria-hidden="true" size={18} />
           <span>Log out</span>
         </button>
+
+        <NavLink className={styles.footerLink} to={routes.accessibility}>
+          Accessibility statement
+        </NavLink>
       </div>
     </aside>
   );

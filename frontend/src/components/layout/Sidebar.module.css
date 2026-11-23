@@ -4,21 +4,15 @@
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: 88px 18px 26px 0;
-  background:
-    linear-gradient(180deg, rgba(15, 15, 16, 0.84), rgba(15, 15, 16, 0.64)),
-    rgba(0, 0, 0, 0.28);
+  padding: 48px 18px 26px 0;
+  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
   backdrop-filter: blur(16px);
 }
 
 .brand {
+  display: block;
+  height: 32px;
   margin: 0 24px 60px;
-  color: var(--color-blush);
-  font-family: var(--font-display);
-  font-size: clamp(1.8rem, 2.4vw, 2.45rem);
-  font-weight: 400;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
 }
 
 .nav {
@@ -30,46 +24,36 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 24px;
-  min-height: 60px;
-  padding: 0 22px 0 34px;
+  gap: 18px;
+  min-height: var(--tap-min, 44px);
+  padding: 12px 22px 12px 34px;
+  margin-right: 12px;
   border: 1px solid transparent;
-  border-radius: 0 var(--radius-card) var(--radius-card) 0;
-  color: var(--color-text);
-  font-size: 0.9rem;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+  border-radius: var(--radius-pill);
+  color: var(--color-text-2);
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  letter-spacing: 0.01em;
   transition:
     background 180ms var(--ease-standard),
     color 180ms var(--ease-standard),
-    border-color 180ms var(--ease-standard),
     transform 180ms var(--ease-standard);
 }
 
 .navLink svg {
-  color: var(--color-olive-soft);
+  color: var(--color-olive-deco);
   stroke-width: 1.5;
 }
 
 .navLink:hover {
-  background: rgba(255, 255, 255, 0.035);
-  border-color: var(--color-border);
+  background: color-mix(in srgb, var(--color-tile) 55%, transparent);
   transform: translateX(2px);
 }
 
 .navLinkActive {
-  background: rgba(122, 132, 98, 0.11);
-  border-color: rgba(122, 132, 98, 0.2);
-  color: var(--color-blush);
-}
-
-.navLinkActive::before {
-  position: absolute;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  content: "";
-  background: var(--color-olive);
+  background: var(--color-nav-active);
+  color: var(--color-text);
+  font-weight: 500;
 }
 
 .footer {
@@ -167,6 +151,14 @@
   outline-offset: 3px;
 }
 
+.footerLink {
+  display: block;
+  padding: 0 4px;
+  color: var(--color-muted);
+  font-size: 0.76rem;
+  text-decoration: underline;
+}
+
 @media (max-width: 1080px) {
   .sidebar {
     position: static;
@@ -180,13 +172,14 @@
   }
 
   .nav {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
   .navLink {
     justify-content: center;
-    min-height: 48px;
+    min-height: var(--tap-min, 44px);
     padding: 0 10px;
+    margin-right: 0;
     border-radius: var(--radius-card);
     font-size: 0;
   }
@@ -195,8 +188,15 @@
     transform: translateY(-1px);
   }
 
-  .navLinkActive::before,
   .footer {
+    display: none;
+  }
+}
+
+/* Below 640px the sidebar's own nav is replaced by the fixed BottomNav
+   (see BottomNav.tsx); this sidebar shell still renders the header region. */
+@media (max-width: 640px) {
+  .nav {
     display: none;
   }
 }

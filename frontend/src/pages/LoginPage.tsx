@@ -5,6 +5,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../components/common/Button";
 import { Card } from "../components/common/Card";
 import { Input } from "../components/common/Input";
+import { Logo } from "../components/common/Logo";
 import { useAuth } from "../contexts/AuthContext";
 import { routes } from "../routes/paths";
 import styles from "./LoginPage.module.css";
@@ -60,8 +61,8 @@ export function LoginPage() {
   return (
     <main className={styles.page}>
       <Card className={styles.panel}>
-        <h1 className={styles.brand}>Assorté</h1>
-        <h2 className={styles.title}>Welcome back</h2>
+        <Logo className={styles.brand} />
+        <h1 className={styles.title}>Welcome back</h1>
         <p className={styles.subtitle}>Sign in to curate your wardrobe.</p>
 
         <form
@@ -102,6 +103,9 @@ export function LoginPage() {
         <p className={styles.switchPrompt}>
           Don&apos;t have an account? <Link to={routes.register}>Create one</Link>
         </p>
+        <footer className={styles.footer}>
+          <Link to={routes.accessibility}>Accessibility statement</Link>
+        </footer>
       </Card>
     </main>
   );

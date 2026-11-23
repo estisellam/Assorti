@@ -25,3 +25,9 @@
     border-left: 0;
   }
 }
+
+@media (max-width: 640px) {
+  .main {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  }
+}

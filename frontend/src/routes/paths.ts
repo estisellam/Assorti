@@ -12,4 +12,5 @@ export const routes = {
   inspiration: "/inspiration",
   settings: "/settings",
   profile: "/profile",
+  accessibility: "/accessibility",
 } as const;

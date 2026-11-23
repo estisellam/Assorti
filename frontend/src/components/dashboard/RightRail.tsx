@@ -4,7 +4,6 @@ import { useNavigate } from "react-router-dom";
 import { Card } from "../common/Card";
 import { Select } from "../common/Select";
 import { routes } from "../../routes/paths";
-import { WomanOutline } from "./WomanOutline";
 import styles from "./RightRail.module.css";
 
 export interface DashboardFiltersState {
@@ -68,18 +67,15 @@ export function RightRail({ filters, onChange, onClear }: RightRailProps) {
   return (
     <aside className={styles.rail} aria-label="Dashboard side panel">
       <Card className={styles.quote}>
-        <WomanOutline />
+        <p className={styles.quoteEyebrow}>Adèle</p>
         <p className={styles.quoteText}>
-          <span>Simplicity</span>
-          <br />
-          is the keynote of all true elegance.
+          <span>Simplicity</span> is the keynote of all true elegance.
         </p>
-        <div className={styles.quoteLine} />
       </Card>
 
       <Card className={styles.filterCard} id="dashboard-filters">
         <div className={styles.filterHeader}>
-          <h3 className={styles.filterTitle}>Filters</h3>
+          <h2 className={styles.filterTitle}>Filters</h2>
           <button
             aria-label="Clear dashboard filters"
             className={styles.clearButton}
@@ -166,10 +162,10 @@ export function RightRail({ filters, onChange, onClear }: RightRailProps) {
 
       <Card className={styles.calendar}>
         <div className={styles.calendarHeader}>
-          <h3 className={styles.calendarTitle}>Upcoming</h3>
+          <h2 className={styles.calendarTitle}>Upcoming</h2>
           <button
             className={styles.calendarAction}
-            onClick={() => navigate(routes.dashboard)}
+            onClick={() => navigate(routes.calendar)}
             type="button"
           >
             <CalendarDays aria-hidden="true" size={15} />

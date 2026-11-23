@@ -1,11 +1,66 @@
-:root {
-  color-scheme: dark;
+@import "./tokens.css";
 
-  /* Typography — aligned with mobile/src/theme/typography.ts (Rubik family, same size scale). */
-  --font-sans:
-    "Rubik", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    sans-serif;
-  --font-display: Georgia, "Times New Roman", serif;
+/* App wiring on top of the Assortie design tokens (./tokens.css, source of truth:
+   docs/design/DESIGN_SPEC.md). Two kinds of additions live here:
+   1. A handful of tokens the spec doesn't define (error/warning/disabled) — same
+      three-selector pattern as tokens.css so they track System/Day/Evening correctly.
+   2. Compatibility aliases from this codebase's pre-existing variable names (e.g.
+      --color-blush, --color-border) onto the new tokens, so every component built
+      during 3.5a/3.5b-1 re-skins to the approved palette without a per-file rewrite. */
+
+:root,
+:root[data-theme="day"] {
+  --color-error: #a3293b;
+  --color-warning: #8a5a1e;
+  --color-disabled: #b9aca8;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) {
+    --color-error: #e8a5a5;
+    --color-warning: #d9a96b;
+    --color-disabled: #4a3b3f;
+  }
+}
+
+:root[data-theme="evening"] {
+  --color-error: #e8a5a5;
+  --color-warning: #d9a96b;
+  --color-disabled: #4a3b3f;
+}
+
+:root {
+  /* Legacy name -> token alias (always resolves through the active theme above). */
+  --color-background: var(--color-bg);
+  --color-surface-light: var(--color-chip);
+  --color-elevated: var(--color-surface);
+  --color-panel: color-mix(in srgb, var(--color-surface) 70%, transparent);
+  --color-panel-strong: color-mix(in srgb, var(--color-surface) 90%, transparent);
+  --color-card-background: var(--color-surface);
+  --color-input-background: var(--color-surface);
+  --color-border: var(--color-line);
+  --color-border-strong: var(--color-input-line);
+  --color-soft: var(--color-muted);
+  --color-blush: var(--color-accent);
+  --color-blush-strong: var(--color-accent-hover);
+  --color-success: var(--color-olive);
+  --color-olive-soft: var(--color-olive);
+  --color-button-primary-pressed: var(--color-accent-hover);
+  --color-button-primary-disabled: var(--color-disabled);
+  --color-button-secondary: var(--color-chip);
+  --color-button-secondary-pressed: var(--color-chip-line);
+  --color-shadow: rgba(32, 24, 26, 0.18);
+
+  --shadow-soft: 0 16px 48px var(--color-shadow);
+  --shadow-strong: 0 26px 70px var(--color-shadow);
+
+  --radius-control: var(--radius-pill);
+  --radius-toast: 16px;
+  --radius-empty: var(--radius-card);
+
+  --font-sans: var(--font-ui), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", sans-serif;
+
   --font-size-xs: 0.75rem;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
@@ -16,63 +71,20 @@
   --line-height-tight: 1.3;
   --line-height-base: 1.5;
 
-  font-family: var(--font-sans);
-  background: #0f0f10;
-  color: #f8f8f8;
-
-  /* Colors — aligned with mobile/src/theme/colors.ts ("Nocturne Atelier" palette). */
-  --color-background: #0f0f10;
-  --color-surface: #171717;
-  --color-surface-light: #242424;
-  --color-elevated: #1c1c1e;
-  --color-panel: rgba(255, 255, 255, 0.04);
-  --color-panel-strong: rgba(255, 255, 255, 0.08);
-  --color-card-background: rgba(255, 255, 255, 0.03);
-  --color-input-background: rgba(255, 255, 255, 0.035);
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.12);
-  --color-text: #ffffff;
-  --color-muted: #b9b9b9;
-  --color-soft: rgba(248, 248, 248, 0.46);
-  --color-disabled: #767676;
-  --color-blush: #e9c9cf;
-  --color-blush-strong: #f0d7dc;
-  --color-olive: #7a8462;
-  --color-olive-soft: #a7b08a;
-  --color-success: #7a8462;
-  --color-error: #c95c5c;
-  --color-warning: #c4a574;
-  --color-shadow: rgba(0, 0, 0, 0.44);
-
-  /* Button state colors, matching mobile's theme.colors.button.* */
-  --color-button-primary-pressed: #d4b0b8;
-  --color-button-primary-disabled: #5c4a4e;
-  --color-button-secondary: #242424;
-  --color-button-secondary-pressed: #2e2e2e;
-
-  --shadow-soft: 0 22px 70px rgba(0, 0, 0, 0.24);
-  --shadow-strong: 0 34px 100px rgba(0, 0, 0, 0.5);
-
-  /* Radii — aligned with mobile/src/theme/spacing.ts's `radius` scale. */
-  --radius-card: 18px;
-  --radius-control: 8px;
-  --radius-toast: 12px;
-  --radius-empty: 20px;
-  --radius-pill: 24px;
-
-  /* Spacing scale, matching mobile/src/theme/spacing.ts's `spacing` scale. */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
   --space-lg: 24px;
   --space-xl: 32px;
 
-  /* Touch targets, matching mobile/src/theme/spacing.ts's `sizing` scale. */
   --control-height: 48px;
   --control-height-lg: 52px;
 
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sidebar-width: 244px;
+
+  font-family: var(--font-sans);
+  color: var(--color-text);
 }
 
 * {
@@ -80,7 +92,7 @@
 }
 
 html {
-  background: var(--color-background);
+  background: var(--color-bg);
 }
 
 body {
@@ -88,9 +100,17 @@ body {
   min-height: 100vh;
   margin: 0;
   background:
-    radial-gradient(circle at 55% 16%, rgba(233, 201, 207, 0.08), transparent 28%),
-    radial-gradient(circle at 86% 12%, rgba(122, 132, 98, 0.07), transparent 24%),
-    linear-gradient(135deg, #0f0f10 0%, #171717 48%, #0f0f10 100%);
+    radial-gradient(
+      circle at 55% 16%,
+      color-mix(in srgb, var(--color-rose) 10%, transparent),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 86% 12%,
+      color-mix(in srgb, var(--color-olive) 8%, transparent),
+      transparent 24%
+    ),
+    var(--color-bg);
   font-feature-settings: "kern";
   text-rendering: geometricPrecision;
 }
@@ -114,15 +134,6 @@ textarea {
   -webkit-tap-highlight-color: transparent;
 }
 
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible {
-  outline: 2px solid var(--color-blush);
-  outline-offset: 3px;
-}
-
 a {
   color: inherit;
   text-decoration: none;
@@ -134,13 +145,13 @@ img {
 }
 
 ::selection {
-  background: rgba(233, 201, 207, 0.28);
+  background: color-mix(in srgb, var(--color-rose) 28%, transparent);
   color: var(--color-text);
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(167, 176, 138, 0.42) rgba(255, 255, 255, 0.04);
+  scrollbar-color: color-mix(in srgb, var(--color-olive) 42%, transparent) var(--color-line);
 }
 
 *::-webkit-scrollbar {
@@ -149,25 +160,14 @@ img {
 }
 
 *::-webkit-scrollbar-track {
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--color-line);
 }
 
 *::-webkit-scrollbar-thumb {
   border: 2px solid transparent;
   border-radius: 999px;
-  background: rgba(167, 176, 138, 0.42);
+  background: color-mix(in srgb, var(--color-olive) 42%, transparent);
   background-clip: content-box;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    scroll-behavior: auto !important;
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
 }
 
 #root {
@@ -184,4 +184,21 @@ img {
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.skipLink {
+  position: absolute;
+  top: -48px;
+  left: var(--space-md);
+  z-index: 200;
+  padding: 12px 20px;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: 600;
+  transition: top 160ms var(--ease-standard);
+}
+
+.skipLink:focus {
+  top: var(--space-md);
 }
