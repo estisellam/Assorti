@@ -337,3 +337,154 @@ a photo" button needed to open the add-photo flow from any page. `AddClothingMod
 local to `WardrobePage`, not global; rather than lift it into shared state, the button just
 navigates to the existing `/wardrobe/new` route, which already opens that exact modal in its
 photo-first mode. Simpler option for a feature-equivalent result.
+
+## Phase 3.5b-2 (part 2, revision 2): design fix pass after the owner rejected the first implementation
+
+The owner reviewed the Phase 3.5b-2 (part 1) implementation and found it "dated and SaaS-like" —
+gradients and translucent dark panels left over from the old dark theme, all-caps letter-spaced
+labels everywhere, arch-shaped tiles the owner had already rejected once, a cluttered dashboard
+with filters/search/stats instead of a real home screen, and a bloated Profile page. They revised
+`docs/design/DESIGN_SPEC.md` directly (§11 "Luxury rules", mandatory) and regenerated every mockup
+to match (no arches, olive-khaki instead of olive-green, a real Adèle photo, a simple Profile). This
+entry records the implementation decisions and simplifications made while applying that revision,
+in the order the spec's 11 rules were tackled.
+
+**Scope:** `frontend/` only, per the spec's own scope line. No backend changes.
+
+**1–2. Tokens, gradients, hard-coded colours (mechanical, app-wide):**
+- `--color-error`/`--color-warning`/`--color-disabled` (not in the spec's own palette table, but
+  needed for form/status states) were previously defined in `global.css`. Moved them into
+  `styles/tokens.css` itself, since that's the one file the new CSS guard exempts from the
+  no-hex-outside-tokens rule — keeping them in `global.css` would have made the guard fail on
+  `global.css` forever.
+- Every `rgba(...)` in the app was a leftover from the old dark theme: either a true modal backdrop
+  (converted to `color-mix(in srgb, var(--color-text) NN%, transparent)` — correct in both themes,
+  since a dim scrim should always key off the current theme's "ink" colour) or a translucent "panel"
+  background meant to sit on a dark card (these needed to become a flat `var(--color-surface)` or
+  `var(--color-tile)`/`var(--color-chip)`, per "every surface must use tokens"). Getting this
+  distinction right the first time was not fully achieved — see the "evening-mode contrast
+  regressions" entry below for the follow-up fix.
+- Skeleton shimmer bars (wardrobe/outfits/profile) used an animated gradient sweep; replaced with a
+  flat `var(--color-tile)` fill and a simple opacity pulse (`1 → 0.55 → 1`), which reads as "loading"
+  just as clearly without a single gradient.
+- Primary-button gradients (`linear-gradient(135deg, blush, blush-strong)`, copy-pasted into ~10
+  component CSS files) all became the flat `var(--color-button-bg)` token, which already exists and
+  is correctly defined per theme (bordeaux in Day, a lighter rose in Evening for contrast).
+
+**3. No arches:** `WardrobeCard`, `OutfitCard`, the dashboard's old `CategoryStrip`/`RecentOutfits`
+(both since deleted in the Home rebuild), and the garment illustrations in `WardrobeEmptyState`/
+`OutfitsEmptyState` all used an asymmetric `999px 999px X X` border-radius or a literal
+`--radius-arch` token. Replaced with `var(--radius-frame)` (6px) per spec §5, and `WardrobeCard`'s
+image aspect ratio changed from 4:5 to the spec's 3:4.
+
+**4. Typography:** stripped `text-transform: uppercase` and its paired `letter-spacing` from every
+CSS file (buttons, eyebrows, section titles, form labels, small badges) — the spec's "small caps
+only for tiny metadata if ever" reads as a narrow exception, and every regenerated mockup shows
+sentence case even on badges ("To review", not "TO REVIEW"), so the simpler, consistent choice was
+sentence case everywhere, no exceptions. Converted the app's various "eyebrow" labels (page kickers,
+card eyebrows, the stylist's "Wardrobe awareness", outfit-card headers) to the spec's Cormorant
+italic treatment. Found two page titles that were literally over the "no 5rem names" line it warns
+against (`WardrobeToolbar` and `OutfitsToolbar`'s `h1` topped out at 4.6rem/5.4rem) — resized both,
+and every other page title, to `clamp(2rem, 4vw, 2.75rem)` (44px desktop, matching spec §4 exactly).
+
+**5. Adèle imagery:** new shared `AdeleAvatar` component (`adele-avatar.jpg` in a circle, decorative/
+empty `alt`) wired into the stylist chat header ("Adèle · AI stylist" eyebrow next to the
+conversation title), every assistant chat bubble (replacing a generic Sparkles icon), and the Home
+dashboard's "Adèle note" inside Today's Look. `adele-portrait.jpg` is used in the chat's empty state.
+**`adele-full.jpg` is not used yet** — per spec §6/§2 it belongs on the first-visit/empty-wardrobe
+screen (mockup `08-phone-first-visit.png`, "3 steps, photo tip, privacy note"), and that screen
+wasn't rebuilt to match that mockup's content in this pass; `WardrobeEmptyState` only got the
+mechanical token/gradient/arch cleanup from rules 1–3, not a content rebuild. Flagged as remaining
+work, not forgotten — none of the 11 numbered instructions in this revision explicitly called for a
+first-visit-screen rebuild (only Home and Profile got explicit IA-rebuild instructions), so it was
+left out of scope for this pass rather than attempted under time pressure. Also removed the orphaned
+`WomanOutline.tsx`/`.module.css` outright (unused since Phase 3.5-direction dropped it from the
+dashboard; the instruction said to remove it, not just leave it unused).
+
+**6. Home rebuild:** the dashboard's entire information architecture changed from filters/search/
+stats/category-strip to the spec's greeting → Today's Look → Add a piece/Pieces to review/Ask Adèle
+→ wardrobe colour palette → recently added, per mockup `01-home.png`. Simplifications made along the
+way, each judged the "simpler option" under the hard rules:
+- **No weather:** the spec's Home mockup shows "11° · light rain" next to the date, and Profile's
+  city field is captioned "for the weather in your daily look" — but no weather API integration
+  exists anywhere in this codebase (confirmed by grep; only AI "season" reasoning logic exists, not
+  real weather). Implementing a weather provider was out of scope for a design/CSS pass. The
+  greeting shows date only; the city field stays in Profile for infra a later phase can build on.
+- **Date shown in English, not French:** the mockup's eyebrow reads "Dimanche 22 novembre". Spec §1
+  says "every functional label stays in plain English" and reserves French for decorative eyebrows
+  like *le look du jour*; a date is informational/functional content, not decoration, so it renders
+  in English ("Sunday, November 22").
+- **"Wear today" has no persisted state:** there's no `worn`/`planned` concept on `Outfit` yet — spec
+  §8 explicitly assigns that state to the Calendar feature, which is still a placeholder page (a
+  later phase). "Wear today" shows a success toast only; it doesn't persist anything. Revisit once
+  Calendar is built and gains real worn/planned tracking.
+- **"Another idea" cycles client-side through existing outfits**, not a new AI recommendation call —
+  it increments an index into `data.recentOutfits` (already fetched). Calling the real outfit
+  recommendation engine for this button would turn a visual/IA fix pass into new AI-feature work;
+  the simpler option reuses data already on the page. The button only renders when more than one
+  outfit with items exists.
+- **"Add without a photo" opens the same `/wardrobe/new` modal as the photo button**, rather than
+  jumping straight to `AddClothingModal`'s manual sub-state — that state is local to the modal with
+  no URL/query-param hook today, and adding one for a single button felt like scope creep for this
+  pass. The user reaches the same manual-entry option with one extra click inside the modal.
+- **"Ask Adèle"'s input and suggestion chips navigate to `/stylist` with the message passed as router
+  state** (`navigate(routes.stylist, { state: { prefill: message } })`); `StylistPage` sends it once
+  on mount via `useStylist().sendMessage` and immediately clears the router state so a back/forward
+  navigation or remount can't resend it.
+- **Wardrobe colour palette swatches are data-driven, not CSS:** the palette shows each user's actual
+  garment colours (camel, black, ivory, navy...), which can't live as static CSS classes — they're
+  per-user data, not brand tokens. `components/dashboard/colorSwatches.ts` maps canonical colour
+  names to representative hexes, applied via inline `style={{background}}` in `WardrobeColorPalette`.
+  This is why the CSS guard only scans `*.css` files: colour swatches that are inherently runtime
+  data belong in JS/TS, not CSS, regardless of the guard.
+- Deleted `TopHeader`/`SearchBar`/`StatsOverview`/`CategoryStrip`/`RecentOutfits`/`QuoteBanner`/
+  `RightRail` outright rather than re-skinning them — none of their content survives in the new IA.
+  `RightRail` was also the last place in the whole app with literal hex colour values (a 16-swatch
+  colour-picker filter + a gold/silver conic-gradient swatch) — deleting it, rather than tokenizing
+  it, is what makes the CSS guard unconditionally clean; the filter itself is explicitly removed from
+  Home by spec §11.5 ("no wardrobe filters, colour pickers... on Home"), not replaced.
+
+**7. Profile rebuild:** compact header, "About you" (first/last name, city, birth date — phone and
+bio dropped from the UI), "Your style" (read-only summary + "Edit style"), "Appearance", "Account"
+(email/password/delete rows). Backend fields/endpoints are untouched; phone/bio/gender/address/
+postal_code are read back from whatever's already stored and resent unchanged on every save (same
+pattern Phase 2 already used for gender/address/postal_code — extended to phone/bio here since they
+lost their UI). Simplifications:
+- **Photo "Change"/"Remove" sit next to the avatar**, not at the header's far right as in
+  `11-profile.png`. Same control, simpler layout — no functional difference, just a different
+  position for the same two actions.
+- **Email now saves independently** via a small inline form in the Account row (the backend's
+  `update_profile` replaces the whole profile dict in one PUT, so this calls the same full-payload
+  builder as "About you", just with the email field overridden).
+- **Delete account is two clicks instead of one:** the Account row's "Delete…" link reveals the
+  existing `DeleteAccountCard` unchanged, which itself still requires its own "Delete Account" click
+  before showing the type-your-email confirmation field. Reusing the existing, already-tested
+  component outright (rather than flattening its two-step reveal into the new row) was judged safer
+  than modifying destructive-action code in a visual pass.
+
+**8–11 (wardrobe card menu, stylist contrast, outfits/login/register, sidebar logo):** no
+simplifications beyond what's described in the commit messages — these were implemented as
+instructed. The chat-bubble contrast fix (rule 9) surfaced a broader pattern during review: pairing
+the deliberately theme-constant `--color-olive` text (spec §3: used for "selected tab/segment
+background, worn check", not meant to flip) or the deliberately theme-locked-light `--color-tile`
+background (kept light "so garments stay true to colour") with the *other*, theme-flipping half of a
+text/background pair silently fails contrast in Evening mode while looking fine in Day mode. Audited
+every such pairing introduced or touched in this pass and fixed the real regressions found
+(`WardrobeCard`'s badges and ⋯ menu, `ConversationHistory`'s session rows, `OutfitPreview`'s selected
+items, `AddClothingModal`'s photo dropzone, `ProfilePhotoUploader`'s avatar fallback,
+`PiecesToReviewCard`'s count badge) — see the commit for the full list. Did **not** attempt a full
+WCAG contrast re-audit of every pre-existing olive/blush badge in the app from before this session;
+that's a larger, separate piece of work than this design-fix pass asked for.
+
+**CSS guard test implementation:** `frontend/src/styles/cssTokenGuard.test.ts` scans every `*.css`
+file (except `tokens.css`) for `gradient(`, `rgba(`, or a hex colour, using
+`import.meta.glob(..., {query: "?raw"})` to read real file contents at test time. Getting this
+working cleanly took two false starts, recorded in the commit message in full: a `node:fs`-based
+version needed `@types/node` to pass `tsc -b`, but that package's global ambient declarations broke
+an unrelated existing test by colliding with the DOM lib's timer types; `import.meta.glob` initially
+returned empty strings for every file because Vitest's default `css: false` test config stubs out
+*all* CSS imports (including `?raw` ones) unless you opt in, and opting in (`test.css: true`) broke
+a different existing test because jsdom's CSS engine doesn't reliably support this project's modern
+CSS for testing-library's accessible-name computation. Final answer: a local ambient `.d.ts` shim
+(`styles/node-fs-shim.d.ts`) typing only the few `node:fs`/`node:path` functions actually used, as
+scoped module declarations — no new dependency, no global config change, nothing to collide with.

@@ -42,10 +42,29 @@ Branch: `beta-launch`.
       account-ID small fixes. App-wide token/colour/font cleanup, but **not** yet a structural
       restyle of: Outfits, Stylist, the garment analysis/review dialog, or login/register beyond
       the logo swap. See `docs/OWNER_DECISIONS.md` ("Phase 3.5b-2 (part 1)") for scope decisions.
-    - [ ] Phase 3.5b-2, part 2 — Remaining structural restyle: Outfits, Stylist, garment
-      analysis/review dialog, login/register, and (optional, larger) the dashboard information
-      architecture rebuild (le look du jour, pieces to review, colour palette of the wardrobe)
-      described in the spec's Home mockup.
+    - [x] Phase 3.5b-2, part 2 (revision 2) — the owner rejected part 1's implementation as
+      "dated and SaaS-like" and revised `docs/design/DESIGN_SPEC.md` directly (§11 "Luxury
+      rules", mandatory) with regenerated mockups (no arches, olive-khaki, Adèle photo, simple
+      profile). Fixed, in the order given: (1) tokens synced to the revised palette/radii; (2)
+      every gradient and hard-coded rgba()/hex colour removed app-wide, plus a CSS guard test;
+      (3) every arch-shaped tile replaced with 3:4 `var(--radius-frame)` frames; (4) uppercase
+      letter-spaced labels stripped everywhere, eyebrows converted to Cormorant italic, oversized
+      page titles capped at 44px; (5) Adèle's real photos wired into the stylist chat and Home;
+      (6) Home rebuilt to the spec's information architecture (greeting, Today's Look, Add a
+      piece, pieces to review, Ask Adèle, wardrobe colour palette, recently added), replacing the
+      old filters/search/stats dashboard entirely; (7) Profile rebuilt to the compact mockup
+      (About you, Your style, Appearance, Account); (8) wardrobe card Edit/Delete moved into a
+      keyboard-accessible ⋯ menu, colour badges got a full accessible name; (9) the stylist
+      assistant bubble's dark-on-dark contrast bug fixed, plus several related Evening-mode
+      contrast regressions caught during review; (10) Outfits' empty state, Login, and Register
+      brought onto the same flat/sentence-case/token-only rules; (11) sidebar logo resized to spec.
+      Full decision log in `docs/OWNER_DECISIONS.md` ("Phase 3.5b-2 (part 2, revision 2)").
+      **Not done:** a full component-pattern restyle of Outfits/Stylist/the garment analysis
+      dialog beyond token cleanup and the specific fixes above (their layouts/components are
+      token-compliant and visually consistent, but not redesigned to new spec-specific patterns
+      the way Home and Profile were); the first-visit/empty-wardrobe screen's content still
+      doesn't match mockup `08-phone-first-visit.png`'s "3 steps" layout (`adele-full.jpg` is
+      unused). Neither was named in the owner's 11-item punch list for this pass.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
     phone/tablet/laptop widths, basic accessibility, before/after screenshots in
     docs/screenshots/ (synthetic data only).
@@ -800,3 +819,94 @@ there, and removed `web/`. Full reasoning for every decision below is in `docs/O
 7. Check keyboard navigation once: press Tab repeatedly from the top of any page — the very first
    stop should be a "Skip to content" link (visually hidden until focused), and every subsequent
    focusable element should show a visible focus ring.
+
+### Session 2 — Phase 3.5b-2 (part 2), revision 2 — 2026-11-23
+
+The owner rejected the Phase 3.5b-2 (part 1) implementation as "dated and SaaS-like" and sent a
+revised `docs/design/DESIGN_SPEC.md` (§11 "Luxury rules", mandatory) plus regenerated mockups,
+with an 11-item punch list to fix in order. Full reasoning and every simplification made along the
+way is in `docs/OWNER_DECISIONS.md` ("Phase 3.5b-2 (part 2, revision 2)"); this entry is the
+suite-results/checklist summary.
+
+**Done (seven commits, one per logical group):**
+1. Brought in the owner's already-updated design files as-is (revised spec, tokens.css, regenerated
+   mockups, Adèle brand photos); removed the unused `adele.svg` placeholder.
+2. Tokens synced to the revised palette (`#4A4B33` olive-khaki, `#EFE9E3` linen tile, `#ECEAE0`
+   olive tint, `--radius-frame`/`--radius-thumb` replacing `--radius-arch`).
+3. Removed every `gradient(`, `rgba(`, and hard-coded hex colour from `frontend/src/**/*.css`
+   outside `styles/tokens.css` — ~130 individual violations across ~35 files, fixed mechanically
+   where safe and by hand where context-dependent (true modal backdrops vs. translucent "panel"
+   backgrounds that needed to become flat surfaces).
+4. Removed every arch-shaped tile (`WardrobeCard`, `OutfitCard`, dashboard tiles, both empty-state
+   illustrations) in favour of 3:4 `var(--radius-frame)` frames.
+5. Stripped `text-transform: uppercase`/letter-spacing everywhere; converted eyebrows to Cormorant
+   italic; fixed two oversized page titles (`WardrobeToolbar`/`OutfitsToolbar` topped out at
+   4.6rem/5.4rem, now capped at the spec's 44px).
+6. Wired Adèle's real photos into the stylist chat (header, every assistant bubble, empty state).
+7. Rebuilt Home's information architecture (greeting → Today's Look → Add a piece/pieces to
+   review/Ask Adèle → wardrobe colour palette → recently added), deleting the old filters/search/
+   stats dashboard outright. Rebuilt Profile to the compact mockup (About you/Your style/
+   Appearance/Account). Moved wardrobe card Edit/Delete into a keyboard-accessible ⋯ menu and gave
+   truncated colour badges a full accessible name. Fixed the stylist assistant bubble's dark-on-dark
+   contrast bug and several related Evening-mode contrast regressions found during review. Brought
+   Outfits' empty state, Login, and Register onto the same flat/sentence-case/token rules. Resized
+   the sidebar logo to the spec's 32–36px range, left-aligned with the nav.
+8. Added the CSS guard test (`frontend/src/styles/cssTokenGuard.test.ts`) and a regression test for
+   the wardrobe card's new ⋯ menu (`WardrobeCard.test.tsx`, 4 tests).
+
+**Not done this pass** (neither was in the owner's 11-item list): a full component-pattern restyle
+of Outfits/Stylist/the garment analysis dialog beyond token cleanup and the specific named fixes;
+the first-visit/empty-wardrobe screen's content still doesn't match mockup `08-phone-first-visit`'s
+"3 steps" layout (`adele-full.jpg` is unused).
+
+**Tests added:** `cssTokenGuard.test.ts` (1 — scans every CSS file for gradients/rgba/hex outside
+tokens.css; verified it actually catches a violation before trusting it), `WardrobeCard.test.tsx`
+(4 — ⋯ menu stays closed until opened, menu items fire their callback and close the menu, Escape
+closes it, colour badge has a full aria-label), updated `ProfileForm.test.tsx`'s invalid-birth-date
+assertion for new copy.
+
+**Suite results:** frontend `npx vitest run --reporter=dot` → 22 files / 79 passed; `npx tsc -b`
+and `npm run build` clean; mobile `npx tsc --noEmit` clean (sanity check only, no mobile files
+touched); `gitleaks protect --staged` and `gitleaks detect` over the new commits found no leaks. No
+backend files changed, so the backend suite wasn't re-run. No live-server/browser verification this
+session (no browser-automation tool available) — the build, the CSS guard test, and the component
+test suite are this pass's verification; the checklist below is the owner's real visual check.
+
+**Manual test checklist for the owner (web, local dev) — compare each page against its mockup in
+`docs/design/mockups/`, in both Day and Evening mode (Profile → Appearance):**
+
+1. **Home** (`01-home.png` desktop, `05-phone-home.png` phone, `04-home-evening.png` for Evening).
+   `cd frontend && npm run dev`, log in. Check: greeting + today's date (no weather chip — not
+   implemented this pass), "Today's look" with garment frames and an Adèle note with her photo,
+   "Wear today" (shows a toast — no persisted state yet) and "Another idea" (only shown with more
+   than one outfit; cycles between them), "Add a piece" card, "pieces to review" row (hidden if
+   none), "Ask Adèle" (type a question or tap a chip — should land on the Stylist page with that
+   message already sent), "Your wardrobe in colour" (hidden if no items have a colour set), and
+   "Recently added" (hidden if the wardrobe is empty). No filters, search bar, stats row, bell, or
+   hamburger icon should appear anywhere on this page. In Evening mode, confirm the Adèle note text
+   and "Today's look" garment captions stay clearly readable (not dark-on-dark).
+2. **Wardrobe** (`02-wardrobe.png`). Cards should be flat rectangular frames (no arches). Hover or
+   tab to a card — a "⋯" button should appear near the top of the card; click or press Enter to open
+   a small menu with Edit and Delete; press Escape or click outside to close it without the old
+   always-visible Edit/Delete buttons. Hover a colour badge with a long colour name — it should
+   still announce the full name to a screen reader even where the visible text is cut off.
+3. **Adèle (Stylist)** — open a conversation and send a message. The header should show Adèle's
+   photo in a circle next to "Adèle · AI stylist" and the conversation title; her reply bubble
+   should be clearly readable text on a light tinted background in both Day and Evening (this was
+   the specific contrast bug reported — it showed dark text on a near-black bubble before this
+   pass). Start a brand-new conversation — the empty state should show Adèle's portrait photo, not
+   a generic icon.
+4. **Profile** (`11-profile.png`). Should now be a compact header (avatar, name, email, "Change
+   photo"/"Remove") followed by four cards: "About you" (first name, last name, city, birth date —
+   no phone or bio field), "Your style" (a short read-only summary with "Edit style" revealing the
+   full colour/style/season/occasion/brand chip editor), "Appearance" (System/Day/Evening), and
+   "Account" (Email/Password/Delete account rows, each with a "Change"/"Delete…" link that reveals
+   an inline form). Try changing just the email via its row — it should save without disturbing
+   anything in "About you". No account-ID, statistics, recent-activity, or "member" badge should
+   appear anywhere on the page.
+5. **Outfits** — with an empty outfits list, the empty state should be a flat card (no gradient
+   panel, no arch-shaped garment illustration) with sentence-case copy and button.
+6. **Login / Register** — the panel should be a flat opaque card (no translucent/frosted background,
+   no radial glow behind it), page title in a reasonable size, all labels/buttons in sentence case.
+7. **Sidebar** — the Assortie wordmark should sit close to the top of the sidebar (not floating in a
+   large empty block) and align with the left edge of the nav links below it.
