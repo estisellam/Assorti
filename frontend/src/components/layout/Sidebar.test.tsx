@@ -10,8 +10,8 @@ vi.mock("../../contexts/AuthContext", () => ({ useAuth: vi.fn() }));
 
 afterEach(cleanup);
 
-describe("Sidebar profile link", () => {
-  it("keeps the display name and 'View profile' as separate stacked lines", () => {
+describe("Sidebar", () => {
+  it("links the display name to the profile page with an accessible name", () => {
     vi.mocked(useAuth).mockReturnValue({
       logout: vi.fn(),
       user: { display_name: "Ada Test", avatar_url: null },
@@ -24,11 +24,9 @@ describe("Sidebar profile link", () => {
       </ThemeProvider>,
     );
 
-    expect(screen.getByRole("link", { name: "Ada Test, view profile" })).toBeTruthy();
-    expect(screen.getByText("Ada Test").parentElement).toBe(screen.getByText("View profile").parentElement);
-
-    // Regression: inline spans ran together ("…stView profile"); block elements always stack.
-    expect(screen.getByText("Ada Test").tagName).toBe("DIV");
-    expect(screen.getByText("View profile").tagName).toBe("DIV");
+    const profileLink = screen.getByRole("link", { name: "Ada Test, view profile" });
+    expect(profileLink.getAttribute("href")).toBe("/profile");
+    expect(screen.getByRole("button", { name: "Log out" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Accessibility" })).toBeTruthy();
   });
 });

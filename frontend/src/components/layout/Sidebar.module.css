@@ -3,141 +3,71 @@
   top: 0;
   display: flex;
   flex-direction: column;
+  width: var(--sidebar-width);
   height: 100vh;
-  padding: 32px 18px 26px 0;
-  background: color-mix(in srgb, var(--color-surface) 60%, transparent);
-  backdrop-filter: blur(16px);
+  padding: 32px 24px 26px;
+  border-right: 1px solid var(--color-line);
+  background: var(--color-bg);
 }
 
 .brand {
   display: block;
-  height: 34px;
-  margin: 0 34px 40px;
+  height: 24px;
+  width: auto;
+  margin: 0 0 40px;
 }
 
 .nav {
   display: grid;
-  gap: 14px;
+  gap: 2px;
 }
 
 .navLink {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 18px;
-  min-height: var(--tap-min, 44px);
-  padding: 12px 22px 12px 34px;
-  margin-right: 12px;
-  border: 1px solid transparent;
-  border-radius: var(--radius-pill);
+  min-height: 36px;
+  padding: 0 0 0 14px;
+  border-left: 2px solid transparent;
   color: var(--color-text-2);
-  font-family: var(--font-ui);
-  font-size: 0.92rem;
+  font-size: 0.875rem;
   transition:
-    background 180ms var(--ease-standard),
-    color 180ms var(--ease-standard),
-    transform 180ms var(--ease-standard);
-}
-
-.navLink svg {
-  color: var(--color-olive-deco);
-  stroke-width: 1.5;
+    border-color 180ms var(--ease-standard),
+    color 180ms var(--ease-standard);
 }
 
 .navLink:hover {
-  background: color-mix(in srgb, var(--color-tile) 55%, transparent);
-  transform: translateX(2px);
+  color: var(--color-text);
 }
 
 .navLinkActive {
-  background: var(--color-nav-active);
+  border-left-color: var(--color-accent);
   color: var(--color-text);
   font-weight: 500;
 }
 
 .footer {
   display: grid;
-  gap: 24px;
+  gap: 10px;
   margin-top: auto;
-  padding: 0 16px 0 34px;
+  padding-top: 20px;
+  border-top: 1px solid var(--color-line);
 }
 
-.divider {
-  height: 1px;
-  background: var(--color-border);
-}
-
-.profile {
-  display: grid;
-  grid-template-columns: 54px minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: 12px;
-  transition: transform 180ms var(--ease-standard);
-}
-
-.profile:hover {
-  transform: translateX(2px);
-}
-
-.avatar {
-  overflow: hidden;
-  display: grid;
-  width: 54px;
-  height: 54px;
-  place-items: center;
-  border: 1px solid var(--color-border-strong);
-  border-radius: 50%;
-  background: var(--color-panel);
-  color: var(--color-blush);
-  font-family: var(--font-display);
-  font-size: 1.4rem;
-}
-
-.avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* Name and "View profile" stack on two lines; inline spans used to run together
-   ("…stView profile") and get clipped by the grid column. */
-.profileText {
-  display: flex;
-  min-width: 0;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.profileName {
-  display: block;
+.profileLink {
   overflow: hidden;
   color: var(--color-text);
-  font-size: 0.93rem;
+  font-size: 0.875rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.profileLink {
-  display: block;
-  color: var(--color-muted);
-  font-size: 0.82rem;
-}
-
 .logoutButton {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  padding: 0 4px;
+  justify-self: start;
   border: 0;
   background: transparent;
   color: var(--color-muted);
-  font-size: 0.82rem;
-  transition: color 180ms var(--ease-standard);
-}
-
-.logoutButton svg {
-  stroke-width: 1.5;
+  font-size: 0.8125rem;
 }
 
 .logoutButton:hover {
@@ -145,45 +75,46 @@
 }
 
 .logoutButton:focus-visible {
-  outline: 2px solid var(--color-olive-soft);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
 
 .footerLink {
-  display: block;
-  padding: 0 4px;
   color: var(--color-muted);
-  font-size: 0.76rem;
+  font-size: 0.8125rem;
   text-decoration: underline;
 }
 
 @media (max-width: 1080px) {
   .sidebar {
     position: static;
+    width: 100%;
     height: auto;
-    padding: 24px 18px;
-    border-bottom: 1px solid var(--color-border);
+    padding: 20px 18px;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-line);
   }
 
   .brand {
-    margin: 0 0 24px;
+    margin: 0 0 16px;
   }
 
   .nav {
+    grid-auto-flow: column;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
   }
 
   .navLink {
     justify-content: center;
-    min-height: var(--tap-min, 44px);
-    padding: 0 10px;
-    margin-right: 0;
-    border-radius: var(--radius-card);
-    font-size: 0;
+    border-left: 0;
+    border-bottom: 2px solid transparent;
+    padding: 0;
   }
 
-  .navLink:hover {
-    transform: translateY(-1px);
+  .navLinkActive {
+    border-left-color: transparent;
+    border-bottom-color: var(--color-accent);
   }
 
   .footer {
