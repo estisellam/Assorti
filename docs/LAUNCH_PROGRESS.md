@@ -75,7 +75,9 @@ Branch: `beta-launch`.
       - [x] Item 2 — Language: every French eyebrow string removed app-wide; greeting is now
         time-of-day English ("Good morning/afternoon/evening, {name}"); theme labels are "Match
         device/Light/Dark" (values unchanged, labels only).
-      - [ ] Item 3 — Sidebar + mobile bottom bar restyle.
+      - [x] Item 3 — Sidebar rebuilt: 24px wordmark, plain-text nav rows with a 2px bordeaux
+        active-line (no icons, no pill fill), footer is just name/Log out/Accessibility.
+        AppLayout content width narrowed to ~1000px per the new scale. Bottom bar flattened.
       - [ ] Item 4 — Home rebuild to `01-home.png`.
       - [ ] Item 5 — Wardrobe rebuild to `02-wardrobe.png`.
       - [ ] Item 6 — Adèle chat rebuild to `12-chat.png` (keep existing chat logic/SSE/tests).
