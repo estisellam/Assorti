@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { AccountInformation } from "../components/profile/AccountInformation";
+import { AppearanceSettings } from "../components/profile/AppearanceSettings";
 import { ChangePasswordCard } from "../components/profile/ChangePasswordCard";
 import { DeleteAccountCard } from "../components/profile/DeleteAccountCard";
 import { ProfileCard } from "../components/profile/ProfileCard";
@@ -152,6 +153,10 @@ export function ProfilePage() {
               user={user}
               values={formValues}
             />
+          </ProfileCard>
+
+          <ProfileCard eyebrow="Appearance" title="Theme">
+            <AppearanceSettings />
           </ProfileCard>
 
           <ProfileCard eyebrow="Taste" title="Style Preferences">
