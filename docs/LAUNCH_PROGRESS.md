@@ -82,7 +82,10 @@ Branch: `beta-launch`.
         a side-by-side Adèle note), Add a piece/pieces-to-review/Ask Adèle merged into a
         two-column hairline section, wardrobe colours are one stacked bar + dot legend, and
         empty sections (colours, recently added) hide outright.
-      - [ ] Item 5 — Wardrobe rebuild to `02-wardrobe.png`.
+      - [x] Item 5 — Wardrobe rebuilt: underline search + Filter/Add-a-piece buttons, new
+        CategoryTabs (text + live counts + underline active state), cards use
+        object-fit: contain frames with a real favourite toggle, clickable "To review"
+        badge, and just name/category under the image (no metadata table).
       - [ ] Item 6 — Adèle chat rebuild to `12-chat.png` (keep existing chat logic/SSE/tests).
       - [ ] Item 7 — Profile rebuild to `11-profile.png` + backend custom-tag support
         (Alembic migration + test).
