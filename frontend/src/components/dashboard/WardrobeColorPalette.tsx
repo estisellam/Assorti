@@ -43,31 +43,41 @@ export function WardrobeColorPalette({ clothingItems, onSelectColor }: WardrobeC
   }
 
   return (
-    <section className={styles.card} aria-label="Your wardrobe in colour">
+    <section aria-label="Your colours">
       <div className={styles.headingRow}>
-        <h2>Your wardrobe in colour</h2>
-        <p className={styles.hint}>Tap a colour to see those pieces</p>
+        <h2>Your colours</h2>
+        <p className={styles.hint}>Share of your wardrobe by colour</p>
       </div>
 
-      <div className={styles.swatchRow}>
+      <div
+        aria-hidden="true"
+        className={styles.bar}
+      >
         {shares.map((share) => (
-          <button
-            className={styles.swatch}
+          <span
+            className={styles.segment}
             key={share.color}
-            onClick={() => onSelectColor?.(share.color)}
-            style={{ background: swatchForColor(share.color) }}
-            type="button"
-          >
-            <span className="srOnly">{share.color}</span>
-          </button>
+            style={{ background: swatchForColor(share.color), width: `${share.percent}%` }}
+            title={`${share.color} ${share.percent}%`}
+          />
         ))}
       </div>
 
-      <div className={styles.labelRow}>
+      <div className={styles.legend}>
         {shares.map((share) => (
-          <span className={styles.label} key={share.color}>
+          <button
+            className={styles.legendItem}
+            key={share.color}
+            onClick={() => onSelectColor?.(share.color)}
+            type="button"
+          >
+            <span
+              aria-hidden="true"
+              className={styles.dot}
+              style={{ background: swatchForColor(share.color) }}
+            />
             {share.color} {share.percent}%
-          </span>
+          </button>
         ))}
       </div>
     </section>

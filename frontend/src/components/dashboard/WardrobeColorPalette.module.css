@@ -1,28 +1,10 @@
-.card {
-  display: grid;
-  gap: 18px;
-  padding: 24px;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-card);
-  background: var(--color-surface);
-}
-
 .headingRow {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: baseline;
   justify-content: space-between;
   gap: 10px;
-}
-
-.eyebrow {
-  display: block;
-  margin-bottom: 4px;
-  color: var(--color-accent);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 1rem;
-  font-weight: 500;
+  margin-bottom: 16px;
 }
 
 .headingRow h2 {
@@ -36,34 +18,40 @@
 .hint {
   margin: 0;
   color: var(--color-muted);
-  font-size: 0.82rem;
+  font-size: 0.8125rem;
 }
 
-.swatchRow {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
-  gap: 10px;
-}
-
-.swatch {
-  height: 48px;
-  border: 1px solid var(--color-line);
+.bar {
+  display: flex;
+  height: 6px;
+  overflow: hidden;
   border-radius: var(--radius-control);
 }
 
-.swatch:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+.segment {
+  display: block;
+  height: 100%;
 }
 
-.labelRow {
+.legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 18px;
+  gap: 8px 20px;
+  margin-top: 14px;
 }
 
-.label {
-  color: var(--color-muted);
-  font-size: 0.8rem;
-  text-transform: capitalize;
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-2);
+  font-size: 0.8125rem;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
 }

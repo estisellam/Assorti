@@ -4,7 +4,6 @@ import { AddAPieceCard } from "../components/dashboard/AddAPieceCard";
 import { AskAdeleCard } from "../components/dashboard/AskAdeleCard";
 import { DashboardHeader } from "../components/dashboard/DashboardHeader";
 import { DashboardSkeleton } from "../components/dashboard/DashboardSkeleton";
-import { PiecesToReviewCard } from "../components/dashboard/PiecesToReviewCard";
 import { RecentlyAdded } from "../components/dashboard/RecentlyAdded";
 import { TodaysLook } from "../components/dashboard/TodaysLook";
 import { WardrobeColorPalette } from "../components/dashboard/WardrobeColorPalette";
@@ -55,33 +54,45 @@ export function DashboardPage() {
     showToast("Marked as today's look.");
   }
 
+  const hasColors = data.clothingItems.some((item) => item.color);
+
   return (
     <div className={styles.page}>
-      <DashboardHeader
-        displayName={user?.display_name ?? "there"}
-        itemCount={data.stats.clothingItems}
-        outfitCount={data.stats.outfits}
-      />
+      <section className={styles.section}>
+        <DashboardHeader
+          displayName={user?.display_name ?? "there"}
+          itemCount={data.stats.clothingItems}
+          outfitCount={data.stats.outfits}
+        />
+      </section>
 
-      <div className={styles.topGrid}>
+      <section className={styles.section}>
         <TodaysLook
           lookCount={outfitsWithItems.length}
-          lookIndex={lookIndex % Math.max(outfitsWithItems.length, 1)}
           onAnotherIdea={handleAnotherIdea}
           onWearToday={handleWearToday}
           outfit={activeLook}
         />
+      </section>
 
-        <div className={styles.sideColumn}>
-          <AddAPieceCard />
-          <PiecesToReviewCard count={reviewCount} />
+      <section className={styles.section}>
+        <div className={styles.twoColumn}>
+          <AddAPieceCard reviewCount={reviewCount} />
           <AskAdeleCard />
         </div>
-      </div>
+      </section>
 
-      <WardrobeColorPalette clothingItems={data.clothingItems} />
+      {hasColors ? (
+        <section className={styles.section}>
+          <WardrobeColorPalette clothingItems={data.clothingItems} />
+        </section>
+      ) : null}
 
-      <RecentlyAdded items={data.clothingItems} />
+      {data.clothingItems.length > 0 ? (
+        <section className={styles.section}>
+          <RecentlyAdded items={data.clothingItems} />
+        </section>
+      ) : null}
     </div>
   );
 }

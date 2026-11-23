@@ -1,38 +1,46 @@
-import { Camera } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 
 import { routes } from "../../routes/paths";
 import styles from "./AddAPieceCard.module.css";
 
-export function AddAPieceCard() {
+interface AddAPieceCardProps {
+  reviewCount: number;
+}
+
+export function AddAPieceCard({ reviewCount }: AddAPieceCardProps) {
   const navigate = useNavigate();
 
   return (
-    <section className={styles.card} aria-label="Add a piece">
+    <div aria-label="Add a piece" className={styles.section}>
       <h2>Add a piece</h2>
+      <p className={styles.hint}>Photograph a garment and we&apos;ll fill in the details. Your photos stay private.</p>
 
-      <button
-        className={styles.photoButton}
-        onClick={() => navigate(routes.wardrobe + "/new")}
-        type="button"
-      >
-        <span className={styles.iconWrap}>
-          <Camera aria-hidden="true" size={20} />
-        </span>
-        <span>
-          <strong>Add from a photo</strong>
-          <span className={styles.hint}>We'll fill in the details for you</span>
-          <span className={styles.privacy}>Your photos stay private</span>
-        </span>
-      </button>
+      <div className={styles.actions}>
+        <button
+          className={styles.primaryAction}
+          onClick={() => navigate(routes.wardrobe + "/new")}
+          type="button"
+        >
+          Upload a photo
+        </button>
+        <button
+          className={styles.secondaryAction}
+          onClick={() => navigate(routes.wardrobe + "/new")}
+          type="button"
+        >
+          Add without a photo
+        </button>
+      </div>
 
-      <button
-        className={styles.manualLink}
-        onClick={() => navigate(routes.wardrobe + "/new")}
-        type="button"
-      >
-        Add without a photo
-      </button>
-    </section>
+      {reviewCount > 0 ? (
+        <p className={styles.reviewLine}>
+          {reviewCount === 1 ? "1 piece is" : `${reviewCount} pieces are`} waiting for your review
+          {" · "}
+          <button className={styles.reviewLink} onClick={() => navigate(routes.wardrobe)} type="button">
+            Review
+          </button>
+        </p>
+      ) : null}
+    </div>
   );
 }
