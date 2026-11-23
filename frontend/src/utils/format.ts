@@ -19,6 +19,13 @@ export function formatLongDate(value: Date): string {
   }).format(value);
 }
 
+export function formatTime(value: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    hour: "numeric",
+    minute: "2-digit",
+  }).format(new Date(value));
+}
+
 export function getTimeOfDayGreeting(value: Date = new Date()): string {
   const hour = value.getHours();
   if (hour < 12) {

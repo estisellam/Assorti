@@ -1,11 +1,12 @@
-import { Check, Heart, RefreshCw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { Check, Heart } from "lucide-react";
 import { useState } from "react";
 
+import { useToast } from "../../contexts/ToastContext";
 import { getApiErrorMessage } from "../../services/http";
 import { OutfitService } from "../../services/outfitService";
-import { RecommendationService, type RecommendationRating } from "../../services/recommendationService";
 import type { GeneratedOutfitRecommendation } from "../../types/stylistResponse";
 import { resolveMediaUrl } from "../../utils/imageUrl";
+import { GarmentFrame } from "../common/GarmentFrame";
 import styles from "./OutfitRecommendationCard.module.css";
 
 interface OutfitRecommendationCardProps {
@@ -23,13 +24,10 @@ export function OutfitRecommendationCard({
 }: OutfitRecommendationCardProps) {
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<RecommendationRating | null>(null);
-  const [feedbackError, setFeedbackError] = useState<string | null>(null);
+  const { showToast } = useToast();
 
-  const confidencePercent = Math.round(
-    ((outfit.confidence ?? outfit.overall_score ?? 0.75) * 100),
-  );
   const items = outfit.items ?? [];
+  const pieceCount = items.length || outfit.item_ids.length;
 
   async function handleSave(): Promise<void> {
     if (saveState !== "idle") {
@@ -46,33 +44,11 @@ export function OutfitRecommendationCard({
     }
   }
 
-  async function handleFeedback(rating: "up" | "down"): Promise<void> {
-    const previous = feedback;
-    setFeedback(rating);
-    setFeedbackError(null);
-    try {
-      await RecommendationService.sendFeedback({
-        rating,
-        conversationId,
-        itemIds: outfit.item_ids,
-      });
-    } catch (error) {
-      setFeedback(previous);
-      setFeedbackError(getApiErrorMessage(error));
-    }
-  }
-
   return (
     <article className={styles.card}>
       <div className={styles.header}>
-        <div>
-          <span>{outfit.occasion ?? outfit.style_label ?? "Suggested look"}</span>
-          <h3>{outfit.name ?? "Suggested outfit"}</h3>
-        </div>
-        <div className={styles.confidence}>
-          <strong>{confidencePercent}%</strong>
-          <span>Match</span>
-        </div>
+        <h3>{outfit.name ?? outfit.occasion ?? "Suggested outfit"}</h3>
+        <span className={styles.pieceCount}>{pieceCount} pieces from your wardrobe</span>
       </div>
 
       {outfit.reasoning_summary || outfit.stylist_notes ? (
@@ -81,28 +57,22 @@ export function OutfitRecommendationCard({
 
       {items.length > 0 ? (
         <div className={styles.items}>
-          {items.map((item) => {
-            const imageUrl = resolveMediaUrl(item.image_path ?? null);
-            return (
-              <div className={styles.item} key={item.id}>
-                {imageUrl ? (
-                  <img alt={item.name ?? ""} className={styles.itemImage} src={imageUrl} />
-                ) : (
-                  <div className={styles.itemImageFallback} aria-hidden="true" />
-                )}
-                <span>{item.name || "Item"}</span>
-              </div>
-            );
-          })}
+          {items.map((item) => (
+            <figure className={styles.item} key={item.id}>
+              <GarmentFrame
+                imageUrl={resolveMediaUrl(item.image_path ?? null)}
+                name={item.name ?? "Item"}
+                thumb
+              />
+              <figcaption>{item.name || "Item"}</figcaption>
+            </figure>
+          ))}
         </div>
-      ) : (
-        <div className={styles.meta}>
-          <span>{outfit.item_ids.length} pieces</span>
-        </div>
-      )}
+      ) : null}
 
       <div className={styles.actions}>
         <button
+          className={styles.saveButton}
           disabled={saveState !== "idle"}
           onClick={() => void handleSave()}
           type="button"
@@ -115,37 +85,24 @@ export function OutfitRecommendationCard({
           {saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving..." : "Save outfit"}
         </button>
         <button
-          aria-pressed={feedback === "up"}
-          className={feedback === "up" ? styles.feedbackActive : undefined}
-          onClick={() => void handleFeedback("up")}
+          className={styles.textAction}
+          onClick={() => showToast("Calendar is coming soon.")}
           type="button"
         >
-          <ThumbsUp aria-hidden="true" size={15} />
-          Like
+          Add to calendar
         </button>
         <button
-          aria-pressed={feedback === "down"}
-          className={feedback === "down" ? styles.feedbackActive : undefined}
-          onClick={() => void handleFeedback("down")}
+          className={styles.textAction}
+          onClick={() => onRefine("Suggest a different piece for this look.")}
           type="button"
         >
-          <ThumbsDown aria-hidden="true" size={15} />
-          Not for me
-        </button>
-        <button onClick={() => onRefine("Suggest another outfit for me.")} type="button">
-          <RefreshCw aria-hidden="true" size={15} />
-          Suggest another
+          Swap a piece
         </button>
       </div>
 
       {saveError ? (
         <p className={styles.errorMessage} role="alert">
           {saveError}
-        </p>
-      ) : null}
-      {feedbackError ? (
-        <p className={styles.errorMessage} role="alert">
-          {feedbackError}
         </p>
       ) : null}
     </article>

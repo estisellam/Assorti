@@ -1,7 +1,7 @@
 .page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 390px);
-  gap: 24px;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 32px;
   align-items: start;
 }
 
@@ -14,7 +14,26 @@
   position: sticky;
   top: 28px;
   display: grid;
-  gap: 18px;
+  gap: 24px;
+}
+
+.portrait {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.portrait img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: var(--radius-card);
+  object-fit: cover;
+}
+
+.portrait figcaption {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+  text-align: center;
 }
 
 @media (max-width: 1120px) {
@@ -24,5 +43,9 @@
 
   .rightColumn {
     position: static;
+  }
+
+  .portrait {
+    display: none;
   }
 }

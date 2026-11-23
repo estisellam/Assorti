@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { ChatWindow } from "../components/stylist/ChatWindow";
 import { ConversationHistory } from "../components/stylist/ConversationHistory";
-import { WardrobeSummary } from "../components/stylist/WardrobeSummary";
 import { useStylist } from "../hooks/useStylist";
 import styles from "./StylistPage.module.css";
 
@@ -44,6 +43,7 @@ export function StylistPage() {
           conversation={activeConversation}
           error={error}
           isTyping={isTyping}
+          knownPieceCount={wardrobe.clothingItems.length}
           onNewConversation={startNewConversation}
           onSendMessage={sendMessage}
           onStop={stopGenerating}
@@ -51,18 +51,17 @@ export function StylistPage() {
       </div>
 
       <aside className={styles.rightColumn}>
+        <figure className={styles.portrait}>
+          <img alt="" src="/brand/adele-full.jpg" />
+          <figcaption>Adèle, your AI stylist</figcaption>
+        </figure>
+
         <ConversationHistory
           activeConversationId={activeConversation.id}
           conversations={conversations}
           onDelete={deleteConversation}
-          onNew={startNewConversation}
           onOpen={openConversation}
           onRename={renameConversation}
-        />
-
-        <WardrobeSummary
-          categories={wardrobe.categories}
-          clothingItems={wardrobe.clothingItems}
         />
       </aside>
     </div>

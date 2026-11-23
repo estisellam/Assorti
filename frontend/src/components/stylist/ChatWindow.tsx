@@ -1,17 +1,26 @@
-import { ArrowUp, Plus, Square } from "lucide-react";
+import { Plus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 
 import type { StylistConversation } from "../../types/stylist";
 import { AdeleAvatar } from "../common/AdeleAvatar";
+import { useToast } from "../../contexts/ToastContext";
 import { ChatMessage } from "./ChatMessage";
-import { EmptyConversation } from "./EmptyConversation";
+import { SuggestionChip } from "./SuggestionChip";
 import { TypingIndicator } from "./TypingIndicator";
 import styles from "./ChatWindow.module.css";
+
+const starterPrompts = [
+  "What should I wear today?",
+  "I have a business meeting.",
+  "I need a summer outfit.",
+  "Suggest something elegant.",
+];
 
 interface ChatWindowProps {
   conversation: StylistConversation;
   error: string | null;
   isTyping: boolean;
+  knownPieceCount: number;
   onNewConversation: () => void;
   onSendMessage: (message: string) => Promise<void>;
   onStop: () => void;
@@ -21,12 +30,14 @@ export function ChatWindow({
   conversation,
   error,
   isTyping,
+  knownPieceCount,
   onNewConversation,
   onSendMessage,
   onStop,
 }: ChatWindowProps) {
   const [draft, setDraft] = useState("");
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
+  const { showToast } = useToast();
   const hasUserMessages = conversation.messages.some(
     (message) => message.role === "user",
   );
@@ -51,6 +62,13 @@ export function ChatWindow({
     await submitDraft();
   }
 
+  const lastAssistantMessage = [...conversation.messages]
+    .reverse()
+    .find((message) => message.role === "assistant");
+  const suggestions = hasUserMessages
+    ? (lastAssistantMessage?.followUpSuggestions ?? []).map((suggestion) => suggestion.label)
+    : starterPrompts;
+
   return (
     <section
       aria-busy={isTyping}
@@ -59,37 +77,28 @@ export function ChatWindow({
     >
       <header className={styles.header}>
         <div className={styles.headerIdentity}>
-          <AdeleAvatar size={40} />
+          <AdeleAvatar size={36} />
           <div>
-            <span className={styles.kicker}>Adèle · AI stylist</span>
-            <h1>{conversation.title}</h1>
+            <h1>Adèle</h1>
+            <p className={styles.subtitle}>AI stylist · knows your {knownPieceCount} pieces</p>
           </div>
         </div>
         <button className={styles.newButton} onClick={onNewConversation} type="button">
-          <Plus aria-hidden="true" size={17} />
-          New Session
+          New chat
         </button>
       </header>
 
-      <div className={styles.messages}>
-        {hasUserMessages ? (
-          conversation.messages.map((message) => (
-            <ChatMessage
-              conversationId={conversation.backendId}
-              key={message.id}
-              message={message}
-              onRefine={(prompt) => void onSendMessage(prompt)}
-            />
-          ))
-        ) : (
-          <EmptyConversation onPrompt={onSendMessage} />
-        )}
+      <div aria-live="polite" className={styles.messages} role="log">
+        {conversation.messages.map((message) => (
+          <ChatMessage
+            conversationId={conversation.backendId}
+            key={message.id}
+            message={message}
+            onRefine={(prompt) => void onSendMessage(prompt)}
+          />
+        ))}
 
-        {isTyping ? (
-          <div className={styles.typingRow}>
-            <TypingIndicator />
-          </div>
-        ) : null}
+        {isTyping ? <TypingIndicator /> : null}
         <div ref={messagesEndRef} />
       </div>
 
@@ -99,9 +108,27 @@ export function ChatWindow({
         </div>
       ) : null}
 
+      {suggestions.length > 0 ? (
+        <div className={styles.suggestions} aria-label="Suggested replies">
+          {suggestions.map((suggestion) => (
+            <SuggestionChip key={suggestion} onClick={(value) => void onSendMessage(value)}>
+              {suggestion}
+            </SuggestionChip>
+          ))}
+        </div>
+      ) : null}
+
       <form aria-busy={isTyping} className={styles.composer} onSubmit={handleSubmit}>
+        <button
+          aria-label="Add a photo of a piece"
+          className={styles.attachButton}
+          onClick={() => showToast("Attaching photos in chat is coming soon.")}
+          type="button"
+        >
+          <Plus aria-hidden="true" size={18} />
+        </button>
         <label className={styles.inputWrap}>
-          <span className="srOnly">Message your stylist</span>
+          <span className="srOnly">Message Adèle</span>
           <textarea
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -110,31 +137,25 @@ export function ChatWindow({
                 void submitDraft();
               }
             }}
-            placeholder="Tell your stylist where you are going..."
+            placeholder="Message Adèle..."
             rows={1}
             value={draft}
           />
         </label>
         {isTyping ? (
-          <button
-            aria-label="Stop generating"
-            className={styles.sendButton}
-            onClick={onStop}
-            type="button"
-          >
-            <Square aria-hidden="true" size={16} />
+          <button className={styles.sendButton} onClick={onStop} type="button">
+            Stop
           </button>
         ) : (
-          <button
-            aria-label="Send message"
-            className={styles.sendButton}
-            disabled={!draft.trim()}
-            type="submit"
-          >
-            <ArrowUp aria-hidden="true" size={18} />
+          <button className={styles.sendButton} disabled={!draft.trim()} type="submit">
+            Send
           </button>
         )}
       </form>
+
+      <p className={styles.footnote}>
+        Adèle is an AI and can make mistakes. <Plus aria-hidden="true" size={12} /> adds a photo of a piece.
+      </p>
     </section>
   );
 }

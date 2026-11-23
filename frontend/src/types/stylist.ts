@@ -1,4 +1,4 @@
-import type { GeneratedOutfitRecommendation } from "./stylistResponse";
+import type { FollowUpSuggestion, GeneratedOutfitRecommendation } from "./stylistResponse";
 
 export type ChatRole = "assistant" | "user";
 
@@ -9,6 +9,8 @@ export interface StylistMessage {
   role: ChatRole;
   /** Backend-generated outfit card attached to this assistant reply, if any. */
   outfit?: GeneratedOutfitRecommendation | null;
+  /** Backend-suggested quick replies for this assistant turn, if any. */
+  followUpSuggestions?: FollowUpSuggestion[];
 }
 
 export interface StylistConversation {

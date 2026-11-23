@@ -3,14 +3,11 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { OutfitRecommendationCard } from "./OutfitRecommendationCard";
 import { OutfitService } from "../../services/outfitService";
-import { RecommendationService } from "../../services/recommendationService";
+import { ToastProvider } from "../../contexts/ToastContext";
 import type { GeneratedOutfitRecommendation } from "../../types/stylistResponse";
 
 vi.mock("../../services/outfitService", () => ({
   OutfitService: { saveGeneratedOutfit: vi.fn() },
-}));
-vi.mock("../../services/recommendationService", () => ({
-  RecommendationService: { sendFeedback: vi.fn() },
 }));
 
 afterEach(cleanup);
@@ -23,11 +20,19 @@ const outfit: GeneratedOutfitRecommendation = {
   items: [{ id: "item-1", name: "Linen shirt", image_path: null }],
 };
 
+function renderCard(onRefine = vi.fn()) {
+  render(
+    <ToastProvider>
+      <OutfitRecommendationCard conversationId="conv-1" onRefine={onRefine} outfit={outfit} />
+    </ToastProvider>,
+  );
+  return onRefine;
+}
+
 describe("OutfitRecommendationCard", () => {
   it("saves the outfit and shows a saved state", async () => {
     vi.mocked(OutfitService.saveGeneratedOutfit).mockResolvedValue({ id: "outfit-1" } as never);
-    const onRefine = vi.fn();
-    render(<OutfitRecommendationCard conversationId="conv-1" onRefine={onRefine} outfit={outfit} />);
+    renderCard();
 
     fireEvent.click(screen.getByRole("button", { name: /Save outfit/i }));
 
@@ -37,7 +42,7 @@ describe("OutfitRecommendationCard", () => {
 
   it("shows an inline error and stays retryable when saving fails", async () => {
     vi.mocked(OutfitService.saveGeneratedOutfit).mockRejectedValue(new Error("Save failed."));
-    render(<OutfitRecommendationCard conversationId="conv-1" onRefine={vi.fn()} outfit={outfit} />);
+    renderCard();
 
     fireEvent.click(screen.getByRole("button", { name: /Save outfit/i }));
 
@@ -45,27 +50,19 @@ describe("OutfitRecommendationCard", () => {
     expect(screen.getByRole("button", { name: /Save outfit/i })).toBeTruthy();
   });
 
-  it("sends like/dislike feedback with the outfit's item ids", async () => {
-    vi.mocked(RecommendationService.sendFeedback).mockResolvedValue(undefined);
-    render(<OutfitRecommendationCard conversationId="conv-1" onRefine={vi.fn()} outfit={outfit} />);
+  it("shows a 'coming soon' toast when adding to calendar", async () => {
+    renderCard();
 
-    fireEvent.click(screen.getByRole("button", { name: /Like/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Add to calendar" }));
 
-    await waitFor(() =>
-      expect(RecommendationService.sendFeedback).toHaveBeenCalledWith({
-        rating: "up",
-        conversationId: "conv-1",
-        itemIds: ["item-1"],
-      }),
-    );
+    expect(await screen.findByText("Calendar is coming soon.")).toBeTruthy();
   });
 
-  it("calls onRefine with a canned prompt when asking for another suggestion", () => {
-    const onRefine = vi.fn();
-    render(<OutfitRecommendationCard conversationId="conv-1" onRefine={onRefine} outfit={outfit} />);
+  it("calls onRefine with a canned prompt when swapping a piece", () => {
+    const onRefine = renderCard();
 
-    fireEvent.click(screen.getByRole("button", { name: /Suggest another/i }));
+    fireEvent.click(screen.getByRole("button", { name: "Swap a piece" }));
 
-    expect(onRefine).toHaveBeenCalledWith("Suggest another outfit for me.");
+    expect(onRefine).toHaveBeenCalledWith("Suggest a different piece for this look.");
   });
 });

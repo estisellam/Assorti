@@ -2,54 +2,29 @@
   display: grid;
   gap: 14px;
   padding: 18px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  box-shadow: var(--shadow-soft);
-  animation: cardIn 220ms var(--ease-standard) both;
 }
 
 .header {
   display: flex;
-  align-items: start;
+  align-items: baseline;
   justify-content: space-between;
   gap: 14px;
 }
 
-.header span {
-  color: var(--color-accent);
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.95rem;
-  font-weight: 500;
-}
-
 .header h3 {
-  margin: 6px 0 0;
+  margin: 0;
   color: var(--color-text);
   font-family: var(--font-display);
-  font-size: var(--fs-h2);
-  font-weight: 400;
-  letter-spacing: 0;
-}
-
-.confidence {
-  display: grid;
-  justify-items: end;
-  gap: 4px;
-}
-
-.confidence span {
-  color: var(--color-muted);
-  font-size: 0.72rem;
+  font-size: 1.15rem;
   font-weight: 500;
 }
 
-.confidence strong {
-  color: var(--color-blush);
-  font-family: var(--font-display);
-  font-size: 1.3rem;
-  font-weight: 400;
+.pieceCount {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
 }
 
 .reasoning {
@@ -58,46 +33,20 @@
   line-height: 1.6;
 }
 
-.meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.meta span {
-  min-height: 30px;
-  padding: 6px 10px;
-  border: 1px solid color-mix(in srgb, var(--color-olive) 24%, transparent);
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-olive) 8%, transparent);
-  color: var(--color-muted);
-  font-size: 0.78rem;
-}
-
 .items {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
   gap: 10px;
+  max-width: 420px;
 }
 
 .item {
+  margin: 0;
   display: grid;
-  justify-items: center;
   gap: 6px;
-  width: 76px;
 }
 
-.itemImage,
-.itemImageFallback {
-  width: 64px;
-  height: 64px;
-  border-radius: var(--radius-control);
-  border: 1px solid color-mix(in srgb, var(--color-olive) 24%, transparent);
-  object-fit: cover;
-  background: color-mix(in srgb, var(--color-olive) 8%, transparent);
-}
-
-.item span {
+.item figcaption {
   color: var(--color-muted);
   font-size: 0.75rem;
   text-align: center;
@@ -107,62 +56,48 @@
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 9px;
+  align-items: center;
+  gap: 18px;
 }
 
-.actions button {
+.saveButton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 38px;
-  padding: 0 14px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 22%, transparent);
+  min-height: var(--control-h);
+  padding: 0 18px;
+  border: 1px solid transparent;
   border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-  color: var(--color-accent);
-  font-size: 0.85rem;
+  background: var(--color-button-bg);
+  color: var(--color-on-accent);
+  font-size: 0.8125rem;
   font-weight: 500;
-  transition:
-    border-color 180ms var(--ease-standard),
-    transform 180ms var(--ease-standard);
+  letter-spacing: 0.02em;
 }
 
-.actions button:hover:not(:disabled) {
-  border-color: var(--color-blush);
-  transform: translateY(-1px);
-}
-
-.actions button:disabled {
+.saveButton:disabled {
   opacity: 0.7;
   cursor: default;
 }
 
-.feedbackActive {
-  border-color: var(--color-olive-soft) !important;
-  background: color-mix(in srgb, var(--color-olive) 18%, transparent) !important;
-  color: var(--color-olive-soft) !important;
+.textAction {
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+}
+
+.saveButton:focus-visible,
+.textAction:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .errorMessage {
   margin: 0;
-  padding: 9px 11px;
-  border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-  border-radius: var(--radius-control);
-  background: color-mix(in srgb, var(--color-accent) 8%, transparent);
-  color: var(--color-blush);
-  font-size: 0.78rem;
+  color: var(--color-error);
+  font-size: 0.8125rem;
   line-height: 1.5;
-}
-
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }

@@ -18,7 +18,11 @@ import { getProfileSnapshot } from "../services/profileService";
 import type { Category } from "../types/category";
 import type { ClothingItem } from "../types/clothingItem";
 import type { StylistConversation, StylistMessage } from "../types/stylist";
-import type { AdelleStructuredResponse, GeneratedOutfitRecommendation } from "../types/stylistResponse";
+import type {
+  AdelleStructuredResponse,
+  FollowUpSuggestion,
+  GeneratedOutfitRecommendation,
+} from "../types/stylistResponse";
 
 interface WardrobeSummaryData {
   categories: Category[];
@@ -98,6 +102,12 @@ function extractGeneratedOutfit(
   };
 }
 
+function extractFollowUpSuggestions(
+  structured: AdelleStructuredResponse | null | undefined,
+): FollowUpSuggestion[] {
+  return structured?.follow_up_suggestions ?? [];
+}
+
 function mapMessageResponse(message: MessageResponse): StylistMessage {
   return {
     id: message.id,
@@ -105,6 +115,7 @@ function mapMessageResponse(message: MessageResponse): StylistMessage {
     createdAt: message.created_at,
     role: message.role === "user" ? "user" : "assistant",
     outfit: extractGeneratedOutfit(message.structured_payload),
+    followUpSuggestions: extractFollowUpSuggestions(message.structured_payload),
   };
 }
 
@@ -323,6 +334,7 @@ export function useStylist(): UseStylistState {
 
         const finalContent = doneResult.assistant_message.content || assistantContent;
         const outfit = extractGeneratedOutfit(doneResult.structured_response);
+        const followUpSuggestions = extractFollowUpSuggestions(doneResult.structured_response);
         updateConversation(conversationId, (conversation) => ({
           ...conversation,
           messages: conversation.messages.map((message) =>
@@ -333,6 +345,7 @@ export function useStylist(): UseStylistState {
                   content: finalContent,
                   createdAt: doneResult.assistant_message.created_at,
                   outfit,
+                  followUpSuggestions,
                 }
               : message,
           ),

@@ -1,4 +1,5 @@
 import type { StylistMessage } from "../../types/stylist";
+import { formatTime } from "../../utils/format";
 import { AdeleAvatar } from "../common/AdeleAvatar";
 import { OutfitRecommendationCard } from "./OutfitRecommendationCard";
 import styles from "./ChatMessage.module.css";
@@ -12,20 +13,27 @@ interface ChatMessageProps {
 export function ChatMessage({ message, conversationId, onRefine }: ChatMessageProps) {
   const isAssistant = message.role === "assistant";
 
+  if (!isAssistant) {
+    return (
+      <div className={styles.userRow}>
+        <p className={styles.userBubble}>{message.content}</p>
+      </div>
+    );
+  }
+
   return (
     <div>
-      <article
-        className={[styles.message, isAssistant ? styles.assistant : styles.user]
-          .filter(Boolean)
-          .join(" ")}
-      >
-        {isAssistant ? <AdeleAvatar className={styles.avatar} size={36} /> : null}
-        <div className={styles.bubble}>
-          <p>{message.content}</p>
+      <div className={styles.assistantRow}>
+        <AdeleAvatar className={styles.avatar} size={36} />
+        <div className={styles.assistantBody}>
+          <p className={styles.assistantMeta}>
+            Adèle · <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
+          </p>
+          <p className={styles.assistantText}>{message.content}</p>
         </div>
-      </article>
+      </div>
 
-      {isAssistant && message.outfit ? (
+      {message.outfit ? (
         <div className={styles.outfitCardSlot}>
           <OutfitRecommendationCard
             conversationId={conversationId}

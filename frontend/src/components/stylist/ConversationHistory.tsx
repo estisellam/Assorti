@@ -1,4 +1,4 @@
-import { Edit3, Plus, Trash2 } from "lucide-react";
+import { Edit3, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 import type { StylistConversation } from "../../types/stylist";
@@ -9,7 +9,6 @@ interface ConversationHistoryProps {
   activeConversationId: string;
   conversations: StylistConversation[];
   onDelete: (conversationId: string) => void;
-  onNew: () => void;
   onOpen: (conversationId: string) => void;
   onRename: (conversationId: string, title: string) => void;
 }
@@ -18,7 +17,6 @@ export function ConversationHistory({
   activeConversationId,
   conversations,
   onDelete,
-  onNew,
   onOpen,
   onRename,
 }: ConversationHistoryProps) {
@@ -27,15 +25,7 @@ export function ConversationHistory({
 
   return (
     <section className={styles.history} aria-label="Conversation history">
-      <div className={styles.header}>
-        <div>
-          <span>History</span>
-          <h2>Styling sessions</h2>
-        </div>
-        <button aria-label="Start new session" onClick={onNew} type="button">
-          <Plus aria-hidden="true" size={16} />
-        </button>
-      </div>
+      <h2>Conversations</h2>
 
       <div className={styles.list}>
         {conversations.map((conversation) => {
@@ -91,14 +81,14 @@ export function ConversationHistory({
                   }}
                   type="button"
                 >
-                  <Edit3 aria-hidden="true" size={14} />
+                  <Edit3 aria-hidden="true" size={13} />
                 </button>
                 <button
                   aria-label={`Delete ${conversation.title}`}
                   onClick={() => onDelete(conversation.id)}
                   type="button"
                 >
-                  <Trash2 aria-hidden="true" size={14} />
+                  <Trash2 aria-hidden="true" size={13} />
                 </button>
               </div>
             </article>
