@@ -65,6 +65,25 @@ Branch: `beta-launch`.
       the way Home and Profile were); the first-visit/empty-wardrobe screen's content still
       doesn't match mockup `08-phone-first-visit.png`'s "3 steps" layout (`adele-full.jpg` is
       unused). Neither was named in the owner's 11-item punch list for this pass.
+    - Phase 3.5b-2, part 3 (revision 3, "Quiet luxury") — the owner rejected revision 2 as "too
+      big, not luxurious, fussy" and sent a new REVISION 3 block in `docs/design/DESIGN_SPEC.md`
+      (overrides everything below it) with four new mockups (`01-home`, `02-wardrobe`,
+      `11-profile`, `12-chat`) as the reference for every page: 38/40px controls, 2px radius
+      everywhere (no pills except chat suggestion chips), no shadows, hairline-separated sections,
+      English-only copy, a plain-text sidebar. In progress, one commit per item:
+      - [x] Item 1 — Tokens and scale synced; CSS guard still passing.
+      - [ ] Item 2 — Language: remove French eyebrows, update greeting/theme-option copy.
+      - [ ] Item 3 — Sidebar + mobile bottom bar restyle.
+      - [ ] Item 4 — Home rebuild to `01-home.png`.
+      - [ ] Item 5 — Wardrobe rebuild to `02-wardrobe.png`.
+      - [ ] Item 6 — Adèle chat rebuild to `12-chat.png` (keep existing chat logic/SSE/tests).
+      - [ ] Item 7 — Profile rebuild to `11-profile.png` + backend custom-tag support
+        (Alembic migration + test).
+      - [ ] Item 8 — Restyle remaining pages (Outfits, Calendar placeholder, garment review
+        dialog, Add clothing, Login/Register, Accessibility, Evening/Dark mode) with the same
+        rules, using old mockups 03-09 for layout only.
+      - [ ] Item 9 — Garment photos: object-fit: contain frames, crop/replace/remove-photo tools
+        in the review dialog, backend endpoints + migration, two backend tests.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
     phone/tablet/laptop widths, basic accessibility, before/after screenshots in
     docs/screenshots/ (synthetic data only).
