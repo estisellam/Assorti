@@ -18,3 +18,14 @@ export function formatLongDate(value: Date): string {
     day: "numeric",
   }).format(value);
 }
+
+export function getTimeOfDayGreeting(value: Date = new Date()): string {
+  const hour = value.getHours();
+  if (hour < 12) {
+    return "Good morning";
+  }
+  if (hour < 18) {
+    return "Good afternoon";
+  }
+  return "Good evening";
+}

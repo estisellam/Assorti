@@ -6,7 +6,6 @@ export function CalendarPage() {
   return (
     <div className={styles.page}>
       <header>
-        <span className={styles.eyebrow}>le calendrier</span>
         <h1 className={styles.title}>Calendar</h1>
       </header>
 

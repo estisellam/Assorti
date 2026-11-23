@@ -14,7 +14,6 @@ export function ProfileHeader({ photoUrl, user, onPhotoChange }: ProfileHeaderPr
       <div className={styles.identity}>
         <ProfilePhotoUploader displayName={user.display_name} photoUrl={photoUrl} />
         <div>
-          <span className={styles.kicker}>mon profil</span>
           <h1>{user.display_name}</h1>
           <p className={styles.email}>{user.email}</p>
         </div>

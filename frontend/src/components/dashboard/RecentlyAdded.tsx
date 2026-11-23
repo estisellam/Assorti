@@ -25,10 +25,7 @@ export function RecentlyAdded({ items }: RecentlyAddedProps) {
   return (
     <section aria-label="Recently added">
       <div className={styles.headingRow}>
-        <div>
-          <span className={styles.eyebrow}>nouveautés</span>
-          <h2>Recently added</h2>
-        </div>
+        <h2>Recently added</h2>
         <button onClick={() => navigate(routes.wardrobe)} type="button">
           View wardrobe
           <ArrowRight aria-hidden="true" size={16} />

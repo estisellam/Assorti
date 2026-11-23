@@ -1,44 +1,35 @@
 .group {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
+  display: inline-flex;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-control);
+  overflow: hidden;
 }
 
 .option {
   display: grid;
-  gap: 2px;
-  min-height: var(--tap-min, 44px);
-  padding: 10px 14px;
-  border: 1px solid var(--color-chip-line);
-  border-radius: var(--radius-control);
-  background: var(--color-chip);
-  color: var(--color-text-2);
-  text-align: left;
+  place-items: center;
+  min-height: var(--control-h);
+  padding: 0 18px;
+  border: 0;
+  border-right: 1px solid var(--color-text);
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-align: center;
   transition:
     background 180ms var(--ease-standard),
-    color 180ms var(--ease-standard),
-    border-color 180ms var(--ease-standard);
+    color 180ms var(--ease-standard);
+}
+
+.option:last-child {
+  border-right: 0;
 }
 
 .optionActive {
-  border-color: var(--color-olive);
-  background: var(--color-olive);
-  color: var(--color-on-olive);
+  background: var(--color-text);
+  color: var(--color-bg);
 }
 
 .optionLabel {
   font-weight: 500;
-  font-size: 0.92rem;
-}
-
-.optionDescription {
-  color: inherit;
-  font-size: 0.72rem;
-  opacity: 0.82;
-}
-
-@media (max-width: 520px) {
-  .group {
-    grid-template-columns: 1fr;
-  }
+  font-size: 0.8125rem;
 }

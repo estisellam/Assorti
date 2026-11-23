@@ -24,7 +24,6 @@ export function TodaysLook({
   if (!outfit) {
     return (
       <section className={styles.card} aria-label="Today's look">
-        <span className={styles.eyebrow}>le look du jour</span>
         <h2>No look planned yet</h2>
         <p className={styles.empty}>
           Save an outfit or ask Adèle to put one together, and it will appear here.
@@ -36,10 +35,7 @@ export function TodaysLook({
   return (
     <section className={styles.card} aria-label="Today's look">
       <div className={styles.headingRow}>
-        <div>
-          <span className={styles.eyebrow}>le look du jour · n° {lookIndex + 1}</span>
-          <h2>Today's look</h2>
-        </div>
+        <h2>Today's look</h2>
       </div>
 
       <div className={styles.items}>

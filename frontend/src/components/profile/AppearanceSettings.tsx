@@ -1,10 +1,10 @@
 import { useTheme, type ThemeSetting } from "../../contexts/ThemeContext";
 import styles from "./AppearanceSettings.module.css";
 
-const options: { value: ThemeSetting; label: string; description: string }[] = [
-  { value: "system", label: "System", description: "Match your device setting" },
-  { value: "day", label: "Day", description: "Always light" },
-  { value: "evening", label: "Evening", description: "Always dark" },
+const options: { value: ThemeSetting; label: string }[] = [
+  { value: "system", label: "Match device" },
+  { value: "day", label: "Light" },
+  { value: "evening", label: "Dark" },
 ];
 
 export function AppearanceSettings() {
@@ -23,7 +23,6 @@ export function AppearanceSettings() {
             type="button"
           >
             <span className={styles.optionLabel}>{option.label}</span>
-            <span className={styles.optionDescription}>{option.description}</span>
           </button>
         );
       })}

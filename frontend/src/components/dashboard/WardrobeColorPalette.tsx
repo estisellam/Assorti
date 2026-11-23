@@ -45,10 +45,7 @@ export function WardrobeColorPalette({ clothingItems, onSelectColor }: WardrobeC
   return (
     <section className={styles.card} aria-label="Your wardrobe in colour">
       <div className={styles.headingRow}>
-        <div>
-          <span className={styles.eyebrow}>la palette</span>
-          <h2>Your wardrobe in colour</h2>
-        </div>
+        <h2>Your wardrobe in colour</h2>
         <p className={styles.hint}>Tap a colour to see those pieces</p>
       </div>
 

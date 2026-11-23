@@ -1,4 +1,4 @@
-import { getFirstName, formatLongDate } from "../../utils/format";
+import { getFirstName, formatLongDate, getTimeOfDayGreeting } from "../../utils/format";
 import styles from "./DashboardHeader.module.css";
 
 interface DashboardHeaderProps {
@@ -12,7 +12,9 @@ export function DashboardHeader({ displayName, itemCount, outfitCount }: Dashboa
     <header className={styles.header}>
       <div>
         <p className={styles.eyebrow}>{formatLongDate(new Date())}</p>
-        <h1>Bonjour, {getFirstName(displayName)}</h1>
+        <h1>
+          {getTimeOfDayGreeting()}, {getFirstName(displayName)}
+        </h1>
       </div>
       <p className={styles.counts}>
         {itemCount} {itemCount === 1 ? "piece" : "pieces"} · {outfitCount}{" "}
