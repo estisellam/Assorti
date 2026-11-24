@@ -121,16 +121,18 @@
 
 .itemImageWrap {
   position: relative;
-  aspect-ratio: 4 / 5;
+  box-sizing: border-box;
+  aspect-ratio: 3 / 4;
   overflow: hidden;
-  border-radius: 6px;
-  background: var(--color-surface-light);
+  border-radius: var(--radius-frame);
+  background: var(--color-tile);
+  padding: 8%;
 }
 
 .itemImage {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .itemFallback {

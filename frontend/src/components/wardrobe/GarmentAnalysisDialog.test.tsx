@@ -84,4 +84,34 @@ describe("GarmentAnalysisDialog", () => {
     renderDialog({ ...suggested, fashion_metadata: { ...suggested.fashion_metadata, engine_bucket: "bag" } });
     expect(screen.queryByLabelText("Silhouette")).toBeNull();
   });
+
+  it("shows an Add a photo placeholder and no Adjust/Remove actions when there is no image", () => {
+    renderDialog({ ...suggested, image_path: null });
+    expect(screen.getByText("Add a photo")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Add photo" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Adjust photo" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Remove photo" })).toBeNull();
+  });
+
+  it("confirms before removing a photo, and calls onRemovePhoto", async () => {
+    const onRemovePhoto = vi.fn().mockResolvedValue(undefined);
+    renderDialog({ ...suggested, image_path: "/uploads/garment.jpg" }, undefined, { onRemovePhoto });
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove photo" }));
+    expect(screen.getByText("Remove this photo?")).toBeTruthy();
+    fireEvent.click(screen.getAllByRole("button", { name: "Remove photo" })[1]);
+
+    expect(onRemovePhoto).toHaveBeenCalledWith(expect.objectContaining({ id: suggested.id }));
+  });
+
+  it("replacing a photo passes the selected file to onReplacePhoto", () => {
+    const onReplacePhoto = vi.fn().mockResolvedValue(undefined);
+    renderDialog({ ...suggested, image_path: "/uploads/garment.jpg" }, undefined, { onReplacePhoto });
+
+    const file = new File(["data"], "new-photo.jpg", { type: "image/jpeg" });
+    const input = document.querySelector("input[type='file']") as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(onReplacePhoto).toHaveBeenCalledWith(expect.objectContaining({ id: suggested.id }), file);
+  });
 });

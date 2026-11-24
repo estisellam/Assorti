@@ -2,6 +2,7 @@ import { http } from "./http";
 import type { ApiListResponse } from "../types/api";
 import type {
   ClothingItem,
+  ClothingItemImageCrop,
   ClothingItemPayload,
   ClothingItemSort,
 } from "../types/clothingItem";
@@ -53,6 +54,19 @@ export class ClothingService {
       // Override the shared JSON default so the browser adds the multipart boundary.
       { headers: { "Content-Type": undefined } },
     );
+    return response.data;
+  }
+
+  static async removeImage(id: string): Promise<ClothingItem> {
+    const response = await http.delete<ClothingItem>(`/clothing-items/${id}/image`);
+    return response.data;
+  }
+
+  static async updateImageCrop(
+    id: string,
+    crop: ClothingItemImageCrop | null,
+  ): Promise<ClothingItem> {
+    const response = await http.put<ClothingItem>(`/clothing-items/${id}/image/crop`, crop);
     return response.data;
   }
 

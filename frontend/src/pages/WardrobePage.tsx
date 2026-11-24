@@ -53,6 +53,8 @@ export function WardrobePage() {
     isLoading,
     items,
     reanalyzeItem,
+    removeItemImage,
+    updateItemImageCrop,
     total,
     updateItem,
     uploadItemImage,
@@ -233,6 +235,21 @@ export function WardrobePage() {
     }
   }
 
+  async function handleReplacePhoto(item: ClothingItem, file: File): Promise<void> {
+    setAnalysisItem(await uploadItemImage(item.id, file));
+  }
+
+  async function handleRemovePhoto(item: ClothingItem): Promise<void> {
+    setAnalysisItem(await removeItemImage(item.id));
+  }
+
+  async function handleUpdatePhotoCrop(
+    item: ClothingItem,
+    crop: ClothingItem["image_crop"],
+  ): Promise<void> {
+    setAnalysisItem(await updateItemImageCrop(item.id, crop ?? null));
+  }
+
   async function handleToggleFavorite(item: ClothingItem): Promise<void> {
     try {
       await updateItem(item.id, { is_favorite: !item.is_favorite });
@@ -329,6 +346,9 @@ export function WardrobePage() {
             await deleteItem(item.id);
             setAnalysisItem(null);
           }}
+          onRemovePhoto={handleRemovePhoto}
+          onReplacePhoto={handleReplacePhoto}
+          onUpdatePhotoCrop={handleUpdatePhotoCrop}
         />
       ) : null}
 

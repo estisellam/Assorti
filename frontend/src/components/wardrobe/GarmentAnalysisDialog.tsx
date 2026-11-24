@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Image as ImageIcon } from "lucide-react";
 
 import type { ClothingItem, GarmentFashionMetadata } from "../../types/clothingItem";
+import type { ImageCropRect } from "../../utils/garmentCrop";
 import { resolveMediaUrl } from "../../utils/imageUrl";
+import { GarmentPhotoCropper } from "./GarmentPhotoCropper";
 import {
   COLORS,
   FITS,
@@ -29,17 +32,62 @@ type Props = {
   onReanalyze: (item: ClothingItem) => Promise<void>;
   onDelete: (item: ClothingItem) => Promise<void>;
   onManualEdit?: (item: ClothingItem) => void;
+  onReplacePhoto?: (item: ClothingItem, file: File) => Promise<void>;
+  onRemovePhoto?: (item: ClothingItem) => Promise<void>;
+  onUpdatePhotoCrop?: (item: ClothingItem, crop: ImageCropRect | null) => Promise<void>;
 };
 
-export function GarmentAnalysisDialog({ item, items, busy = false, error, onClose, onConfirm, onReanalyze, onDelete, onManualEdit }: Props) {
+export function GarmentAnalysisDialog({ item, items, busy = false, error, onClose, onConfirm, onReanalyze, onDelete, onManualEdit, onReplacePhoto, onRemovePhoto, onUpdatePhotoCrop }: Props) {
   const [metadata, setMetadata] = useState<GarmentFashionMetadata>(item.fashion_metadata ?? {});
   const [phase, setPhase] = useState(item.analysis_status ?? "pending");
   const [localError, setLocalError] = useState<string | null>(null);
+  const [cropOpen, setCropOpen] = useState(false);
+  const [removeConfirmOpen, setRemoveConfirmOpen] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const replaceInputRef = useRef<HTMLInputElement | null>(null);
   const duplicateId = metadata.possible_duplicate_item_id;
   const duplicate = items.find((entry) => entry.id === duplicateId);
   const isScene = phase === "scene_review" || metadata.scene_type === "multiple_garments" || metadata.scene_type === "worn_outfit";
   const imageUrl = resolveMediaUrl(item.image_path);
   const bucket = metadata.engine_bucket ?? "";
+
+  async function replacePhoto(file: File): Promise<void> {
+    setPhotoBusy(true);
+    setLocalError(null);
+    try {
+      await onReplacePhoto?.(item, file);
+    } catch (cause) {
+      setLocalError(cause instanceof Error ? cause.message : "Could not replace the photo.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function removePhoto(): Promise<void> {
+    setPhotoBusy(true);
+    setLocalError(null);
+    try {
+      await onRemovePhoto?.(item);
+      setRemoveConfirmOpen(false);
+    } catch (cause) {
+      setLocalError(cause instanceof Error ? cause.message : "Could not remove the photo.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
+
+  async function saveCrop(crop: ImageCropRect): Promise<void> {
+    setPhotoBusy(true);
+    setLocalError(null);
+    try {
+      await onUpdatePhotoCrop?.(item, crop);
+      setCropOpen(false);
+    } catch (cause) {
+      setLocalError(cause instanceof Error ? cause.message : "Could not save the crop.");
+    } finally {
+      setPhotoBusy(false);
+    }
+  }
 
   useEffect(() => {
     setMetadata(item.fashion_metadata ?? {});
@@ -102,7 +150,40 @@ export function GarmentAnalysisDialog({ item, items, busy = false, error, onClos
           <div><span className={styles.kicker}>Garment analysis</span><h2 id="analysis-title">{phase === "review" || phase === "pending_review" ? "Review suggested details" : "Analyzing your garment"}</h2></div>
           <button className={styles.close} onClick={onClose} type="button">Close</button>
         </header>
-        {imageUrl ? <img alt={item.name} className={styles.image} src={imageUrl} /> : null}
+        <div className={styles.photoCol}>
+          {imageUrl ? (
+            <img alt={item.name} className={styles.image} src={imageUrl} />
+          ) : (
+            <div className={styles.placeholder}>
+              <ImageIcon aria-hidden="true" size={28} />
+              <span>Add a photo</span>
+            </div>
+          )}
+          <div className={styles.photoActions}>
+            {imageUrl ? (
+              <button className={styles.secondary} disabled={photoBusy} onClick={() => setCropOpen(true)} type="button">Adjust photo</button>
+            ) : null}
+            <button className={styles.secondary} disabled={photoBusy} onClick={() => replaceInputRef.current?.click()} type="button">
+              {imageUrl ? "Replace photo" : "Add photo"}
+            </button>
+            {imageUrl ? (
+              <button className={`${styles.secondary} ${styles.danger}`} disabled={photoBusy} onClick={() => setRemoveConfirmOpen(true)} type="button">
+                Remove photo
+              </button>
+            ) : null}
+            <input
+              accept="image/*"
+              hidden
+              onChange={(event) => {
+                const file = event.target.files?.[0];
+                event.target.value = "";
+                if (file) void replacePhoto(file);
+              }}
+              ref={replaceInputRef}
+              type="file"
+            />
+          </div>
+        </div>
         {phase === "uploading" || phase === "queued" || phase === "analyzing" ? (
           <div className={styles.body} role="status"><p>{phase === "uploading" ? "Uploading your photo…" : phase === "queued" ? "Your photo is queued for analysis." : "Analyzing the garment…"}</p><span className={styles.progress} /></div>
         ) : null}
@@ -140,6 +221,28 @@ export function GarmentAnalysisDialog({ item, items, busy = false, error, onClos
           </div>
         ) : null}
       </section>
+      {cropOpen && imageUrl ? (
+        <GarmentPhotoCropper
+          imageUrl={imageUrl}
+          initialCrop={item.image_crop ?? null}
+          onCancel={() => setCropOpen(false)}
+          onSave={(crop) => void saveCrop(crop)}
+        />
+      ) : null}
+      {removeConfirmOpen ? (
+        <div className={styles.cropOverlay} role="presentation">
+          <section aria-labelledby="remove-photo-title" aria-modal="true" className={styles.confirmDialog} role="dialog">
+            <h3 id="remove-photo-title">Remove this photo?</h3>
+            <p>The item stays in your wardrobe and shows an &quot;Add a photo&quot; placeholder until you add a new one.</p>
+            <div className={styles.cropActions}>
+              <button className={styles.secondary} disabled={photoBusy} onClick={() => setRemoveConfirmOpen(false)} type="button">Cancel</button>
+              <button className={`${styles.primary} ${styles.danger}`} disabled={photoBusy} onClick={() => void removePhoto()} type="button">
+                {photoBusy ? "Removing…" : "Remove photo"}
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </div>
   );
 }

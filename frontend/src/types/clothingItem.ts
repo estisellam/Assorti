@@ -1,3 +1,11 @@
+export interface ClothingItemImageCrop {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+  rotation: 0 | 90 | 180 | 270;
+}
+
 export interface ClothingItem {
   id: string;
   name: string;
@@ -9,6 +17,7 @@ export interface ClothingItem {
   season: string | null;
   occasion: string | null;
   image_path: string | null;
+  image_crop?: ClothingItemImageCrop | null;
   notes: string | null;
   is_favorite: boolean;
   analysis_status?: string | null;

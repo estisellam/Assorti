@@ -73,7 +73,10 @@
 }
 
 .previewImage {
-  object-fit: cover;
+  box-sizing: border-box;
+  padding: 4px;
+  background: var(--color-tile);
+  object-fit: contain;
 }
 
 .previewFallback {

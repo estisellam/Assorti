@@ -1,17 +1,19 @@
 .frame {
   position: relative;
   display: grid;
+  box-sizing: border-box;
   aspect-ratio: 3 / 4;
   place-items: center;
   overflow: hidden;
   border-radius: var(--radius-frame);
   background: var(--color-tile);
+  padding: 8%;
 }
 
 .image {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .fallback {

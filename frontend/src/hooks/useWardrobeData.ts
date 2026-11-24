@@ -4,7 +4,12 @@ import { getCategories } from "../services/categoryService";
 import { ClothingService } from "../services/clothingItemService";
 import { getApiErrorMessage } from "../services/http";
 import type { Category } from "../types/category";
-import type { ClothingItem, ClothingItemPayload, ClothingItemSort } from "../types/clothingItem";
+import type {
+  ClothingItem,
+  ClothingItemImageCrop,
+  ClothingItemPayload,
+  ClothingItemSort,
+} from "../types/clothingItem";
 
 export interface WardrobeFiltersState {
   categoryId: string;
@@ -23,6 +28,8 @@ interface WardrobeState {
   createItem: (payload: ClothingItemPayload) => Promise<ClothingItem>;
   updateItem: (id: string, payload: Partial<ClothingItemPayload>) => Promise<ClothingItem>;
   uploadItemImage: (id: string, image: File) => Promise<ClothingItem>;
+  removeItemImage: (id: string) => Promise<ClothingItem>;
+  updateItemImageCrop: (id: string, crop: ClothingItemImageCrop | null) => Promise<ClothingItem>;
   confirmFashionMetadata: (id: string, metadata: NonNullable<ClothingItem["fashion_metadata"]>) => Promise<ClothingItem>;
   reanalyzeItem: (id: string) => Promise<ClothingItem>;
   deleteItem: (id: string) => Promise<void>;
@@ -91,6 +98,16 @@ export function useWardrobeData(filters: WardrobeFiltersState): WardrobeState {
     await loadWardrobe();
     return item;
   }, [loadWardrobe]);
+  const removeItemImage = useCallback(async (id: string) => {
+    const item = await ClothingService.removeImage(id);
+    await loadWardrobe();
+    return item;
+  }, [loadWardrobe]);
+  const updateItemImageCrop = useCallback(async (id: string, crop: ClothingItemImageCrop | null) => {
+    const item = await ClothingService.updateImageCrop(id, crop);
+    await loadWardrobe();
+    return item;
+  }, [loadWardrobe]);
   const confirmFashionMetadata = useCallback(async (id: string, metadata: NonNullable<ClothingItem["fashion_metadata"]>) => {
     const item = await ClothingService.confirmFashionMetadata(id, metadata);
     await loadWardrobe();
@@ -108,7 +125,9 @@ export function useWardrobeData(filters: WardrobeFiltersState): WardrobeState {
 
   return useMemo(() => ({
     categories, items, total, isLoading, error, createItem, updateItem, uploadItemImage,
+    removeItemImage, updateItemImageCrop,
     confirmFashionMetadata, reanalyzeItem, deleteItem, refresh: loadWardrobe,
   }), [categories, items, total, isLoading, error, createItem, updateItem, uploadItemImage,
+    removeItemImage, updateItemImageCrop,
     confirmFashionMetadata, reanalyzeItem, deleteItem, loadWardrobe]);
 }
