@@ -97,9 +97,13 @@ Branch: `beta-launch`.
         already accepted free text (no enum, no migration needed) — added trim/40-char/
         30-per-list/case-insensitive-dedup normalization + one backend test. Dropped the
         "seasons" chip group from the UI (not in the mockup) — see OWNER_DECISIONS.md.
-      - [ ] Item 8 — Restyle remaining pages (Outfits, Calendar placeholder, garment review
-        dialog, Add clothing, Login/Register, Accessibility, Evening/Dark mode) with the same
-        rules, using old mockups 03-09 for layout only.
+      - [x] Item 8 — Remaining pages restyled to the same scale/radius/pill rules: Outfits
+        (toolbar/filters mirror Wardrobe's pattern, sort moved into the filter panel),
+        garment review + Add/Create-outfit dialogs (found and fixed a real dark-on-dark
+        header contrast bug pre-dating this revision, not just a style pass), Calendar
+        placeholder, Login/Register (title/logo resized to the new caps). Accessibility page
+        was already compliant. Re-audited Evening mode for the "theme-locked token paired
+        with the wrong half of a flipping pair" bug class — no further instances found.
       - [ ] Item 9 — Garment photos: object-fit: contain frames, crop/replace/remove-photo tools
         in the review dialog, backend endpoints + migration, two backend tests.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
