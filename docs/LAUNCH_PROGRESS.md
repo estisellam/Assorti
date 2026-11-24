@@ -104,22 +104,26 @@ Branch: `beta-launch`.
         placeholder, Login/Register (title/logo resized to the new caps). Accessibility page
         was already compliant. Re-audited Evening mode for the "theme-locked token paired
         with the wrong half of a flipping pair" bug class — no further instances found.
-      - [ ] Item 9 — Garment photos: object-fit: contain frames, crop/replace/remove-photo tools
-        in the review dialog, backend endpoints + migration, two backend tests.
-        - [x] Backend half done: `image_crop` (JSON) added to `clothing_items` (migration 0015),
-          threaded through the event-sourced aggregate/projection field whitelists.
-          `ClothingItemService.update_image_crop`/`remove_image` + their CQRS commands/handlers +
-          `PUT /clothing-items/{id}/image/crop` and `DELETE /clothing-items/{id}/image` routes.
-          Replacing a photo now clears any stale crop; removing a photo deletes stored files but
-          keeps the item. Tests added: crop set/clear + "crop requires an existing image" +
-          remove-keeps-item (3 tests, covering the required crop case and delete case plus one
-          likely-failure case per the lean testing standard). Migration verified upgrade head /
-          downgrade -1 against a throwaway SQLite DB. `ruff check backend/app/cqrs tests/cqrs
-          --ignore E501` and the full offline backend suite (`make test-backend`) both green.
-        - [ ] Frontend half remaining: object-fit: contain audit on remaining garment-image
-          renders (OutfitCard/OutfitPreview/ClothingSelector), crop-tool UI (3:4 frame, drag,
-          zoom, rotate, reset, keyboard-accessible) + Replace/Remove-photo controls in the
-          garment review dialog, new frontend service methods, frontend tests.
+      - [x] Item 9 — Garment photos: every garment frame (GarmentFrame, WardrobeCard,
+        ClothingSelector, OutfitCard/Preview, Add-piece preview, review dialog) uses
+        object-fit: contain with ~8% padding on --color-tile, never cropping/overflowing.
+        Backend: `image_crop` (JSON) added to `clothing_items` (migration 0015), threaded
+        through the event-sourced aggregate/projection field whitelists;
+        `ClothingItemService.update_image_crop`/`remove_image` + their CQRS commands/handlers +
+        `PUT /clothing-items/{id}/image/crop` and `DELETE /clothing-items/{id}/image` routes;
+        replacing a photo clears any stale crop; removing a photo deletes stored files but keeps
+        the item (shows "Add a photo"). Frontend: a non-destructive crop tool in the review
+        dialog (3:4 frame, drag-to-pan, zoom slider, 90° rotate, reset, keyboard-accessible via
+        arrow keys + native range/button controls), plus Replace photo / Remove photo (with a
+        confirm dialog). The pan/zoom/rotate ↔ saved-crop math is pure and unit-tested
+        (`utils/garmentCrop.ts`). ⚠️ Flagged: the saved crop is only rendered in the review
+        dialog itself, not yet re-applied to other garment thumbnails app-wide — see
+        OWNER_DECISIONS.md. Tests added: 3 backend (crop set/clear, crop requires an existing
+        image, remove keeps the item) + 1 migration up/down check + 12 frontend (8 pure-math
+        cases incl. a 90°-rotation round trip, 4 cropper-component cases) + 3 dialog
+        photo-action cases (no-image placeholder, remove-confirm flow, replace-photo flow).
+        `ruff check backend/app/cqrs tests/cqrs --ignore E501`, `make test-backend`, `tsc -b`,
+        `vitest run`, and `npm run build` all green.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
     phone/tablet/laptop widths, basic accessibility, before/after screenshots in
     docs/screenshots/ (synthetic data only).

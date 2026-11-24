@@ -553,3 +553,24 @@ and the backend's `style_preferences.taste.seasons` are untouched — any value 
 mobile or an older build of this page is preserved and still sent back unchanged on every save, it's
 just not editable from this screen anymore. Revisit if the owner wants it back (e.g. under "More
 options" alongside Occasions/Brands).
+
+**Garment photo crop is only rendered in the review dialog, not yet re-applied to every thumbnail
+(item 9).** The non-destructive crop tool (3:4 frame, drag/zoom/rotate/reset) saves a crop
+rectangle (`x/y/width/height` fractions of the rotated image + a 0/90/180/270 rotation) on
+`ClothingItem.image_crop`, and the review dialog's own photo panel renders it live via CSS
+transforms (`utils/garmentCrop.ts`). Applying that same saved crop to every other place a garment
+photo appears — the wardrobe grid, the outfit builder's item picker, chat's outfit-recommendation
+cards — would need either a second CSS-transform renderer wired into each of those components
+(each needs the image's natural pixel size via `onLoad`, which these smaller/lazier-loaded
+thumbnails don't currently track) or a server-side derived/cropped image variant. Neither is a
+backend-migration-sized change, but both are more than the "minimal backend changes for item 9"
+the owner authorized, and the literal ask ("every garment frame shows the whole garment via
+object-fit: contain, never crop/overflow") is satisfied either way — those thumbnails show the
+full, uncropped original photo, which was always a correct (if not crop-respecting) rendering.
+Revisit by building a small shared `<CroppedGarmentImage>` component around the existing
+`garmentCrop.ts` math if the owner wants the crop reflected everywhere.
+
+**Replacing a photo clears any saved crop (item 9).** `ClothingItemService.upload_image()` now
+passes `image_crop=None` whenever a new photo is uploaded over an existing one, since a crop
+rectangle computed for the old photo's pixels is meaningless against a new image. The owner can
+re-crop the new photo from the review dialog same as for any fresh upload.
