@@ -1,9 +1,8 @@
 """Authentication request and response schemas."""
 
 from datetime import datetime
-from uuid import UUID
-
 from typing import Annotated
+from uuid import UUID
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field
 
@@ -15,6 +14,34 @@ def _bcrypt_password(value: str) -> str:
 
 
 BcryptPassword = Annotated[str, AfterValidator(_bcrypt_password)]
+
+
+def _style_tag_list(values: list[str]) -> list[str]:
+    """Normalize a user-editable style-preference list (colours/styles/brands/...).
+
+    These lists accept free-text user-defined values (not a fixed enum), so this
+    trims and bounds them instead of rejecting input: trim whitespace, drop
+    anything empty after trimming, truncate to 40 characters, deduplicate
+    case-insensitively (keeping the first occurrence's casing), and cap the list
+    at 30 entries.
+    """
+    seen: set[str] = set()
+    normalized: list[str] = []
+    for raw in values:
+        trimmed = raw.strip()[:40].strip()
+        if not trimmed:
+            continue
+        key = trimmed.casefold()
+        if key in seen:
+            continue
+        seen.add(key)
+        normalized.append(trimmed)
+        if len(normalized) >= 30:
+            break
+    return normalized
+
+
+StyleTagList = Annotated[list[str], AfterValidator(_style_tag_list)]
 
 
 class RegisterRequest(BaseModel):
@@ -84,10 +111,14 @@ class ChangePasswordRequest(BaseModel):
 
 
 class StylePreferencesRequest(BaseModel):
-    """Payload for updating the authenticated user's curated style taste."""
+    """Payload for updating the authenticated user's curated style taste.
 
-    brands: list[str] = Field(default_factory=list, max_length=50)
-    colors: list[str] = Field(default_factory=list, max_length=50)
-    occasions: list[str] = Field(default_factory=list, max_length=50)
-    seasons: list[str] = Field(default_factory=list, max_length=50)
-    styles: list[str] = Field(default_factory=list, max_length=50)
+    Each list accepts free-text, user-defined values (not a fixed enum) —
+    StyleTagList trims, truncates, deduplicates, and bounds them to 30 entries.
+    """
+
+    brands: StyleTagList = Field(default_factory=list)
+    colors: StyleTagList = Field(default_factory=list)
+    occasions: StyleTagList = Field(default_factory=list)
+    seasons: StyleTagList = Field(default_factory=list)
+    styles: StyleTagList = Field(default_factory=list)

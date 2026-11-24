@@ -228,3 +228,25 @@ def test_style_preferences_persist_without_clobbering_profile_fields(auth_client
     assert body['style_preferences']['taste']['brands'] == ['COS']
     assert body['style_preferences']['taste']['colors'] == ['Black']
     assert body['style_preferences']['profile']['city'] == 'Lyon'
+
+
+def test_style_preferences_accept_custom_tags_trimmed_capped_and_deduplicated(auth_client):
+    """REVISION 3 item 7: colours/styles/brands are free-text, not a fixed enum."""
+    client, _, _ = auth_client
+    account = _register_and_login(client)
+    headers = _auth_headers(account)
+
+    long_value = 'x' * 50
+    colors = ['Sage green', ' sage green ', 'SAGE GREEN'] + [f'colour-{i}' for i in range(32)]
+
+    response = client.put('/api/v1/auth/me/style-preferences', json={
+        'brands': [f'  {long_value}  '], 'colors': colors, 'occasions': [], 'seasons': [], 'styles': [],
+    }, headers=headers)
+
+    assert response.status_code == 200
+    taste = response.json()['style_preferences']['taste']
+    # Trimmed and truncated to 40 characters.
+    assert taste['brands'] == ['x' * 40]
+    # Deduplicated case-insensitively (first occurrence's casing kept) and capped at 30 entries.
+    assert taste['colors'][0] == 'Sage green'
+    assert len(taste['colors']) == 30
