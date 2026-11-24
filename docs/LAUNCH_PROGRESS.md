@@ -969,3 +969,82 @@ test suite are this pass's verification; the checklist below is the owner's real
    no radial glow behind it), page title in a reasonable size, all labels/buttons in sentence case.
 7. **Sidebar** — the Assortie wordmark should sit close to the top of the sidebar (not floating in a
    large empty block) and align with the left edge of the nav links below it.
+
+## Manual test checklist — revision 3 ("Quiet luxury"), all 9 items
+
+No browser-automation tool was available this pass, so every page below was checked via build +
+component/unit tests only (CSS guard, `tsc -b`, `vitest run`, full backend `pytest`, `make
+test-backend`, migration up/down) — this checklist is the owner's real visual sign-off. Compare
+each page against its mockup in `docs/design/mockups/`, once in Day and once in Evening mode
+(Profile → Appearance), at both desktop and a narrow/phone width where noted.
+
+1. **Tokens/scale (item 1)** — spot-check any page: body text ~14px, h1 ~30-34px, h2 ~22px, buttons
+   ~38px tall, inputs ~40px tall, 2px corner radius everywhere except the chat suggestion chips
+   (those stay pill-shaped), no drop shadows anywhere, section dividers are 1px hairlines not
+   rounded cards.
+2. **Language (item 2)** — no French text anywhere (eyebrows, labels, buttons). Home shows "Good
+   morning/afternoon/evening, {first name}" matching the real time of day. Profile → Appearance
+   theme options read "Match device / Light / Dark".
+3. **Sidebar (item 3)** — 24px wordmark near the top, plain-text nav rows (no icons, no filled
+   pill), a 2px bordeaux line on the left edge of whichever row is active, footer is just
+   name / Log out / Accessibility. At phone width, the bottom bar should be the same flat,
+   icon-free style.
+4. **Home** (`01-home.png`) — two-column "Today's look" (garment frames + an Adèle note side by
+   side), a merged two-column "Add a piece" / "Ask Adèle" row, "Your colours" as one thin stacked
+   bar with a dot legend underneath (not a grid of swatches), and the colours/recently-added
+   sections should disappear outright (not show empty placeholders) on an account with no items
+   or no colours set yet.
+5. **Wardrobe** (`02-wardrobe.png`) — underline-style search field, "Filter" and "Add a piece" as
+   plain-text/outline buttons (not filled pills), category tabs as text with live counts and a
+   underline under whichever is active, a 4-column grid of 3:4 cards. On every card: the garment
+   photo should show the *whole* item with a visible margin of tile-coloured background around it
+   (never cropped or bleeding to the edge — this is the item-9 rule), a heart toggle top-right, a
+   "To review" label only on items still needing review, and just the name + category underneath
+   (no size/brand/colour table). The "⋯" menu should open Edit/Delete.
+6. **Adèle chat** (`12-chat.png`) — avatar + name in the header, Adèle's replies as plain text on
+   the left (no bubble), the owner's own messages right-aligned in a solid noir bubble, a typing
+   indicator while she's composing, suggestion chips above the composer that change based on the
+   conversation (not a fixed static set once a reply has come back), the composer as
+   ＋ / text input / Send, a one-line AI-disclosure note under the composer, and a 240px right rail
+   showing `adele-full.jpg` plus the conversation history list. Start a brand-new conversation —
+   the empty state should reuse the same layout with the time-of-day greeting as the first message
+   and 4 starter prompts, not a separate empty-state screen. Generate or open a saved outfit
+   recommendation inline in the chat — garment photos there should also be fully visible (no crop),
+   with Save outfit / Add to calendar / Swap a piece actions (no Like/Dislike — see
+   OWNER_DECISIONS.md). Confirm SSE streaming (the reply types itself in) and chat history/search
+   still work exactly as before — this item changed layout only, not the chat logic.
+7. **Profile** (`11-profile.png`) — each section (Personal details / Style preferences / Appearance
+   / Account) is a two-column row: a short title + one-line explanation on the left, the actual
+   fields on the right. Under Style preferences, colours render as small square chips with a
+   matching colour dot and a check mark on the ones you've picked (`aria-pressed="true"`); try
+   typing a custom colour or style name via "add your own" — it should appear as a new chip and
+   persist after a page reload (this is the item-7 backend change: free-text tags are now trimmed,
+   capped, and de-duplicated server-side, not rejected). "More options" should reveal
+   Occasions/Brands without a page navigation.
+8. **Outfits / Calendar / dialogs / Login-Register (item 8)** — Outfits' toolbar and filter panel
+   should mirror Wardrobe's (underline search, text buttons, sort inside the filter panel); the
+   empty state is a flat card with no gradient or arch illustration. Calendar still shows its
+   placeholder page. Open the Add-clothing modal and the garment-review dialog in **both** Day and
+   Evening — their sticky header must stay clearly readable against its own background in both
+   modes (this item fixed a real pre-existing dark-on-dark header bug, not just a style pass).
+   Login/Register panels are flat opaque cards, no frosted glass or glow, sentence-case copy
+   throughout. Accessibility page should already match (no changes needed there).
+9. **Garment photos — crop/replace/remove (item 9)** — open the garment review dialog for any item
+   with a photo. You should see: "Adjust photo", "Replace photo", and "Remove photo" buttons next
+   to the photo.
+   - **Adjust photo** opens a 3:4 crop frame: drag the photo to reposition it, use the zoom slider
+     to zoom in, "Rotate 90°" to spin it a quarter turn at a time, "Reset" to return to the default
+     framing. With the frame focused, arrow keys should also pan the photo (keyboard-only crop).
+     "Save photo" should close the tool and immediately show the cropped result in the dialog;
+     reopening "Adjust photo" afterward should start from that same saved framing, not reset to
+     default (crop is re-adjustable, not destructive — the original photo is never overwritten).
+   - **Replace photo** opens a file picker; choosing a new image should upload it and clear any
+     crop you'd previously set on the old photo (a crop computed for the old pixels wouldn't make
+     sense on the new ones).
+   - **Remove photo** should ask for confirmation first ("Remove this photo?"); confirming should
+     clear the photo but the item itself should remain in the wardrobe, now showing an
+     "Add a photo" placeholder instead of being deleted.
+   - Known, documented simplification (see OWNER_DECISIONS.md): the saved crop currently only shows
+     up in the review dialog itself. The wardrobe grid, the outfit builder's item picker, and chat's
+     outfit-recommendation cards will still show the *full, uncropped* original photo (still never
+     cropped/overflowing — just not reflecting the owner's deliberate crop choice yet).
