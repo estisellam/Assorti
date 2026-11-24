@@ -1,37 +1,37 @@
 .panel {
   display: grid;
-  grid-template-columns: repeat(2, minmax(150px, 1fr)) max-content max-content;
+  grid-template-columns: repeat(3, minmax(150px, 1fr)) max-content max-content;
   gap: 12px;
   align-items: end;
   padding: 18px;
-  border: 1px solid color-mix(in srgb, var(--color-olive) 20%, transparent);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
-  background: color-mix(in srgb, var(--color-text) 86%, transparent);
-  animation: reveal 220ms var(--ease-standard) both;
+  background: var(--color-surface);
 }
 
 .field {
   display: grid;
   gap: 8px;
-  color: var(--color-blush);
-  font-size: 0.7rem;
-  font-weight: 700;
+  color: var(--color-text-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .field select {
-  min-height: 52px;
+  min-height: var(--input-h);
   padding: 0 16px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-input-line);
   border-radius: var(--radius-control);
   outline: 0;
-  background: var(--color-surface-light);
+  background: var(--color-surface);
   color: var(--color-text);
   cursor: pointer;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
-.field select:focus {
-  border-color: var(--color-blush);
+.field select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .field option {
@@ -43,46 +43,32 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 52px;
+  min-height: var(--control-h);
   padding: 0 16px;
-  border: 1px solid color-mix(in srgb, var(--color-olive) 24%, transparent);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-control);
   color: var(--color-text);
-  background: color-mix(in srgb, var(--color-olive) 10%, transparent);
   white-space: nowrap;
 }
 
 .check input {
-  accent-color: var(--color-olive);
+  accent-color: var(--color-accent);
 }
 
 .clearButton {
-  min-height: 52px;
+  min-height: var(--control-h);
   padding: 0 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
+  border: 0;
   background: transparent;
-  color: var(--color-muted);
-  font-size: 0.78rem;
-  font-weight: 700;
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  text-decoration: underline;
 }
 
 .clearButton:focus-visible,
 .check:focus-within {
-  outline: 2px solid var(--color-blush);
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
-}
-
-@keyframes reveal {
-  from {
-    opacity: 0;
-    transform: translateY(-6px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
 }
 
 @media (max-width: 860px) {

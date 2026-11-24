@@ -14,7 +14,7 @@
 .header span {
   color: var(--color-olive-soft);
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 500;
 }
 
 .header h3 {
@@ -41,8 +41,8 @@
 .selectWrap {
   display: flex;
   align-items: center;
-  min-height: 52px;
-  border: 1px solid var(--color-border);
+  min-height: var(--input-h);
+  border: 1px solid var(--color-input-line);
   border-radius: var(--radius-control);
   background: var(--color-input-background);
   color: var(--color-muted);
@@ -71,10 +71,10 @@
 }
 
 .selectWrap select {
-  min-height: 52px;
+  min-height: var(--input-h);
   padding: 0 16px;
   cursor: pointer;
-  font-size: 0.95rem;
+  font-size: 0.875rem;
 }
 
 .selectWrap option {

@@ -148,13 +148,10 @@ export function OutfitsPage() {
     <div className={styles.page}>
       <OutfitsToolbar
         count={total}
-        filtersOpen={filtersOpen}
         onCreate={() => navigate(`${routes.outfits}/new`)}
         onSearchChange={setSearchTerm}
-        onSortChange={(sort) => setFilters((current) => ({ ...current, sort }))}
         onToggleFilters={() => setFiltersOpen((current) => !current)}
         searchValue={searchTerm}
-        sortValue={filters.sort}
       />
 
       <OutfitsFilters

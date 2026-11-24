@@ -30,8 +30,7 @@
   gap: 18px;
   padding: 26px 28px 20px;
   border-bottom: 1px solid var(--color-border);
-  background: color-mix(in srgb, var(--color-text) 94%, transparent);
-  backdrop-filter: blur(16px);
+  background: var(--color-surface);
 }
 
 .kicker {
@@ -118,16 +117,16 @@
 .field {
   display: grid;
   gap: 8px;
-  color: var(--color-blush);
-  font-size: 0.7rem;
-  font-weight: 800;
+  color: var(--color-text-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
 }
 
 .field input,
 .field select,
 .field textarea {
   width: 100%;
-  min-height: 52px;
+  min-height: var(--input-h);
   padding: 0 16px;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-control);
@@ -181,10 +180,10 @@
   align-items: center;
   gap: 10px;
   width: fit-content;
-  min-height: 42px;
+  min-height: var(--control-h);
   padding: 0 14px;
   border: 1px solid color-mix(in srgb, var(--color-olive) 24%, transparent);
-  border-radius: 999px;
+  border-radius: var(--radius-control);
   background: color-mix(in srgb, var(--color-olive) 10%, transparent);
   color: var(--color-text);
 }
@@ -206,11 +205,12 @@
 
 .primaryButton,
 .secondaryButton {
-  min-height: 46px;
+  min-height: var(--control-h);
   padding: 0 18px;
   border-radius: var(--radius-control);
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   transition:
     border-color 180ms var(--ease-standard),
     color 180ms var(--ease-standard),

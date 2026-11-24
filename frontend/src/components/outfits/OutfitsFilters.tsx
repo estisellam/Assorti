@@ -1,4 +1,5 @@
 import type { OutfitsFiltersState } from "../../hooks/useOutfitsData";
+import type { OutfitSort } from "../../types/outfit";
 import { outfitOccasionOptions, outfitSeasonOptions } from "./outfitOptions";
 import styles from "./OutfitsFilters.module.css";
 
@@ -50,6 +51,20 @@ export function OutfitsFilters({
               {occasion}
             </option>
           ))}
+        </select>
+      </label>
+
+      <label className={styles.field}>
+        <span>Sort by</span>
+        <select
+          onChange={(event) =>
+            onChange({ ...filters, sort: event.target.value as OutfitSort })
+          }
+          value={filters.sort}
+        >
+          <option value="newest">Newest</option>
+          <option value="oldest">Oldest</option>
+          <option value="alphabetical">Alphabetical</option>
         </select>
       </label>
 
