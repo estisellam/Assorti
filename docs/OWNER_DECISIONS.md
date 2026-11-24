@@ -544,3 +544,12 @@ an interactive toggle (filled vs. outline), not the old read-only "Favorite" bad
 already-favourited items. Wired a new `onToggleFavorite` through `WardrobeCard`/`WardrobeGrid` to
 the existing `updateItem({ is_favorite })` call — no backend change needed, the capability already
 existed, it just wasn't exposed as a one-click toggle from the grid before.
+
+**Profile's "Favorite seasons" chip group dropped from the UI (item 7).** The new Profile mockup
+(`11-profile.png`) only shows "Colours you like to wear", "Styles that feel like you", and (behind
+"More options") Occasions and Brands — no Seasons group. Removed it from the rendered UI rather than
+inventing a place for it the mockup doesn't show. The `seasons` field on `StylePreferencesValues`
+and the backend's `style_preferences.taste.seasons` are untouched — any value a user set earlier via
+mobile or an older build of this page is preserved and still sent back unchanged on every save, it's
+just not editable from this screen anymore. Revisit if the owner wants it back (e.g. under "More
+options" alongside Occasions/Brands).

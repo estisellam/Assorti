@@ -91,8 +91,12 @@ Branch: `beta-launch`.
         suggestion chips, right rail now adele-full.jpg + Conversations list. SSE/streaming/
         persistence logic untouched. ⚠️ Flagged: outfit-card Like/Dislike removed per the
         mockup — see OWNER_DECISIONS.md.
-      - [ ] Item 7 — Profile rebuild to `11-profile.png` + backend custom-tag support
-        (Alembic migration + test).
+      - [x] Item 7 — Profile rebuilt: two-column hairline sections (Personal details/Style
+        preferences/Appearance/Account), new ChipGroup (square chips + colour dot + ✓ +
+        "add your own") for colours/styles/occasions/brands. Backend: style-preference lists
+        already accepted free text (no enum, no migration needed) — added trim/40-char/
+        30-per-list/case-insensitive-dedup normalization + one backend test. Dropped the
+        "seasons" chip group from the UI (not in the mockup) — see OWNER_DECISIONS.md.
       - [ ] Item 8 — Restyle remaining pages (Outfits, Calendar placeholder, garment review
         dialog, Add clothing, Login/Register, Accessibility, Evening/Dark mode) with the same
         rules, using old mockups 03-09 for layout only.
