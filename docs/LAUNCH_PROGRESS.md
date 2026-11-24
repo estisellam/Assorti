@@ -106,6 +106,20 @@ Branch: `beta-launch`.
         with the wrong half of a flipping pair" bug class — no further instances found.
       - [ ] Item 9 — Garment photos: object-fit: contain frames, crop/replace/remove-photo tools
         in the review dialog, backend endpoints + migration, two backend tests.
+        - [x] Backend half done: `image_crop` (JSON) added to `clothing_items` (migration 0015),
+          threaded through the event-sourced aggregate/projection field whitelists.
+          `ClothingItemService.update_image_crop`/`remove_image` + their CQRS commands/handlers +
+          `PUT /clothing-items/{id}/image/crop` and `DELETE /clothing-items/{id}/image` routes.
+          Replacing a photo now clears any stale crop; removing a photo deletes stored files but
+          keeps the item. Tests added: crop set/clear + "crop requires an existing image" +
+          remove-keeps-item (3 tests, covering the required crop case and delete case plus one
+          likely-failure case per the lean testing standard). Migration verified upgrade head /
+          downgrade -1 against a throwaway SQLite DB. `ruff check backend/app/cqrs tests/cqrs
+          --ignore E501` and the full offline backend suite (`make test-backend`) both green.
+        - [ ] Frontend half remaining: object-fit: contain audit on remaining garment-image
+          renders (OutfitCard/OutfitPreview/ClothingSelector), crop-tool UI (3:4 frame, drag,
+          zoom, rotate, reset, keyboard-accessible) + Replace/Remove-photo controls in the
+          garment review dialog, new frontend service methods, frontend tests.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
     phone/tablet/laptop widths, basic accessibility, before/after screenshots in
     docs/screenshots/ (synthetic data only).
