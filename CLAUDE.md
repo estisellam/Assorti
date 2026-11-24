@@ -103,3 +103,18 @@ Apply to every remaining phase:
 - No background agents or `/loop` for this mission's work; investigate and fix directly in this
   session.
 - Keep each session short: if a phase is large, split it into parts and stop after each part.
+
+## Token budget
+
+- Read only what the current item needs. In `docs/design/DESIGN_SPEC.md` read only the REVISION 3
+  block plus the section for the current item. Never read `PUBLICATION_REPORT.md` or the other
+  large root docs unless asked.
+- Open at most the one mockup image relevant to the current item.
+- Tests: run only the tests for the area you changed, with quiet output (`pytest -q`, `vitest
+  --reporter=dot`), and show only failures. Run the full suites once, at the end of a phase.
+- Don't re-read files you already read in this session. Use grep/targeted reads instead of
+  reading whole files.
+- Keep summaries short.
+- After each commit, update `docs/LAUNCH_PROGRESS.md` so a fresh session can resume with no extra
+  context.
+- One item per session; the owner will `/clear` between items.
