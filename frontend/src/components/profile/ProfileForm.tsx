@@ -214,8 +214,6 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
         void handleSubmit(event);
       }}
     >
-      <p className={styles.hint}>Only what Adèle needs to dress you well.</p>
-
       <div className={styles.grid}>
         <label className={styles.field}>
           <span>First name</span>
@@ -237,6 +235,7 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
             onChange={(event) => updateField("city", event.target.value)}
             value={draft.city}
           />
+          <span className={styles.fieldHint}>We use it only for the weather.</span>
         </label>
         <BirthDatePicker
           key={user.id}
@@ -244,13 +243,12 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
           value={draft.birthDate}
         />
       </div>
-      <p className={styles.hint}>For the weather in your daily look</p>
 
       {error ? <p className={styles.error}>{error}</p> : null}
       {savedMessage ? <p className={styles.success}>{savedMessage}</p> : null}
 
       <button className={styles.saveButton} disabled={isSaving} type="submit">
-        {isSaving ? "Saving..." : "Save"}
+        {isSaving ? "Saving..." : "Save changes"}
       </button>
     </form>
   );

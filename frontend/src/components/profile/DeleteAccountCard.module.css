@@ -16,27 +16,26 @@
 
 .confirmInput {
   width: 100%;
-  min-height: 48px;
+  min-height: var(--input-h);
   padding: 0 14px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-input-line);
   border-radius: var(--radius-control);
   outline: 0;
   background: var(--color-input-background);
   color: var(--color-text);
-  transition:
-    border-color 180ms var(--ease-standard),
-    box-shadow 180ms var(--ease-standard);
+  transition: border-color 180ms var(--ease-standard);
 }
 
-.confirmInput:focus {
+.confirmInput:focus-visible {
   border-color: var(--color-error);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-error) 8%, transparent);
+  outline: 2px solid var(--color-error);
+  outline-offset: 2px;
 }
 
 .error {
   margin: 0;
   color: var(--color-error);
-  font-size: 0.86rem;
+  font-size: 0.8125rem;
 }
 
 .actions {
@@ -46,11 +45,12 @@
 
 .deleteButton,
 .cancelButton {
-  min-height: 46px;
+  min-height: var(--control-h);
   padding: 0 18px;
   border-radius: var(--radius-control);
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 .deleteButton {

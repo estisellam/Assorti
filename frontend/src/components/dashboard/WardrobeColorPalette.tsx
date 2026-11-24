@@ -1,5 +1,5 @@
 import type { ClothingItem } from "../../types/clothingItem";
-import { swatchForColor } from "./colorSwatches";
+import { swatchForColor } from "../../utils/colorSwatches";
 import styles from "./WardrobeColorPalette.module.css";
 
 interface WardrobeColorPaletteProps {

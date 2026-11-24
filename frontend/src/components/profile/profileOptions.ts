@@ -1,12 +1,22 @@
 export const colorOptions = [
   "Black",
+  "White",
   "Ivory",
-  "Charcoal",
-  "Olive",
-  "Blush",
-  "Chocolate",
+  "Beige",
+  "Camel",
+  "Brown",
+  "Grey",
   "Navy",
-  "Stone",
+  "Blue",
+  "Olive",
+  "Green",
+  "Bordeaux",
+  "Red",
+  "Pink",
+  "Lilac",
+  "Yellow",
+  "Gold",
+  "Silver",
 ];
 
 export const seasonOptions = ["Spring", "Summer", "Fall", "Winter", "All season"];
@@ -22,11 +32,14 @@ export const occasionOptions = [
 
 export const styleOptions = [
   "Minimal",
-  "Elegant",
   "Classic",
-  "Tailored",
+  "Elegant",
   "Romantic",
-  "Modern",
+  "Casual",
+  "Chic",
+  "Bohemian",
+  "Sporty",
+  "Vintage",
 ];
 
 export const brandOptions = [

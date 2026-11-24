@@ -5,21 +5,17 @@ import styles from "./ProfileCard.module.css";
 interface ProfileCardProps {
   children: ReactNode;
   title: string;
-  eyebrow?: string;
-  action?: ReactNode;
+  description?: string;
 }
 
-export function ProfileCard({ action, children, eyebrow, title }: ProfileCardProps) {
+export function ProfileCard({ children, title, description }: ProfileCardProps) {
   return (
-    <section className={styles.card}>
-      <div className={styles.header}>
-        <div>
-          {eyebrow ? <span className={styles.eyebrow}>{eyebrow}</span> : null}
-          <h2>{title}</h2>
-        </div>
-        {action}
+    <section className={styles.section}>
+      <div className={styles.intro}>
+        <h2>{title}</h2>
+        {description ? <p>{description}</p> : null}
       </div>
-      {children}
+      <div className={styles.content}>{children}</div>
     </section>
   );
 }

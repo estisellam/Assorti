@@ -59,7 +59,7 @@
 
 .inlineForm input {
   width: 100%;
-  min-height: 46px;
+  min-height: var(--input-h);
   padding: 0 14px;
   border: 1px solid var(--color-input-line);
   border-radius: var(--radius-control);
@@ -70,14 +70,15 @@
 
 .inlineForm button[type="submit"] {
   justify-self: start;
-  min-height: 42px;
+  min-height: var(--control-h);
   padding: 0 18px;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: var(--color-button-bg);
   color: var(--color-on-accent);
-  font-size: 0.88rem;
+  font-size: 0.8125rem;
   font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
 .error {

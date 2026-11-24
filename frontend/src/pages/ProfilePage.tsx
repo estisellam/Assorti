@@ -10,8 +10,8 @@ import {
 } from "../components/profile/ProfileForm";
 import { ProfileHeader } from "../components/profile/ProfileHeader";
 import { ProfileSkeleton } from "../components/profile/ProfileSkeleton";
-import { StyleSummary } from "../components/profile/StyleSummary";
 import {
+  StylePreferences,
   type StylePreferencesValues,
 } from "../components/profile/StylePreferences";
 import { useAuth } from "../contexts/AuthContext";
@@ -150,7 +150,10 @@ export function ProfilePage() {
         user={displayUser}
       />
 
-      <ProfileCard title="About you">
+      <ProfileCard
+        description="Used to address you and to check the weather for your daily look."
+        title="Personal details"
+      >
         <ProfileForm
           onChange={setFormValues}
           onSave={handleProfileSave}
@@ -159,15 +162,18 @@ export function ProfilePage() {
         />
       </ProfileCard>
 
-      <ProfileCard title="Your style">
-        <StyleSummary onChange={setPreferences} values={preferences} />
+      <ProfileCard
+        description="Adèle uses these when she suggests outfits. Choose as many as you like, or add your own."
+        title="Style preferences"
+      >
+        <StylePreferences onChange={setPreferences} values={preferences} />
       </ProfileCard>
 
-      <ProfileCard title="Appearance">
+      <ProfileCard description="Choose how Assortie looks on this device." title="Appearance">
         <AppearanceSettings />
       </ProfileCard>
 
-      <ProfileCard title="Account">
+      <ProfileCard description="Sign-in and data." title="Account">
         <AccountSettings email={user.email} onSaveEmail={handleEmailSave} />
       </ProfileCard>
     </div>

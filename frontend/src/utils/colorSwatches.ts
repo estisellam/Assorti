@@ -1,7 +1,8 @@
-// Representative swatch hexes for real garment colors. These are data-driven
-// (per-user wardrobe colors), not brand/UI tokens, so they're applied as inline
-// styles rather than CSS classes — see docs/design/DESIGN_SPEC.md §11.1's guard,
-// which only scans *.css files.
+// Representative swatch hexes for real garment/style colors. These are
+// data-driven (per-user wardrobe colors, or a style-preference colour chip's
+// dot), not brand/UI tokens, so they're applied as inline styles rather than
+// CSS classes — see docs/design/DESIGN_SPEC.md §11.1's guard, which only
+// scans *.css files.
 const COLOR_SWATCHES: Record<string, string> = {
   black: "#0B0B0B",
   white: "#F7F7F7",
@@ -20,8 +21,10 @@ const COLOR_SWATCHES: Record<string, string> = {
   denim: "#4A6FA5",
   navy: "#001F54",
   purple: "#7B2CBF",
+  lilac: "#C9B6E4",
   pink: "#E83E8C",
   rose: "#C98A92",
+  bordeaux: "#6E2637",
   gold: "#C8A253",
   silver: "#B8BCC0",
   multi: "#A892B0",

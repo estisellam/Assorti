@@ -1,60 +1,11 @@
 .preferences {
   display: grid;
-  gap: 20px;
-}
-
-.group {
-  display: grid;
-  gap: 12px;
-  min-width: 0;
-  padding: 0;
-  border: 0;
-}
-
-.group legend {
-  margin-bottom: 12px;
-  color: var(--color-blush);
-  font-size: 0.7rem;
-  font-weight: 800;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-}
-
-.chip {
-  min-height: 38px;
-  padding: 0 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--color-muted);
-  font-size: 0.78rem;
-  transition:
-    border-color 180ms var(--ease-standard),
-    background 180ms var(--ease-standard),
-    color 180ms var(--ease-standard),
-    transform 180ms var(--ease-standard);
-}
-
-.chip:hover,
-.chipSelected {
-  border-color: color-mix(in srgb, var(--color-olive) 46%, transparent);
-  background: color-mix(in srgb, var(--color-olive) 12%, transparent);
-  color: var(--color-text);
-  transform: translateY(-1px);
-}
-
-.chipSelected {
-  color: var(--color-olive-soft);
 }
 
 .error,
 .success {
-  margin: 0;
-  font-size: 0.86rem;
+  margin: 0 0 16px;
+  font-size: 0.8125rem;
 }
 
 .error {
@@ -62,23 +13,40 @@
 }
 
 .success {
-  color: var(--color-olive-soft);
+  color: var(--color-text-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
 }
 
 .saveButton {
-  justify-self: start;
-  min-height: 46px;
-  padding: 0 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--control-h);
+  padding: 0 20px;
   border: 1px solid transparent;
   border-radius: var(--radius-control);
   background: var(--color-button-bg);
   color: var(--color-on-accent);
-  font-size: 0.78rem;
-  font-weight: 800;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
 }
 
-.chip:focus-visible,
-.saveButton:focus-visible {
-  outline: 2px solid var(--color-blush);
+.moreOptionsLink {
+  border: 0;
+  background: transparent;
+  color: var(--color-accent);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+}
+
+.saveButton:focus-visible,
+.moreOptionsLink:focus-visible {
+  outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
