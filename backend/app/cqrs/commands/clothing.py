@@ -8,6 +8,7 @@ from app.schemas.clothing_item import (
     ClothingItemCreate,
     ClothingItemUpdate,
     GarmentFashionMetadataUpdate,
+    ImageCrop,
 )
 
 
@@ -58,6 +59,23 @@ class UploadClothingImageCommand:
     filename: str | None
     content_type: str | None
     content: bytes
+
+
+@dataclass(frozen=True, slots=True)
+class RemoveClothingImageCommand:
+    """Remove the image for a clothing item; the item itself is kept."""
+
+    user: User
+    item_id: UUID
+
+
+@dataclass(frozen=True, slots=True)
+class UpdateClothingImageCropCommand:
+    """Set or clear the non-destructive crop rectangle for an item's image."""
+
+    user: User
+    item_id: UUID
+    crop: ImageCrop | None
 
 
 @dataclass(frozen=True, slots=True)

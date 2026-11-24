@@ -4,9 +4,11 @@ from app.cqrs.commands.clothing import (
     CreateClothingCommand,
     DeleteClothingCommand,
     ReanalyzeClothingCommand,
+    RemoveClothingImageCommand,
     ToggleFavoriteCommand,
     UpdateClothingCommand,
     UpdateClothingFashionMetadataCommand,
+    UpdateClothingImageCropCommand,
     UploadClothingImageCommand,
 )
 from app.schemas.clothing_item import ClothingItemResponse, ClothingItemUpdate
@@ -83,6 +85,32 @@ class UploadClothingImageCommandHandler:
             filename=command.filename,
             content_type=command.content_type,
             content=command.content,
+        )
+
+
+class RemoveClothingImageCommandHandler:
+    """Handle RemoveClothingImageCommand via the clothing item service."""
+
+    def __init__(self, clothing_item_service: ClothingItemService) -> None:
+        self._clothing_item_service = clothing_item_service
+
+    def handle(self, command: RemoveClothingImageCommand) -> ClothingItemResponse:
+        """Remove a clothing item's image."""
+        return self._clothing_item_service.remove_image(command.user, command.item_id)
+
+
+class UpdateClothingImageCropCommandHandler:
+    """Handle UpdateClothingImageCropCommand via the clothing item service."""
+
+    def __init__(self, clothing_item_service: ClothingItemService) -> None:
+        self._clothing_item_service = clothing_item_service
+
+    def handle(self, command: UpdateClothingImageCropCommand) -> ClothingItemResponse:
+        """Set or clear the crop rectangle for a clothing item's image."""
+        return self._clothing_item_service.update_image_crop(
+            command.user,
+            command.item_id,
+            command.crop,
         )
 
 

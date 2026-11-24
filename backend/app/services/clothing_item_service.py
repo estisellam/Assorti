@@ -38,6 +38,7 @@ from app.schemas.clothing_item import (
     ClothingItemSort,
     ClothingItemUpdate,
     GarmentFashionMetadataUpdate,
+    ImageCrop,
 )
 from app.services.event_store_service import EventStoreService
 from app.ai.styling.image_processor import (
@@ -214,7 +215,11 @@ class ClothingItemService:
             self.update_item(
                 user,
                 item_id,
-                ClothingItemUpdate(image_path=new_image_path, **({"analysis_status": "queued"} if images.vision_ready else {})),
+                ClothingItemUpdate(
+                    image_path=new_image_path,
+                    image_crop=None,
+                    **({"analysis_status": "queued"} if images.vision_ready else {}),
+                ),
             )
         except Exception:
             for path in variants.values():
@@ -280,6 +285,41 @@ class ClothingItemService:
         timing["total_image_request_ms"] = int((time.perf_counter() - total_started) * 1000)
         self._log_vision_upload_timing(item_id, timing, vision_ready=True)
         return result
+
+    def remove_image(self, user: User, item_id: UUID) -> ClothingItemResponse:
+        """Remove the image for a clothing item; the item itself is kept."""
+        item = self._get_owned_item(user.id, item_id)
+        image_path = item.image_path
+        meta = item.fashion_metadata if isinstance(item.fashion_metadata, dict) else {}
+        variants = meta.get("image_variants") if isinstance(meta, dict) else None
+
+        self.update_item(
+            user,
+            item_id,
+            ClothingItemUpdate(image_path=None, image_crop=None),
+        )
+
+        try:
+            delete_clothing_item_image(image_path, user_id=user.id)
+            if isinstance(variants, dict):
+                for path in variants.values():
+                    if isinstance(path, str):
+                        delete_clothing_item_image(path, user_id=user.id)
+        except OSError:
+            logger.warning(
+                "Failed to delete clothing item image files after removal.",
+                exc_info=True,
+            )
+        return self.get_item(user, item_id)
+
+    def update_image_crop(
+        self, user: User, item_id: UUID, crop: ImageCrop | None
+    ) -> ClothingItemResponse:
+        """Set or clear the non-destructive crop rectangle for an item's image."""
+        item = self._get_owned_item(user.id, item_id)
+        if not item.image_path:
+            raise InvalidGarmentMetadataError("Cannot adjust a crop without an image.")
+        return self.update_item(user, item_id, ClothingItemUpdate(image_crop=crop))
 
     def process_queued_image_analysis(
         self,
@@ -946,6 +986,7 @@ class ClothingItemService:
             season=item.season,
             occasion=item.occasion,
             image_path=item.image_path,
+            image_crop=item.image_crop,
             notes=item.notes,
             is_favorite=item.is_favorite,
             fashion_metadata=fashion_metadata,

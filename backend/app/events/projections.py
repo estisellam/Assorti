@@ -78,6 +78,7 @@ class ClothingItemProjection:
                     season=state["season"],
                     occasion=state["occasion"],
                     image_path=state["image_path"],
+                    image_crop=state["image_crop"],
                     notes=state["notes"],
                     is_favorite=state["is_favorite"],
                     fashion_metadata=state["fashion_metadata"],
@@ -95,6 +96,7 @@ class ClothingItemProjection:
                 "season",
                 "occasion",
                 "image_path",
+                "image_crop",
                 "notes",
                 "is_favorite",
                 "fashion_metadata",
@@ -126,6 +128,7 @@ class ClothingItemProjection:
             "season",
             "occasion",
             "image_path",
+            "image_crop",
             "notes",
             "analysis_status",
         ):

@@ -20,9 +20,11 @@ from app.cqrs.commands.clothing import (
     CreateClothingCommand,
     DeleteClothingCommand,
     ReanalyzeClothingCommand,
+    RemoveClothingImageCommand,
     ToggleFavoriteCommand,
     UpdateClothingCommand,
     UpdateClothingFashionMetadataCommand,
+    UpdateClothingImageCropCommand,
     UploadClothingImageCommand,
 )
 from app.cqrs.dispatchers.command_dispatcher import CommandDispatcher
@@ -40,6 +42,7 @@ from app.schemas.clothing_item import (
     ClothingItemSort,
     ClothingItemUpdate,
     GarmentFashionMetadataUpdate,
+    ImageCrop,
 )
 
 router = APIRouter(prefix="/clothing-items", tags=["clothing-items"])
@@ -178,6 +181,39 @@ async def upload_clothing_item_image(
         int((time.perf_counter() - started) * 1000),
     )
     return result
+
+
+@router.put(
+    "/{item_id}/image/crop",
+    response_model=ClothingItemResponse,
+    summary="Set or clear the crop rectangle for a clothing item's image",
+)
+def update_clothing_item_image_crop(
+    item_id: UUID,
+    crop: ImageCrop | None,
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> ClothingItemResponse:
+    """Apply (or, with a null body, clear) a non-destructive crop on an item's image."""
+    return command_dispatcher.execute(
+        UpdateClothingImageCropCommand(user=current_user, item_id=item_id, crop=crop)
+    )
+
+
+@router.delete(
+    "/{item_id}/image",
+    response_model=ClothingItemResponse,
+    summary="Remove a clothing item's image",
+)
+def remove_clothing_item_image(
+    item_id: UUID,
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> ClothingItemResponse:
+    """Remove the image for a clothing item owned by the authenticated user."""
+    return command_dispatcher.execute(
+        RemoveClothingImageCommand(user=current_user, item_id=item_id)
+    )
 
 
 @router.put(

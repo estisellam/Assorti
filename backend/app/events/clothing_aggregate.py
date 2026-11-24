@@ -23,6 +23,7 @@ class ClothingItemAggregate(AggregateRoot):
     season: str | None = None
     occasion: str | None = None
     image_path: str | None = None
+    image_crop: dict[str, Any] | None = None
     notes: str | None = None
     is_favorite: bool = False
     fashion_metadata: dict[str, Any] | None = None
@@ -111,6 +112,7 @@ class ClothingItemAggregate(AggregateRoot):
             "season",
             "occasion",
             "image_path",
+            "image_crop",
             "notes",
             "analysis_status",
         ):
@@ -134,6 +136,7 @@ class ClothingItemAggregate(AggregateRoot):
             "season": self.season,
             "occasion": self.occasion,
             "image_path": self.image_path,
+            "image_crop": self.image_crop,
             "notes": self.notes,
             "is_favorite": self.is_favorite,
             "fashion_metadata": self.fashion_metadata,

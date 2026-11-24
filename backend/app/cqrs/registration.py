@@ -28,9 +28,11 @@ from app.cqrs.commands.clothing import (
     CreateClothingCommand,
     DeleteClothingCommand,
     ReanalyzeClothingCommand,
+    RemoveClothingImageCommand,
     ToggleFavoriteCommand,
     UpdateClothingCommand,
     UpdateClothingFashionMetadataCommand,
+    UpdateClothingImageCropCommand,
     UploadClothingImageCommand,
 )
 from app.cqrs.commands.conversation import (
@@ -84,9 +86,11 @@ from app.cqrs.handlers.clothing_command_handler import (
     CreateClothingCommandHandler,
     DeleteClothingCommandHandler,
     ReanalyzeClothingCommandHandler,
+    RemoveClothingImageCommandHandler,
     ToggleFavoriteCommandHandler,
     UpdateClothingCommandHandler,
     UpdateClothingFashionMetadataCommandHandler,
+    UpdateClothingImageCropCommandHandler,
     UploadClothingImageCommandHandler,
 )
 from app.cqrs.handlers.clothing_query_handler import (
@@ -202,6 +206,14 @@ def build_command_dispatcher(
     dispatcher.register(
         UploadClothingImageCommand,
         UploadClothingImageCommandHandler(clothing_item_service).handle,
+    )
+    dispatcher.register(
+        RemoveClothingImageCommand,
+        RemoveClothingImageCommandHandler(clothing_item_service).handle,
+    )
+    dispatcher.register(
+        UpdateClothingImageCropCommand,
+        UpdateClothingImageCropCommandHandler(clothing_item_service).handle,
     )
     dispatcher.register(
         UpdateClothingFashionMetadataCommand,

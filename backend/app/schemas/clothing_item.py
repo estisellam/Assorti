@@ -9,6 +9,31 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from app.ai.schemas.garment_metadata import GarmentFashionMetadata
 
 
+class ImageCrop(BaseModel):
+    """Non-destructive crop rectangle applied on top of the original image.
+
+    x/y/width/height are fractions (0-1) of the original image's dimensions,
+    so they stay valid regardless of what size the image is displayed at.
+    rotation is a clockwise quarter-turn count applied before cropping.
+    """
+
+    x: float = Field(ge=0, le=1)
+    y: float = Field(ge=0, le=1)
+    width: float = Field(gt=0, le=1)
+    height: float = Field(gt=0, le=1)
+    rotation: int = Field(default=0)
+
+    @model_validator(mode="after")
+    def _validate(self) -> "ImageCrop":
+        if self.rotation not in (0, 90, 180, 270):
+            raise ValueError("rotation must be one of 0, 90, 180, 270")
+        if self.x + self.width > 1 + 1e-6:
+            raise ValueError("crop rectangle extends past the right edge of the image")
+        if self.y + self.height > 1 + 1e-6:
+            raise ValueError("crop rectangle extends past the bottom edge of the image")
+        return self
+
+
 class ClothingItemSort(str, Enum):
     """Supported sort orders for clothing item listings."""
 
@@ -52,6 +77,7 @@ class ClothingItemUpdate(BaseModel):
     season: str | None = Field(default=None, max_length=50)
     occasion: str | None = Field(default=None, max_length=100)
     image_path: str | None = Field(default=None, max_length=512)
+    image_crop: ImageCrop | None = None
     notes: str | None = None
     is_favorite: bool | None = None
     fashion_metadata: GarmentFashionMetadata | None = None
@@ -79,6 +105,7 @@ class ClothingItemResponse(BaseModel):
     season: str | None = None
     occasion: str | None = None
     image_path: str | None = None
+    image_crop: ImageCrop | None = None
     notes: str | None = None
     is_favorite: bool
     fashion_metadata: GarmentFashionMetadata | None = None

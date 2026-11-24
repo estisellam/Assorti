@@ -45,6 +45,7 @@ class ClothingItem(Base):
     season: Mapped[str | None] = mapped_column(String(50), nullable=True)
     occasion: Mapped[str | None] = mapped_column(String(100), nullable=True)
     image_path: Mapped[str | None] = mapped_column(String(512), nullable=True)
+    image_crop: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     tags: Mapped[list | None] = mapped_column(JSON, nullable=True)
     fashion_metadata: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     analysis_status: Mapped[str] = mapped_column(
