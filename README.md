@@ -4,8 +4,6 @@ Assorti is a personal wardrobe application with clothing uploads, saved outfits,
 
 Adèle combines the existing deterministic outfit engine, fashion rules, wardrobe context and optional Ollama inference. Vision analysis, embeddings and remote provider adapters exist; their availability depends on configuration and installed services. Remote providers can send data outside the machine. No MCP server is implemented.
 
-**Publication status:** cleanup safeguards are in place, but historical media, vector snapshots and environment data still require owner review. See private publication checklist.
-
 ## Components and stack
 
 | Path | Purpose |
@@ -134,10 +132,11 @@ The offline runner uses temporary storage, an in-memory database, disabled opt-i
 
 Root uppercase design documents and existing topic guides remain available as historical/deeper references. Screenshots under `docs/images/` require privacy and asset-rights review before publication.
 
-No license has been selected. Public availability alone does not grant a general license to reuse, modify or redistribute this code. The owner must choose licensing terms before a license file is added.
-## Publication and licensing status
+## License
 
-This repository is a sanitized source snapshot prepared for review. It contains no intended user uploads, local databases, environment files, RAG vector snapshots, or benchmark output. Review `PUBLICATION_REPORT.md` and independently verify the exported files before publishing.
+This project is source-available for portfolio and review purposes.  
+© 2026 Esther Hadas Vaknin. All rights reserved.  
+Commercial use requires written permission. Contact: estherhadasvaknin@gmail.com
 
 ## API host placeholders
 
