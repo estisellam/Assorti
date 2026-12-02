@@ -34,7 +34,7 @@
   --shadow-soft: none;
   --shadow-strong: none;
 
-  /* --radius-control is defined directly in tokens.css now (2px); no alias
+  /* --radius-control is defined directly in tokens.css; no alias
      here. --radius-pill (999px) stays reserved for the one exception
      REVISION 3 allows: the chat suggestion chips. */
   --radius-toast: var(--radius-control);
@@ -68,7 +68,7 @@
   --tap-min: 32px;
 
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --sidebar-width: 220px;
+  --sidebar-width: 240px;
 
   font-family: var(--font-sans);
   color: var(--color-text);

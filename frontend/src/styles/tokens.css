@@ -29,17 +29,17 @@
   --font-display: "Cormorant Garamond", Georgia, serif;
   --font-ui: "Jost", system-ui, sans-serif;
 
-  --radius-card: 2px;
+  --radius-card: 12px;
   --radius-pill: 999px;
-  --radius-frame: 2px;
-  --radius-thumb: 2px;
-  --control-h: 38px;
-  --input-h: 40px;
-  --radius-control: 2px;
-  --fs-body: 14px;
-  --fs-small: 12px;
+  --radius-frame: 12px;
+  --radius-thumb: 8px;
+  --control-h: 42px;
+  --input-h: 44px;
+  --radius-control: 10px;
+  --fs-body: 15px;
+  --fs-small: 13px;
   --fs-h1: 34px;
-  --fs-h2: 22px;
+  --fs-h2: 24px;
   --motion-fast: 180ms;
 
   /* Not in DESIGN_SPEC.md §3's palette, but needed for form/status states;
