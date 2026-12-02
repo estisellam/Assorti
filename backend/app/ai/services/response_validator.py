@@ -38,6 +38,7 @@ from app.core.exceptions import AIResponseValidationError, InvalidAIResponseErro
 from app.ai.services.caption_grounding import check_caption_grounding
 from app.ai.services.response_normalizer import normalize_response_payload
 from app.ai.persona.message_polisher import polish_assistant_message
+from app.ai.services.user_facing_text import sanitize_user_facing_text
 
 logger = logging.getLogger(__name__)
 
@@ -225,7 +226,7 @@ class ResponseValidator:
                 occasion=context.locked_outfit_occasion,
                 applied_principles=list(context.locked_outfit_applied_principles),
                 confidence=context.locked_outfit_confidence,
-                reasoning_summary=context.locked_outfit_reasoning_summary,
+                reasoning_summary=sanitize_user_facing_text(context.locked_outfit_reasoning_summary) or None,
                 generated_from=["outfit_engine", "fashion_reasoning_agent"],
             )
             repaired = True
@@ -285,7 +286,7 @@ class ResponseValidator:
             repaired = True
             validation_errors.append("Replaced LLM-provided fashion_scores with backend scores.")
 
-        assistant_message = parsed.assistant_message.strip()
+        assistant_message = sanitize_user_facing_text(parsed.assistant_message.strip())
         assistant_message, polish_repairs = polish_assistant_message(assistant_message)
         if polish_repairs:
             repaired = True
@@ -563,6 +564,9 @@ class ResponseValidator:
                     sanitized_entry["item_id"] = None
                 if cls._parse_uuid(sanitized_entry.get("outfit_id")) is None:
                     sanitized_entry["outfit_id"] = None
+                explanation = sanitized_entry.get("explanation")
+                if isinstance(explanation, str):
+                    sanitized_entry["explanation"] = sanitize_user_facing_text(explanation)
                 sanitized_explanations.append(sanitized_entry)
             normalized["explanations"] = sanitized_explanations
 
@@ -601,7 +605,7 @@ class ResponseValidator:
                 repairs.append("Removed item_recommendation with unknown item_id.")
                 continue
 
-            explanation = recommendation.explanation.strip()
+            explanation = sanitize_user_facing_text(recommendation.explanation.strip())
             if not explanation:
                 explanation = "Selected because it fits the current styling request."
                 repairs.append("Added fallback explanation to item_recommendation.")
@@ -643,7 +647,7 @@ class ResponseValidator:
                 repairs.append("Removed outfit_recommendation with unknown outfit_id.")
                 continue
 
-            explanation = recommendation.explanation.strip()
+            explanation = sanitize_user_facing_text(recommendation.explanation.strip())
             if not explanation:
                 explanation = "Selected because this saved outfit matches the styling request."
                 repairs.append("Added fallback explanation to outfit_recommendation.")

@@ -37,6 +37,7 @@ Rules:
 - Compare candidates and reject weaker options.
 - Choose exactly one winning candidate.
 - Do not expose chain-of-thought, scores, penalties, rankings, or engine terminology.
+- Never mention internal candidate labels or ids (C1, C2, candidate indexes, candidate_id) in short_explanation. Describe the clothes only.
 - Write with confident editorial voice: "I'd choose", "I'd pair", "This is the direction I'd recommend".
 - Return JSON only.
 

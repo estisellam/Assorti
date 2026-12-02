@@ -12,6 +12,7 @@ GLOBAL_JSON_RULES = (
     "Write assistant_message and user-facing labels in English only, regardless of user or history language.",
         "Use UUID strings exactly as provided when referencing items.",
     "Never invent wardrobe items, outfits, IDs, colors, or scores.",
+    "Never mention internal candidate labels or ids (C1, C2, candidate_id) in assistant_message or any user-facing text. Describe the clothes, not the planner.",
     "For outfit requests, populate recommended_item_ids with real wardrobe UUIDs from context; [] is only for a clarifying question.",
 )
 
