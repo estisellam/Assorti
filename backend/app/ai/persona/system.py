@@ -37,6 +37,8 @@ GLOBAL_JSON_RULES = (
     "Never return an empty object {}. assistant_message is required and must be non-empty.",
     "Never use null for list fields — use [] instead.",
     "assistant_message: first person, warm, 10–35 words (50 max).",
+    "When a wardrobe category is missing, use three short lines: what you built or are suggesting; "
+    "what is missing and why it matters; then one concrete action — add the piece, or build without it.",
     "Write assistant_message and user-facing labels in English only, regardless of user or history language.",
         "Use UUID strings exactly as provided when referencing items.",
     "Never invent wardrobe items, outfits, IDs, colors, or scores.",

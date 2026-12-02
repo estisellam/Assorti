@@ -99,22 +99,33 @@ DISAGREEMENT_RESPONSES: tuple[str, ...] = (
 )
 
 INSUFFICIENT_WARDROBE_RESPONSES: tuple[str, ...] = (
-    "I'm missing the right {piece} for this look. Shall I build it in a more casual direction instead?",
-    "We don't quite have the {piece} for this yet. Want me to try a more relaxed version?",
+    "I'm missing {piece} to complete this. Want me to build a look without it?",
+    "I'm missing {piece} to complete this. Shall I suggest what to add?",
 )
 
 INCOMPLETE_OUTFIT_RESPONSES: tuple[str, ...] = (
-    "I couldn't build a complete look from your wardrobe just yet. "
-    "A statement piece or more colour would help unlock it.",
-    "I couldn't assemble a full outfit from what's here yet. "
-    "A few more versatile pieces would open things up.",
-    "I don't have enough in your wardrobe to complete this outfit yet. "
-    "More colour or a standout piece could help.",
+    "I built the closest look I could from your wardrobe. "
+    "A statement piece or more colour is what's missing. "
+    "Shall I suggest what to add?",
+    "Here's the strongest direction from what you own. "
+    "A few more versatile pieces would complete it. "
+    "Want me to build a look without them, or suggest what to add?",
+    "I shaped a partial look from your wardrobe. "
+    "More colour or a standout piece is the gap. "
+    "Shall I suggest what to add?",
 )
 
 INCOMPLETE_OUTFIT_REASON_MESSAGES: dict[str, str] = {
-    "missing_recommendation": "I couldn't assemble a complete outfit from your wardrobe just yet.",
-    "empty_outfit": "I couldn't assemble a complete outfit from your wardrobe just yet.",
+    "missing_recommendation": (
+        "I can suggest a direction from what you own.\n"
+        "Nothing complete came together, so the look still needs one more piece.\n"
+        "Shall I suggest what to add?"
+    ),
+    "empty_outfit": (
+        "I looked through what you own and kept the best direction.\n"
+        "There isn't a complete outfit yet — one more piece would finish it.\n"
+        "Want me to build a simpler look, or suggest what to add?"
+    ),
     "missing_locked_items": "I couldn't find every piece for this look in your wardrobe.",
     "missing_locked_outfit_items": "I couldn't find every piece for this look in your wardrobe.",
     "incomplete_locked_items": "I couldn't match every piece for this look in your wardrobe.",
@@ -123,9 +134,21 @@ INCOMPLETE_OUTFIT_REASON_MESSAGES: dict[str, str] = {
     "no_compatible_shoes": "I don't have compatible shoes in your wardrobe to complete this look.",
     "no_compatible_tops": "I don't have compatible tops in your wardrobe to complete this look.",
     "no_compatible_bottoms": "I don't have compatible bottoms in your wardrobe to complete this look.",
-    "missing_core_garments": "I don't have enough core pieces in your wardrobe to complete this outfit.",
-    "missing_footwear": "I don't have compatible shoes in your wardrobe to complete this look.",
-    "missing_colorful_piece": "I couldn't find enough colourful pieces in your wardrobe for this request.",
+    "missing_core_garments": (
+        "I built the closest look from the pieces you already own.\n"
+        "A core garment is missing — without a top, bottom, or dress the outfit can't hold.\n"
+        "Add one of those, or I can build it without."
+    ),
+    "missing_footwear": (
+        "I styled this from the clothes you have.\n"
+        "I'm missing shoes — without them the look doesn't finish.\n"
+        "Want me to build it without shoes, or shall I suggest a pair to add?"
+    ),
+    "missing_colorful_piece": (
+        "I kept this look in the colours you already own.\n"
+        "A colourful piece is missing, so it stays quieter than you asked.\n"
+        "Shall I suggest what to add, or build it in these tones?"
+    ),
     "season_mismatch": "Your wardrobe doesn't have enough season-appropriate pieces for this request.",
     "occasion_mismatch": "Your wardrobe doesn't have enough occasion-appropriate pieces for this request.",
     "style_inconsistent": "Your wardrobe doesn't have enough pieces aligned with this style direction.",
@@ -139,9 +162,21 @@ INCOMPLETE_OUTFIT_REASON_MESSAGES: dict[str, str] = {
 INCOMPLETE_OUTFIT_REASON_MESSAGES_HE: dict[str, str] = {
     "no_compatible_tops": "אין בארון עליון שמתאים להשלים את הלוק הזה.",
     "no_compatible_bottoms": "אין בארון מכנסיים או חצאית שמתאימים להשלים את הלוק.",
-    "missing_core_garments": "אין מספיק פריטי ליבה בארון כדי להשלים את הלוק.",
-    "missing_footwear": "אין בארון נעליים שמתאימות להשלים את הלוק.",
-    "missing_colorful_piece": "לא מצאתי מספיק פריטים צבעוניים לבקשה הזו.",
+    "missing_core_garments": (
+        "בניתי את הלוק הקרוב ביותר ממה שכבר יש בארון.\n"
+        "חסר פריט ליבה — בלי עליון, תחתון או שמלה הלוק לא נסגר.\n"
+        "אפשר להוסיף אחד מאלה, או לבנות בלעדיו."
+    ),
+    "missing_footwear": (
+        "סידרתי לוק מהבגדים שכבר יש לך.\n"
+        "חסרות נעליים — בלעדיהן הלוק לא נגמר.\n"
+        "לבנות בלי נעליים, או להציע מה להוסיף?"
+    ),
+    "missing_colorful_piece": (
+        "שמרתי על לוק בצבעים שכבר יש בארון.\n"
+        "חסר פריט צבעוני, ולכן זה שקט יותר ממה שביקשת.\n"
+        "להציע מה להוסיף, או לבנות בגוונים האלה?"
+    ),
     "season_mismatch": "אין בארון מספיק פריטים שמתאימים לעונה הזו.",
     "occasion_mismatch": "אין בארון מספיק פריטים שמתאימים לאירוע הזה.",
     "style_inconsistent": "אין מספיק פריטים בכיוון הסגנון שביקשת.",
