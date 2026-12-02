@@ -91,6 +91,8 @@
     "passwordRequired": "Password is required.",
     "unableSignIn": "Unable to sign in.",
     "inviteOnly": "Accounts are created from an invite link.",
+    "needAccount": "Don't have an account?",
+    "createOne": "Create one",
     "a11yStatement": "Accessibility statement",
     "inviteRequired": "Invite required",
     "inviteRequiredBody": "This beta is invite-only. Ask the owner for a link, then open it to create your account.",

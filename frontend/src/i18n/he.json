@@ -91,6 +91,8 @@
     "passwordRequired": "צריך למלא סיסמה.",
     "unableSignIn": "לא הצלחנו להכניס אתכם.",
     "inviteOnly": "חשבון נוצר מקישור הזמנה.",
+    "needAccount": "אין לכם חשבון?",
+    "createOne": "יצירת חשבון",
     "a11yStatement": "הצהרת נגישות",
     "inviteRequired": "נדרשת הזמנה",
     "inviteRequiredBody": "הבטא הזו בהזמנה בלבד. בקשו מהבעלים קישור, ופתחו אותו כדי ליצור חשבון.",

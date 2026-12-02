@@ -103,7 +103,7 @@ export function LoginPage() {
           </Button>
         </form>
         <p className={styles.switchPrompt}>
-          {t("auth.inviteOnly")}
+          {t("auth.needAccount")} <Link to={routes.register}>{t("auth.createOne")}</Link>
         </p>
         <footer className={styles.footer}>
           <Link to={routes.accessibility}>{t("auth.a11yStatement")}</Link>
