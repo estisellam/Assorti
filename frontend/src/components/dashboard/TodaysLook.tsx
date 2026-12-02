@@ -1,19 +1,18 @@
-import { Shuffle } from "lucide-react";
-
 import type { Outfit } from "../../types/outfit";
+import { formatOccasionLabel } from "../../utils/format";
+import { resolveMediaUrl } from "../../utils/imageUrl";
 import { AdeleAvatar } from "../common/AdeleAvatar";
 import { GarmentFrame } from "../common/GarmentFrame";
-import { resolveMediaUrl } from "../../utils/imageUrl";
+import { lookNote } from "./lookNote";
 import styles from "./TodaysLook.module.css";
 
 interface TodaysLookProps {
   outfit: Outfit | null;
-  lookCount: number;
   onWearToday: () => void;
   onAnotherIdea: () => void;
 }
 
-export function TodaysLook({ outfit, lookCount, onWearToday, onAnotherIdea }: TodaysLookProps) {
+export function TodaysLook({ outfit, onWearToday, onAnotherIdea }: TodaysLookProps) {
   if (!outfit) {
     return (
       <section aria-label="Today's look" className={styles.section}>
@@ -25,13 +24,15 @@ export function TodaysLook({ outfit, lookCount, onWearToday, onAnotherIdea }: To
     );
   }
 
+  const occasion = formatOccasionLabel(outfit.occasion);
+
   return (
     <section aria-label="Today's look" className={styles.section}>
       <div className={styles.grid}>
         <div className={styles.garmentColumn}>
           <div className={styles.headingRow}>
             <h2>Today's look</h2>
-            {outfit.occasion ? <p className={styles.occasion}>{outfit.occasion}</p> : null}
+            {occasion ? <p className={styles.occasion}>{occasion}</p> : null}
           </div>
 
           <div className={styles.items}>
@@ -55,8 +56,7 @@ export function TodaysLook({ outfit, lookCount, onWearToday, onAnotherIdea }: To
 
           <p className={styles.quote}>
             &ldquo;
-            {outfit.description ||
-              `${outfit.name} pairs easily and keeps you comfortable for the day ahead.`}
+            {lookNote(outfit)}
             &rdquo;
           </p>
 
@@ -64,12 +64,9 @@ export function TodaysLook({ outfit, lookCount, onWearToday, onAnotherIdea }: To
             <button className={styles.primary} onClick={onWearToday} type="button">
               Wear today
             </button>
-            {lookCount > 1 ? (
-              <button className={styles.secondary} onClick={onAnotherIdea} type="button">
-                <Shuffle aria-hidden="true" size={14} />
-                Show another look
-              </button>
-            ) : null}
+            <button className={styles.secondary} onClick={onAnotherIdea} type="button">
+              Show another look
+            </button>
           </div>
         </div>
       </div>

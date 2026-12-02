@@ -34,12 +34,14 @@
 }
 
 .items {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 14px;
 }
 
 .item {
+  width: 160px;
+  flex: 0 0 160px;
   margin: 0;
   display: grid;
   gap: 8px;

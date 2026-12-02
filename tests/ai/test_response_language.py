@@ -207,7 +207,9 @@ def test_deterministic_fashion_copy_is_localized() -> None:
     )
     plan = DeterministicFashionProvider().compose(request)
     assert "ranked wardrobe candidates" not in plan.explanation.lower()
-    assert plan.explanation.startswith("Chosen")
+    assert "Chosen from your wardrobe for this occasion." not in plan.explanation
+    assert "School" in plan.explanation
+    assert "formality" in plan.explanation
 
 
 def test_infer_response_locale_iphone_school_regression() -> None:

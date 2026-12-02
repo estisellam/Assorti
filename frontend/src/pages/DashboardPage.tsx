@@ -68,7 +68,6 @@ export function DashboardPage() {
 
       <section className={styles.section}>
         <TodaysLook
-          lookCount={outfitsWithItems.length}
           onAnotherIdea={handleAnotherIdea}
           onWearToday={handleWearToday}
           outfit={activeLook}

@@ -1,3 +1,12 @@
+/** Sentence-case the first letter of an occasion key such as "casual" or "black_tie". */
+export function formatOccasionLabel(value: string | null | undefined): string | null {
+  const cleaned = (value ?? "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
+  if (!cleaned) {
+    return null;
+  }
+  return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+}
+
 export function formatShortDate(value: string): string {
   return new Intl.DateTimeFormat("en-US", {
     month: "short",
