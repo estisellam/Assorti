@@ -13,7 +13,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import re
 
-_HEBREW = re.compile(r"[\u0590-\u05FF]")
+_HEBREW = re.compile(r"[\u0590-\u05F2]")  # exclude geresh/gershayim (U+05F3/U+05F4) used in English punctuation
 _LATIN = re.compile(r"[A-Za-z]")
 
 

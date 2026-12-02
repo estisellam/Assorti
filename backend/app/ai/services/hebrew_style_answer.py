@@ -37,7 +37,7 @@ def hebrew_style_fallback(question: str) -> str:
     grounded = compose_grounded_style_answer(question, plan)
     if grounded is not None:
         return grounded.text
-    return "אפשר לדייק: תגידי איזה פריט או אירוע, ואתן כיוון ברור בעברית."
+    return "אדל יצאה לרגע לחופשה קצרה 🌴 — תחזרי עוד מעט עם המלצות שתוציאי עליהן את העיניים."
 
 
 def english_style_fallback(question: str) -> str:
@@ -48,7 +48,7 @@ def english_style_fallback(question: str) -> str:
     grounded = compose_grounded_style_answer(question, plan)
     if grounded is not None:
         return grounded.text
-    return "Tell me the garment or occasion and I will give a clear styling direction."
+    return "Adèle has stepped out for a moment 🌴 — she'll be back shortly with styling ideas just for you."
 
 
 def style_answer_needs_fallback(message: str, *, user_message: str, expected_locale: str | None = None) -> bool:
