@@ -2,7 +2,6 @@ import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 
-import { getApiBaseUrl, resolveMediaUrl } from "../../api/config";
 import { AccessibleText } from "../ui/AccessibleText";
 import { CachedRemoteImage } from "../ui/CachedRemoteImage";
 import { getLocaleDirection } from "../../locales";
@@ -10,6 +9,7 @@ import type { ClothingItem } from "../../api/types";
 import { colors } from "../../theme/colors";
 import { categoryTranslationKey } from "./categoryLabels";
 import { garmentDisplayName, garmentInitials } from "./garmentName";
+import { clothingImagePath, clothingImageUri } from "./garmentImage";
 import { garmentLabel } from "./garmentLabels";
 
 type WardrobeItemCardProps = {
@@ -22,9 +22,8 @@ export function WardrobeItemCard({ item, onPress, onDelete }: WardrobeItemCardPr
   const { t, i18n } = useTranslation();
   const direction = getLocaleDirection(i18n.language);
   const textAlign = direction === "rtl" ? "right" : "left";
-  const imagePath =
-    item.fashion_metadata?.image_variants?.thumbnail ?? item.image_url ?? item.image_path;
-  const imageUri = resolveMediaUrl(imagePath, getApiBaseUrl());
+  const imagePath = clothingImagePath(item);
+  const imageUri = clothingImageUri(item);
   const categoryKey = categoryTranslationKey(item.category_name);
   const categoryLabel = categoryKey ? t(categoryKey) : item.category_name;
   const colorLabel = item.color ? garmentLabel(item.color, i18n.language) : "";

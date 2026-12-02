@@ -13,6 +13,7 @@ import { AccessibleText } from "../ui/AccessibleText";
 import { CachedRemoteImage } from "../ui/CachedRemoteImage";
 import { colors } from "../../theme/colors";
 import { radius, spacing } from "../../theme";
+import { clothingImagePath, clothingImageUri } from "../wardrobe/garmentImage";
 import { garmentLabel } from "../wardrobe/garmentLabels";
 import { garmentDisplayName } from "../wardrobe/garmentName";
 
@@ -133,7 +134,8 @@ export function OutfitRecommendationCard({
             ) ||
             t("chat.outfit.unknownCategory");
           const name = garmentDisplayName(item ?? snapshot, i18n.language);
-          const imagePath = item?.image_url ?? item?.image_path ?? snapshot?.image_path;
+          const imagePath = clothingImagePath(item) ?? clothingImagePath(snapshot);
+          const imageUri = clothingImageUri(item) ?? clothingImageUri(snapshot);
           const alt = t("chat.outfit.itemImageAlt", { name, category });
 
           return (
@@ -146,6 +148,7 @@ export function OutfitRecommendationCard({
             >
               <CachedRemoteImage
                 path={imagePath}
+                uri={imageUri}
                 alt={alt}
                 fallbackLabel={name.slice(0, 2)}
                 style={styles.itemImage}
