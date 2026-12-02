@@ -36,7 +36,7 @@ export function OnboardingPage() {
             type="button"
             variant="secondary"
           >
-            Upload one photo
+            Add a piece
           </Button>
         </div>
       </div>

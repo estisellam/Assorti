@@ -1059,7 +1059,7 @@ Home, outfits, and garment crops (web only, not pushed):
 
 First login with an empty wardrobe shows an onboarding screen on Home only:
 - Copy and layout follow Revision 3 (34px title, 2px radius, hairline steps, `adele-full.jpg`, bordeaux primary / noir secondary).
-- "Add several items" opens the existing batch upload. "Upload one photo" opens the existing single-item form.
+- "Add several items" opens the existing batch upload. "Add a piece" opens the existing single-item form.
 - A wardrobe that already has a garment, and a failed item-count request, still render the existing home screen. No other page was restyled.
 - Tests: `frontend/src/pages/HomeEntry.test.tsx` (empty wardrobe, both upload paths, existing wardrobe, count failure).
 

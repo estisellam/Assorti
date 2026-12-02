@@ -64,7 +64,7 @@ describe("HomeEntry", () => {
     renderHome();
 
     await screen.findByRole("heading", { name: "Add your first piece" });
-    fireEvent.click(screen.getByRole("button", { name: "Upload one photo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Add a piece" }));
     expect(await screen.findByRole("heading", { name: "Single upload" })).toBeTruthy();
   });
 
