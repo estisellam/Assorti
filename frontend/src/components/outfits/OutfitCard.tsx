@@ -1,7 +1,7 @@
 import { Copy, Edit3, Heart, Images, Trash2 } from "lucide-react";
 
 import type { Outfit } from "../../types/outfit";
-import { formatShortDate } from "../../utils/format";
+import { formatMonthDay, formatOccasionLabel } from "../../utils/format";
 import { resolveMediaUrl } from "../../utils/imageUrl";
 import styles from "./OutfitCard.module.css";
 
@@ -12,21 +12,41 @@ interface OutfitCardProps {
   onEdit: () => void;
 }
 
+export function outfitSummaryLine(outfit: Outfit): string {
+  const count = outfit.clothing_items.length;
+  const pieces = `${count} ${count === 1 ? "piece" : "pieces"}`;
+  return [formatOccasionLabel(outfit.occasion), pieces, formatMonthDay(outfit.created_at)]
+    .filter(Boolean)
+    .join(" · ");
+}
+
 export function OutfitCard({
   outfit,
   onDelete,
   onDuplicate,
   onEdit,
 }: OutfitCardProps) {
-  const coverUrl =
-    resolveMediaUrl(outfit.image_path) ??
-    resolveMediaUrl(outfit.clothing_items.find((item) => item.image_path)?.image_path ?? null);
+  const pieces = outfit.clothing_items.filter((item) => item.image_path || item.name);
+  const coverUrl = resolveMediaUrl(outfit.image_path);
 
   return (
     <article className={styles.card}>
-      <div className={styles.cover}>
-        {coverUrl ? (
-          <img alt={outfit.name} className={`${styles.image} garmentPhoto`} src={coverUrl} />
+      <div className={styles.collage}>
+        {pieces.length > 0 ? (
+          pieces.map((item) => {
+            const imageUrl = resolveMediaUrl(item.image_path);
+            return (
+              <div className={styles.cell} key={item.id}>
+                {imageUrl ? (
+                  <img alt={item.name} className={`${styles.cellImage} garmentPhoto`} src={imageUrl} />
+                ) : (
+                  <span className={styles.cellFallback} aria-hidden="true" />
+                )}
+              </div>
+            );
+          })
+        ) : coverUrl ? (
+          <img alt={outfit.name} className={`${styles.cellImage} garmentPhoto`} src={coverUrl} />
         ) : (
           <div className={styles.fallback} aria-hidden="true">
             <Images size={34} />
@@ -42,25 +62,8 @@ export function OutfitCard({
       </div>
 
       <div className={styles.body}>
-        <div className={styles.heading}>
-          <h2>{outfit.name}</h2>
-          <span>{formatShortDate(outfit.created_at)}</span>
-        </div>
-
-        <dl className={styles.meta}>
-          <div>
-            <dt>Occasion</dt>
-            <dd>{outfit.occasion || "Open"}</dd>
-          </div>
-          <div>
-            <dt>Season</dt>
-            <dd>{outfit.season || "Any"}</dd>
-          </div>
-          <div>
-            <dt>Pieces</dt>
-            <dd>{outfit.clothing_items.length}</dd>
-          </div>
-        </dl>
+        <h2>{outfit.name}</h2>
+        <p className={styles.summary}>{outfitSummaryLine(outfit)}</p>
 
         <div className={styles.actions}>
           <button className={styles.actionButton} onClick={onEdit} type="button">
