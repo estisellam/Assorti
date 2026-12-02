@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 
 from app.ai.services.hebrew_outfit_caption import is_garbled_hebrew
+from app.ai.services.response_language import language_mismatch
 
 _UUID = re.compile(r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 _LEAK_MARKERS = (
@@ -62,12 +63,15 @@ def style_answer_needs_fallback(message: str, *, user_message: str, expected_loc
         return True
     if stripped.startswith("{") and "assistant_message" in stripped:
         return True
-    if expected_locale != "en" and re.search(r"[^\u0000-\u007f\u0590-\u05ff\s.,!?'\"׳״\-—:()]", stripped):
+    if expected_locale != "en" and re.search(r"[^\u0000-\u007f֐-׿\s.,!?'\"׳״\-—:()]", stripped):
         return True
-    hebrew_chars = len(re.findall(r"[\u0590-\u05ff]", stripped))
-    if expected_locale == "en" and hebrew_chars:
+    hebrew_chars = len(re.findall(r"[֐-׿]", stripped))
+    # Use language_mismatch (45% threshold) instead of rejecting any Hebrew char in
+    # an English response — llama3.2 often emits curly quotes or punctuation that
+    # fall in the Hebrew Unicode block (U+05F3/U+05F4) without the response being Hebrew.
+    if expected_locale == "en" and language_mismatch(stripped, "en"):
         return True
-    user_hebrew = expected_locale == "he" or (expected_locale is None and any("\u0590" <= char <= "\u05ff" for char in (user_message or "")))
+    user_hebrew = expected_locale == "he" or (expected_locale is None and any("֐" <= char <= "׿" for char in (user_message or "")))
     if user_hebrew and stripped in _VALID_SHORT_HEBREW:
         return False
     if user_hebrew and stripped.startswith(("אני רוצה ", "רוצה ")):
