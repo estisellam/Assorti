@@ -29,7 +29,7 @@ export function ChatMessage({ message, conversationId, onRefine }: ChatMessagePr
           <p className={styles.assistantMeta}>
             Adèle · <time dateTime={message.createdAt}>{formatTime(message.createdAt)}</time>
           </p>
-          <p className={styles.assistantText}>{message.content}</p>
+          <p className={styles.assistantBubble}>{message.content}</p>
         </div>
       </div>
 

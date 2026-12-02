@@ -53,10 +53,11 @@
 .messages {
   display: grid;
   align-content: start;
-  gap: 20px;
+  gap: 16px;
   min-height: 0;
   overflow: auto;
-  padding: 24px;
+  padding: 24px 20px;
+  scroll-padding-bottom: 8px;
 }
 
 .error {
@@ -79,9 +80,10 @@
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr) max-content;
   align-items: center;
-  gap: 12px;
-  padding: 14px 24px;
+  gap: 10px;
+  padding: 12px 16px;
   border-top: 1px solid var(--color-line);
+  background: var(--color-surface);
 }
 
 .attachButton {
@@ -107,11 +109,13 @@
   padding: 0 16px;
   border: 1px solid var(--color-input-line);
   border-radius: var(--radius-control);
-  background: var(--color-surface);
+  background: var(--color-bg);
+  transition: border-color 0.15s;
 }
 
 .inputWrap:focus-within {
   border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 12%, transparent);
 }
 
 .inputWrap textarea {

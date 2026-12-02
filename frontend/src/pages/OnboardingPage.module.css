@@ -1,8 +1,8 @@
 .page {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 240px;
-  gap: 56px;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr) 280px;
+  gap: 48px;
+  align-items: center;
 }
 
 .copy h1 {
@@ -11,15 +11,15 @@
   font-family: var(--font-display);
   font-size: var(--fs-h1);
   font-weight: 500;
-  line-height: 1.05;
+  line-height: 1.1;
 }
 
 .lede {
-  margin: 12px 0 0;
-  max-width: 36rem;
+  margin: 14px 0 0;
+  max-width: 34rem;
   color: var(--color-text-2);
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.6;
 }
 
 .steps {
@@ -72,8 +72,9 @@
 .portrait img {
   width: 100%;
   aspect-ratio: 3 / 4;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-card);
   object-fit: cover;
+  object-position: top center;
   background: var(--color-tile);
 }
 

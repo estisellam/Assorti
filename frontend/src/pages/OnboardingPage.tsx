@@ -42,7 +42,7 @@ export function OnboardingPage() {
       </div>
 
       <figure className={styles.portrait}>
-        <img alt="" src="/brand/adele-full.jpg" />
+        <img alt="Adèle, your AI stylist" src="/brand/adle in the city.png" />
         <figcaption>Adèle · AI stylist</figcaption>
       </figure>
     </div>
