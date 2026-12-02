@@ -289,6 +289,6 @@ def test_settings_keep_chat_vision_and_embedding_models_separate() -> None:
 
     settings = Settings()
     assert settings.ollama_model == "llama3.2"
-    assert settings.ollama_vision_model == "qwen3-vl:2b-instruct"
+    assert settings.ollama_vision_model == "gemma3:4b"
     assert settings.ollama_embedding_model == "nomic-embed-text"
     assert settings.fashion_reasoning_provider == "deterministic"
