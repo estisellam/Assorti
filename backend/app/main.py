@@ -15,6 +15,7 @@ from app.ai.routers.conversations import router as conversations_router
 from app.api.calendar_events import router as calendar_events_router
 from app.api.auth import router as auth_router
 from app.api.categories import router as categories_router
+from app.api.batch_upload import router as batch_upload_router
 from app.api.clothing_items import router as clothing_items_router
 from app.api.outfits import router as outfits_router
 from app.api.recommendations import router as recommendations_router
@@ -81,6 +82,7 @@ app.add_exception_handler(StarletteHTTPException, http_exception_handler)
 
 app.include_router(auth_router, prefix=settings.api_v1_prefix)
 app.include_router(categories_router, prefix=settings.api_v1_prefix)
+app.include_router(batch_upload_router, prefix=settings.api_v1_prefix)
 app.include_router(clothing_items_router, prefix=settings.api_v1_prefix)
 app.include_router(outfits_router, prefix=settings.api_v1_prefix)
 app.include_router(recommendations_router, prefix=settings.api_v1_prefix)

@@ -1,0 +1,134 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: color-mix(in srgb, var(--color-text) 78%, transparent);
+}
+
+.dialog {
+  display: grid;
+  gap: 16px;
+  width: min(920px, 100%);
+  max-height: 92vh;
+  overflow: auto;
+  padding: 22px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.header h2 {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: var(--fs-h2);
+  font-weight: 500;
+}
+
+.status,
+.tips p,
+.error {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.error {
+  color: var(--color-error);
+}
+
+.tips,
+.card {
+  display: grid;
+  gap: 12px;
+}
+
+.check,
+.file,
+.card label {
+  display: grid;
+  gap: 6px;
+  color: var(--color-text-2);
+  font-size: 0.85rem;
+}
+
+.card input,
+.card select,
+.file input {
+  min-height: var(--input-h);
+  padding: 0 10px;
+  border: 1px solid var(--color-input-line);
+  border-radius: var(--radius-control);
+  background: var(--color-input-background);
+  color: var(--color-text);
+  font: inherit;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  padding: 12px;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-frame);
+}
+
+.card img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: contain;
+  background: var(--color-tile);
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primary,
+.secondary {
+  min-height: var(--control-h);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.primary {
+  border: 1px solid transparent;
+  background: var(--color-button-bg);
+  color: var(--color-on-accent);
+}
+
+.secondary {
+  border: 1px solid var(--color-text);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.card input:focus-visible,
+.card select:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.primary:disabled {
+  opacity: 0.6;
+}

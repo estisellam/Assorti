@@ -14,6 +14,10 @@ from app.cqrs.commands.auth import (
     UpdateStylePreferencesCommand,
     UploadAvatarCommand,
 )
+from app.cqrs.commands.batch_upload import (
+    SaveBatchUploadCommand,
+    StartBatchUploadCommand,
+)
 from app.cqrs.commands.calendar import (
     CreateCalendarEventCommand,
     DeleteCalendarEventCommand,
@@ -64,6 +68,11 @@ from app.cqrs.handlers.auth_command_handler import (
     UploadAvatarCommandHandler,
 )
 from app.cqrs.handlers.auth_query_handler import GetCurrentUserQueryHandler
+from app.cqrs.handlers.batch_upload_command_handler import (
+    SaveBatchUploadCommandHandler,
+    StartBatchUploadCommandHandler,
+)
+from app.cqrs.handlers.batch_upload_query_handler import GetBatchUploadQueryHandler
 from app.cqrs.handlers.calendar_command_handler import (
     CreateCalendarEventCommandHandler,
     DeleteCalendarEventCommandHandler,
@@ -124,6 +133,7 @@ from app.cqrs.handlers.outfit_query_handler import (
 )
 from app.cqrs.queries.analytics import GetDashboardAnalyticsQuery
 from app.cqrs.queries.auth import GetCurrentUserQuery
+from app.cqrs.queries.batch_upload import GetBatchUploadQuery
 from app.cqrs.queries.calendar import GetCalendarEventQuery, GetCalendarEventsQuery
 from app.cqrs.queries.category import GetCategoriesQuery, GetCategoryQuery
 from app.cqrs.queries.clothing import (
@@ -222,6 +232,14 @@ def build_command_dispatcher(
     dispatcher.register(
         ReanalyzeClothingCommand,
         ReanalyzeClothingCommandHandler(clothing_item_service).handle,
+    )
+    dispatcher.register(
+        StartBatchUploadCommand,
+        StartBatchUploadCommandHandler(clothing_item_service).handle,
+    )
+    dispatcher.register(
+        SaveBatchUploadCommand,
+        SaveBatchUploadCommandHandler(clothing_item_service).handle,
     )
 
     # Outfits
@@ -325,6 +343,10 @@ def build_query_dispatcher(
     dispatcher.register(
         SearchClothingQuery,
         SearchClothingQueryHandler(clothing_item_service).handle,
+    )
+    dispatcher.register(
+        GetBatchUploadQuery,
+        GetBatchUploadQueryHandler(clothing_item_service).handle,
     )
     dispatcher.register(
         GetOutfitsQuery,

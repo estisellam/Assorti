@@ -19,6 +19,7 @@ import styles from "./AddClothingModal.module.css";
 interface AddClothingModalProps {
   categories: Category[];
   initialItem?: ClothingItem | null;
+  initialImageFile?: File | null;
   isOpen: boolean;
   isSaving: boolean;
   submitError?: string | null;
@@ -77,6 +78,7 @@ function formFromItem(item: ClothingItem | null | undefined): FormState {
 export function AddClothingModal({
   categories,
   initialItem,
+  initialImageFile,
   isOpen,
   isSaving,
   submitError,
@@ -108,12 +110,13 @@ export function AddClothingModal({
     setForm(formFromItem(initialItem));
     setErrors({});
     setDroppedImageName("");
-    setSelectedImageFile(null);
+    setSelectedImageFile(initialImageFile ?? null);
     setPreviewError(null);
     setManualMode(Boolean(initialItem));
-    setPreviewUrl(null);
+    setPreviewUrl(initialImageFile ? URL.createObjectURL(initialImageFile) : null);
+    setDroppedImageName(initialImageFile?.name ?? "");
     window.setTimeout(() => firstFieldRef.current?.focus(), 0);
-  }, [initialItem, isOpen]);
+  }, [initialImageFile, initialItem, isOpen]);
 
   useEffect(() => {
     if (!isOpen) {

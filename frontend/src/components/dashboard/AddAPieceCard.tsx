@@ -25,6 +25,13 @@ export function AddAPieceCard({ reviewCount }: AddAPieceCardProps) {
         </button>
         <button
           className={styles.secondaryAction}
+          onClick={() => navigate(`${routes.wardrobe}?batch=1`)}
+          type="button"
+        >
+          Add several items
+        </button>
+        <button
+          className={styles.secondaryAction}
           onClick={() => navigate(routes.wardrobe + "/new")}
           type="button"
         >

@@ -1054,3 +1054,12 @@ Home, outfits, and garment crops (web only, not pushed):
 - Today's look frames are a fixed 160px 3:4, with "Show another look" always available. Adèle's note uses the generated reason; the generic "Chosen from your wardrobe for this occasion." fallback is now a sentence that names the pieces and a capitalised occasion.
 - Outfit cards show every piece in a two-column collage. The occasion/season/pieces table is one line, e.g. "Casual · 2 pieces · Nov 23".
 - Saved crops render wherever a garment image appears (wardrobe, home, outfits, chat). Tests: `lookNote`, `OutfitCard`, `cropDisplayTransform`, `GarmentFrame` crop host.
+
+### Session — batch upload — 2026-12-02
+
+Batch upload ("Add several items") is in on `beta-launch`:
+- One photo is detected, cropped, background-cleaned, and tagged off the request thread. The client polls progress.
+- Review grid: cleaned image with an original toggle, editable tags, remove, and the existing crop tool. One "Save all (N)" button.
+- No detection, a person in the photo, or a detection failure falls back to the single-item form with a plain message.
+- Original, crop, mask, and cleaned files are stored under the owner's uploads and served with the image token. EXIF is stripped.
+- Tests: `tests/ai/test_batch_upload_pipeline.py` (synthetic images, shoe pair, person/empty/error fallbacks). Benchmark: `scripts/benchmark_batch_upload.py` reading `BATCH_UPLOAD_TEST_DIR`.

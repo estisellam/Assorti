@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
-import { useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { AddClothingModal } from "../components/wardrobe/AddClothingModal";
+import { BatchUploadDialog } from "../components/wardrobe/BatchUploadDialog";
 import { CategoryTabs } from "../components/wardrobe/CategoryTabs";
 import { GarmentAnalysisDialog } from "../components/wardrobe/GarmentAnalysisDialog";
 import { DeleteClothingModal } from "../components/wardrobe/DeleteClothingModal";
@@ -38,6 +39,9 @@ export function WardrobePage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [itemToDelete, setItemToDelete] = useState<ClothingItem | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [batchOpen, setBatchOpen] = useState(false);
+  const [fallbackFile, setFallbackFile] = useState<File | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [mutationError, setMutationError] = useState<string | null>(null);
   const [analysisItem, setAnalysisItem] = useState<ClothingItem | null>(null);
@@ -141,8 +145,19 @@ export function WardrobePage() {
     navigate(routes.wardrobe, { replace: true });
   }, [activeRouteItem, id, isLoading, navigate]);
 
+  useEffect(() => {
+    if (searchParams.get("batch") !== "1") {
+      return;
+    }
+    setBatchOpen(true);
+    const next = new URLSearchParams(searchParams);
+    next.delete("batch");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+
   function closeForm(): void {
     setMutationError(null);
+    setFallbackFile(null);
     navigate(routes.wardrobe);
   }
 
@@ -263,6 +278,7 @@ export function WardrobePage() {
       <WardrobeToolbar
         itemCount={total}
         onAdd={() => navigate(`${routes.wardrobe}/new`)}
+        onAddSeveral={() => setBatchOpen(true)}
         onSearchChange={setSearchTerm}
         onToggleFilters={() => setFiltersOpen((current) => !current)}
         reviewCount={reviewCount}
@@ -318,8 +334,25 @@ export function WardrobePage() {
         />
       ) : null}
 
+      <BatchUploadDialog
+        categories={categories}
+        isOpen={batchOpen}
+        onClose={() => setBatchOpen(false)}
+        onFallback={(file, message) => {
+          setFallbackFile(file);
+          setMutationError(message);
+          setBatchOpen(false);
+          navigate(`${routes.wardrobe}/new`);
+        }}
+        onSaved={() => {
+          setBatchOpen(false);
+          window.location.reload();
+        }}
+      />
+
       <AddClothingModal
         categories={categories}
+        initialImageFile={fallbackFile}
         initialItem={activeRouteItem}
         isOpen={shouldShowForm && (isNewRoute || Boolean(activeRouteItem))}
         isSaving={isSaving}

@@ -6,6 +6,7 @@ interface WardrobeToolbarProps {
   itemCount: number;
   reviewCount: number;
   onAdd: () => void;
+  onAddSeveral: () => void;
   onSearchChange: (value: string) => void;
   onToggleFilters: () => void;
   searchValue: string;
@@ -15,6 +16,7 @@ export function WardrobeToolbar({
   itemCount,
   reviewCount,
   onAdd,
+  onAddSeveral,
   onSearchChange,
   onToggleFilters,
   searchValue,
@@ -46,6 +48,9 @@ export function WardrobeToolbar({
           Filter
         </button>
 
+        <button className={styles.filterButton} onClick={onAddSeveral} type="button">
+          Add several items
+        </button>
         <button className={styles.addButton} onClick={onAdd} type="button">
           Add a piece
         </button>
