@@ -13,12 +13,17 @@ from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 
-DEFAULT_OLLAMA_BASE_URL = "http://127.0.0.1:11434"
+DEFAULT_OLLAMA_BASE_URL = "http://localhost:11434"
 _DOCKER_OLLAMA_HOSTS = frozenset({"ollama", "host.docker.internal"})
 
 
 def resolve_local_ollama_base_url(value: str | None) -> str:
-    """Point the backend at native local Ollama, not a Docker service hostname."""
+    """Resolve OLLAMA_BASE_URL.
+
+    Unset or blank uses local dev (http://localhost:11434). An explicit URL is
+    kept, including a private VPS. Docker Compose service hostnames are still
+    mapped to that local default so a host-side backend does not call them.
+    """
     raw = (value or "").strip()
     if not raw:
         return DEFAULT_OLLAMA_BASE_URL

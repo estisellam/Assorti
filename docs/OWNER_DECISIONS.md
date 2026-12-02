@@ -1,5 +1,12 @@
 # Owner Decisions
 
+## Phase 4 AI provider: Ollama on a configurable URL, not a third-party API
+
+**Decision (2026-12-02):** Chat, vision, and embeddings stay on Ollama. `OLLAMA_BASE_URL`
+selects the server. When it is unset, the backend uses `http://localhost:11434` for local
+dev. Production sets the same variable to the private VPS that runs Ollama. No cloud API
+key is required or stored.
+
 Defaults picked on the owner's behalf while fixing the Phase 1 manual-test findings
 (2026-11-22). Record here per `docs/LAUNCH_PLAN.md`; revisit anytime.
 

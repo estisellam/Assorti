@@ -15,7 +15,7 @@ logger = logging.getLogger(__name__)
 class GarmentVisionService:
     def __init__(
         self,
-        ollama_base_url: str = "http://127.0.0.1:11434",
+        ollama_base_url: str = "http://localhost:11434",
         model_name: str = "llama3.2-vision:latest",
         timeout_seconds: float = 45.0,
     ):

@@ -127,13 +127,25 @@ Branch: `beta-launch`.
   - [ ] Phase 3.5c — Loading skeletons, empty states, friendly errors, responsive QA on
     phone/tablet/laptop widths, basic accessibility, before/after screenshots in
     docs/screenshots/ (synthetic data only).
-- [ ] Phase 4 — Cloud AI provider for chat + vision in production.
+- [x] Phase 4 — Production AI stays Ollama (no third-party API, no API key).
+  `OLLAMA_BASE_URL` defaults to `http://localhost:11434`; production sets it to the private VPS.
 - [ ] Phase 5 — Closed-beta gating and security (invites, CORS, headers, rate limits, legal pages).
 - [ ] Phase 6 — Production config (Docker + Postgres + Caddy, backups, DEPLOY.md). No deploy.
 - [ ] Phase 7 — Quality gate: CI green, Playwright e2e smoke, docs cleanup.
 - [ ] Phase 8 — Handoff: docs/BETA_READINESS.md, manual test script, risks and next steps.
 
 ## Session log
+
+### Phase 4 — 2026-12-02
+
+Production chat and vision stay on Ollama. `OLLAMA_BASE_URL` selects the endpoint:
+local `http://localhost:11434` when unset, or the private VPS URL in production.
+Docker Compose hostnames `ollama` and `host.docker.internal` still map to the local
+default so a host-side backend does not call them. No API key.
+
+Tests: `tests/ai/test_ollama_gateway.py` (unset default, remote URL kept, docker hosts).
+Suites: `npm test` 116 passed; `pytest tests/ -q` 1628 passed, 35 skipped.
+The pytest process then exits 139 during interpreter shutdown, after the pass summary.
 
 ### Session 1 — 2026-11-22
 

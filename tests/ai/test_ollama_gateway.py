@@ -17,15 +17,38 @@ from app.ai.gateway.ollama_gateway import OllamaGateway, ollama_http_timeout
 
 
 def test_resolve_local_ollama_base_url_rewrites_docker_hosts() -> None:
-    """Docker Compose hostnames are rewritten to the native loopback endpoint."""
+    """Docker Compose hostnames are rewritten to the local dev endpoint."""
     from app.config.settings import resolve_local_ollama_base_url
 
-    assert resolve_local_ollama_base_url("http://ollama:11434") == "http://127.0.0.1:11434"
+    assert resolve_local_ollama_base_url("http://ollama:11434") == "http://localhost:11434"
     assert (
         resolve_local_ollama_base_url("http://host.docker.internal:11434")
-        == "http://127.0.0.1:11434"
+        == "http://localhost:11434"
     )
     assert resolve_local_ollama_base_url("127.0.0.1:11434") == "http://127.0.0.1:11434"
+
+
+def test_ollama_base_url_defaults_local_and_keeps_remote_vps(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Unset uses localhost. An explicit VPS URL is not rewritten and needs no API key."""
+    from app.config.settings import Settings, resolve_local_ollama_base_url
+
+    assert resolve_local_ollama_base_url(None) == "http://localhost:11434"
+    assert resolve_local_ollama_base_url("") == "http://localhost:11434"
+    assert resolve_local_ollama_base_url("http://203.0.113.10:11434") == "http://203.0.113.10:11434"
+    assert (
+        resolve_local_ollama_base_url("http://ollama.example.invalid:11434")
+        == "http://ollama.example.invalid:11434"
+    )
+
+    monkeypatch.delenv("OLLAMA_BASE_URL", raising=False)
+    monkeypatch.delenv("OLLAMA_HOST", raising=False)
+    monkeypatch.setenv("ENVIRONMENT", "development")
+    unset = Settings(_env_file=None)
+    assert unset.ollama_base_url == "http://localhost:11434"
+
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://203.0.113.10:11434")
+    remote = Settings(_env_file=None)
+    assert remote.ollama_base_url == "http://203.0.113.10:11434"
 
 
 def test_ollama_http_timeout_uses_short_connect() -> None:
