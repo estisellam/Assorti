@@ -4827,6 +4827,7 @@ class AdelleService:
                     or getattr(wardrobe_item, "category", None)
                     or getattr(wardrobe_item, "category_name", None),
                     image_path=row.get("image_path") or getattr(wardrobe_item, "image_path", None),
+                    image_crop=getattr(wardrobe_item, "image_crop", None),
                     color=row.get("color") or getattr(wardrobe_item, "color", None),
                 )
             )
@@ -4844,6 +4845,7 @@ class AdelleService:
                     category=getattr(wardrobe_item, "category", None)
                     or getattr(wardrobe_item, "category_name", None),
                     image_path=getattr(wardrobe_item, "image_path", None),
+                    image_crop=getattr(wardrobe_item, "image_crop", None),
                     color=getattr(wardrobe_item, "color", None),
                 )
             )

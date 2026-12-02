@@ -79,4 +79,16 @@ describe("garment photo blend", () => {
 
     expect(screen.getByRole("img", { name: item.name }).className).toContain("garmentPhoto");
   });
+
+  it("applies a saved crop instead of showing the full photo", () => {
+    render(
+      <GarmentFrame
+        crop={{ x: 0.25, y: 0.1, width: 0.5, height: 0.8, rotation: 0 }}
+        imageUrl="https://example.com/coat.jpg"
+        name="Camel coat"
+      />,
+    );
+
+    expect(screen.getByRole("img", { name: "Camel coat" }).closest("[data-saved-crop]")).toBeTruthy();
+  });
 });

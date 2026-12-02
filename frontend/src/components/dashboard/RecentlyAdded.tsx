@@ -40,7 +40,11 @@ export function RecentlyAdded({ items }: RecentlyAddedProps) {
             onClick={() => navigate(`${routes.wardrobe}/${item.id}/edit`)}
             type="button"
           >
-            <GarmentFrame imageUrl={resolveMediaUrl(item.image_path)} name={item.name} />
+            <GarmentFrame
+              crop={item.image_crop}
+              imageUrl={resolveMediaUrl(item.image_path)}
+              name={item.name}
+            />
             <span className={styles.name}>{item.name}</span>
             <span className={styles.meta}>
               {[item.category_name, item.color].filter(Boolean).join(" · ")}

@@ -3,6 +3,7 @@ import { Copy, Edit3, Heart, Images, Trash2 } from "lucide-react";
 import type { Outfit } from "../../types/outfit";
 import { formatMonthDay, formatOccasionLabel } from "../../utils/format";
 import { resolveMediaUrl } from "../../utils/imageUrl";
+import { CroppedGarmentImage } from "../common/CroppedGarmentImage";
 import styles from "./OutfitCard.module.css";
 
 interface OutfitCardProps {
@@ -38,7 +39,12 @@ export function OutfitCard({
             return (
               <div className={styles.cell} key={item.id}>
                 {imageUrl ? (
-                  <img alt={item.name} className={`${styles.cellImage} garmentPhoto`} src={imageUrl} />
+                  <CroppedGarmentImage
+                    alt={item.name}
+                    className={`${styles.cellImage} garmentPhoto`}
+                    crop={item.image_crop}
+                    src={imageUrl}
+                  />
                 ) : (
                   <span className={styles.cellFallback} aria-hidden="true" />
                 )}

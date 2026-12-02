@@ -117,8 +117,8 @@ Branch: `beta-launch`.
         arrow keys + native range/button controls), plus Replace photo / Remove photo (with a
         confirm dialog). The pan/zoom/rotate ↔ saved-crop math is pure and unit-tested
         (`utils/garmentCrop.ts`). ⚠️ Flagged: the saved crop is only rendered in the review
-        dialog itself, not yet re-applied to other garment thumbnails app-wide — see
-        OWNER_DECISIONS.md. Tests added: 3 backend (crop set/clear, crop requires an existing
+        dialog, and the same saved crop is now re-applied on wardrobe, home, outfit,
+        and chat garment images. Tests added: 3 backend (crop set/clear, crop requires an existing
         image, remove keeps the item) + 1 migration up/down check + 12 frontend (8 pure-math
         cases incl. a 90°-rotation round trip, 4 cropper-component cases) + 3 dialog
         photo-action cases (no-image placeholder, remove-confirm flow, replace-photo flow).
@@ -1044,7 +1044,13 @@ each page against its mockup in `docs/design/mockups/`, once in Day and once in 
    - **Remove photo** should ask for confirmation first ("Remove this photo?"); confirming should
      clear the photo but the item itself should remain in the wardrobe, now showing an
      "Add a photo" placeholder instead of being deleted.
-   - Known, documented simplification (see OWNER_DECISIONS.md): the saved crop currently only shows
-     up in the review dialog itself. The wardrobe grid, the outfit builder's item picker, and chat's
-     outfit-recommendation cards will still show the *full, uncropped* original photo (still never
-     cropped/overflowing — just not reflecting the owner's deliberate crop choice yet).
+   - A saved crop is shown on the wardrobe grid, home, outfit cards, the outfit builder, and chat
+     outfit cards, using the same framing as the review dialog. Photos without a crop still show
+     the whole garment with tile padding.
+
+### Session — revision 3 follow-up — 2026-12-02
+
+Home, outfits, and garment crops (web only, not pushed):
+- Today's look frames are a fixed 160px 3:4, with "Show another look" always available. Adèle's note uses the generated reason; the generic "Chosen from your wardrobe for this occasion." fallback is now a sentence that names the pieces and a capitalised occasion.
+- Outfit cards show every piece in a two-column collage. The occasion/season/pieces table is one line, e.g. "Casual · 2 pieces · Nov 23".
+- Saved crops render wherever a garment image appears (wardrobe, home, outfits, chat). Tests: `lookNote`, `OutfitCard`, `cropDisplayTransform`, `GarmentFrame` crop host.

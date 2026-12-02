@@ -32,6 +32,8 @@ def map_clothing_items(items: list[ClothingItem], *, locale: str | None = None) 
                 is_favorite=item.is_favorite,
                 tags=[str(tag) for tag in (item.tags or [])],
                 fashion_metadata=fashion_metadata,
+                image_path=item.image_path,
+                image_crop=item.image_crop if isinstance(item.image_crop, dict) else None,
             )
         )
     return mapped

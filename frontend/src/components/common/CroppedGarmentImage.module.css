@@ -1,0 +1,12 @@
+.viewport {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+
+.photo {
+  max-width: none;
+  pointer-events: none;
+}

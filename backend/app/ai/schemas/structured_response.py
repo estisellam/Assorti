@@ -87,6 +87,7 @@ class GeneratedOutfitItemSnapshot(BaseModel):
     name: str = ""
     category: str | None = None
     image_path: str | None = None
+    image_crop: dict | None = None
     color: str | None = None
 
 

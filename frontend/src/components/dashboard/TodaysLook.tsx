@@ -38,7 +38,11 @@ export function TodaysLook({ outfit, onWearToday, onAnotherIdea }: TodaysLookPro
           <div className={styles.items}>
             {outfit.clothing_items.map((item) => (
               <figure className={styles.item} key={item.id}>
-                <GarmentFrame imageUrl={resolveMediaUrl(item.image_path)} name={item.name} />
+                <GarmentFrame
+                  crop={item.image_crop}
+                  imageUrl={resolveMediaUrl(item.image_path)}
+                  name={item.name}
+                />
                 <figcaption>{item.name}</figcaption>
               </figure>
             ))}

@@ -73,8 +73,10 @@
 }
 
 .previewFrame {
+  position: relative;
   box-sizing: border-box;
   display: grid;
+  overflow: hidden;
   padding: 4px;
   background: var(--color-tile);
 }

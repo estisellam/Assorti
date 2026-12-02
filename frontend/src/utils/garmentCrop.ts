@@ -92,6 +92,27 @@ export function defaultTransform(rotation: Rotation = 0): CropTransform {
   return { panX: 0, panY: 0, zoom: 1, rotation };
 }
 
+/** CSS transform that reproduces a saved crop inside a frame of `viewport` size. */
+export function cropDisplayTransform(natural: Size, viewport: Size, crop: ImageCropRect): string {
+  const transform = transformFromCrop(natural, viewport, crop);
+  const rotated = rotatedDimensions(natural, transform.rotation);
+  const scale = baseCoverScale(viewport, rotated) * transform.zoom;
+  return `translate(${transform.panX}px, ${transform.panY}px) rotate(${transform.rotation}deg) scale(${scale})`;
+}
+
+export function hasVisibleCrop(crop: ImageCropRect | null | undefined): crop is ImageCropRect {
+  if (!crop) {
+    return false;
+  }
+  return (
+    crop.rotation !== 0 ||
+    crop.x > 0.001 ||
+    crop.y > 0.001 ||
+    crop.width < 0.999 ||
+    crop.height < 0.999
+  );
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.min(Math.max(value, min), max);
 }

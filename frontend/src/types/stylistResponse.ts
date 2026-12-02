@@ -1,10 +1,13 @@
 /** Mirrors the renderable subset of backend AdelleStructuredResponse (structured_response.py). */
 
+import type { ClothingItemImageCrop } from "./clothingItem";
+
 export interface GeneratedOutfitItemSnapshot {
   id: string;
   name?: string;
   category?: string | null;
   image_path?: string | null;
+  image_crop?: ClothingItemImageCrop | null;
   color?: string | null;
 }
 

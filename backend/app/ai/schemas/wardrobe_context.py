@@ -149,6 +149,7 @@ class WardrobeItemContext(BaseModel):
     tags: list[str] = Field(default_factory=list)
     fashion_metadata: GarmentFashionMetadata | None = None
     image_path: str | None = None
+    image_crop: dict | None = None
 
 
 class OutfitContext(BaseModel):

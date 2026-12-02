@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import type { Category } from "../../types/category";
 import type { ClothingItem } from "../../types/clothingItem";
 import { resolveMediaUrl } from "../../utils/imageUrl";
+import { CroppedGarmentImage } from "../common/CroppedGarmentImage";
 import styles from "./ClothingSelector.module.css";
 
 interface ClothingSelectorProps {
@@ -109,7 +110,12 @@ export function ClothingSelector({
             >
               <span className={styles.itemImageWrap}>
                 {imageUrl ? (
-                  <img alt="" className={`${styles.itemImage} garmentPhoto`} src={imageUrl} />
+                  <CroppedGarmentImage
+                    alt=""
+                    className={`${styles.itemImage} garmentPhoto`}
+                    crop={item.image_crop}
+                    src={imageUrl}
+                  />
                 ) : (
                   <span className={styles.itemFallback} aria-hidden="true" />
                 )}

@@ -60,6 +60,7 @@ export function OutfitRecommendationCard({
           {items.map((item) => (
             <figure className={styles.item} key={item.id}>
               <GarmentFrame
+                crop={item.image_crop}
                 imageUrl={resolveMediaUrl(item.image_path ?? null)}
                 name={item.name ?? "Item"}
                 thumb

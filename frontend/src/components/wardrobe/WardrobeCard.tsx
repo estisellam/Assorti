@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 
 import type { ClothingItem } from "../../types/clothingItem";
 import { resolveMediaUrl } from "../../utils/imageUrl";
+import { CroppedGarmentImage } from "../common/CroppedGarmentImage";
 import styles from "./WardrobeCard.module.css";
 
 interface WardrobeCardProps {
@@ -58,7 +59,12 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview, onToggleFavorit
     <article className={styles.card}>
       <div className={styles.imageFrame}>
         {imageUrl ? (
-          <img alt={item.name} className={`${styles.image} garmentPhoto`} src={imageUrl} />
+          <CroppedGarmentImage
+            alt={item.name}
+            className={`${styles.image} garmentPhoto`}
+            crop={item.image_crop}
+            src={imageUrl}
+          />
         ) : (
           <div className={styles.imageFallback} aria-hidden="true">
             <Image size={28} />

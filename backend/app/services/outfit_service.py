@@ -307,6 +307,7 @@ class OutfitService:
             season=item.season,
             occasion=item.occasion,
             image_path=item.image_path,
+            image_crop=item.image_crop,
             notes=item.notes,
             is_favorite=item.is_favorite,
             created_at=item.created_at,

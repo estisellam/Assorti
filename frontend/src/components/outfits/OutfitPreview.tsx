@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 
 import type { ClothingItem } from "../../types/clothingItem";
 import { resolveMediaUrl } from "../../utils/imageUrl";
+import { CroppedGarmentImage } from "../common/CroppedGarmentImage";
 import { getPreviewSlot, previewSlots } from "./outfitOptions";
 import styles from "./OutfitPreview.module.css";
 
@@ -34,7 +35,12 @@ export function OutfitPreview({ selectedItems, onRemove }: OutfitPreviewProps) {
                       <article className={styles.previewItem} key={item.id}>
                         {imageUrl ? (
                           <span className={styles.previewFrame}>
-                            <img alt="" className={`${styles.previewImage} garmentPhoto`} src={imageUrl} />
+                            <CroppedGarmentImage
+                              alt=""
+                              className={`${styles.previewImage} garmentPhoto`}
+                              crop={item.image_crop}
+                              src={imageUrl}
+                            />
                           </span>
                         ) : (
                           <span className={styles.previewFallback} aria-hidden="true" />

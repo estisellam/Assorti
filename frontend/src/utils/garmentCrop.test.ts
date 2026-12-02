@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  cropDisplayTransform,
   cropFromTransform,
   defaultTransform,
   nextRotation,
@@ -74,6 +75,18 @@ describe("transformFromCrop", () => {
     expect(restored.panX).toBeCloseTo(original.panX, 1);
     expect(restored.panY).toBeCloseTo(original.panY, 1);
     expect(restored.rotation).toBe(90);
+  });
+});
+
+describe("cropDisplayTransform", () => {
+  it("shifts the photo so a saved right-side crop fills the frame", () => {
+    const crop = { x: 0.5, y: 0, width: 0.5, height: 1, rotation: 0 as const };
+    const transform = transformFromCrop(NATURAL, VIEWPORT, crop);
+
+    expect(transform.panX).toBeLessThan(0);
+    expect(cropDisplayTransform(NATURAL, VIEWPORT, crop)).toContain(
+      `translate(${transform.panX}px, ${transform.panY}px) rotate(0deg)`,
+    );
   });
 });
 
