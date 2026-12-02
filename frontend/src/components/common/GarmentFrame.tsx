@@ -13,7 +13,7 @@ export function GarmentFrame({ imageUrl, name, thumb = false, className }: Garme
   return (
     <div className={[styles.frame, thumb ? styles.thumb : "", className].filter(Boolean).join(" ")}>
       {imageUrl ? (
-        <img alt={name} className={styles.image} src={imageUrl} />
+        <img alt={name} className={`${styles.image} garmentPhoto`} src={imageUrl} />
       ) : (
         <Image aria-hidden="true" className={styles.fallback} size={thumb ? 16 : 28} />
       )}

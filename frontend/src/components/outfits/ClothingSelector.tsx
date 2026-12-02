@@ -109,7 +109,7 @@ export function ClothingSelector({
             >
               <span className={styles.itemImageWrap}>
                 {imageUrl ? (
-                  <img alt="" className={styles.itemImage} src={imageUrl} />
+                  <img alt="" className={`${styles.itemImage} garmentPhoto`} src={imageUrl} />
                 ) : (
                   <span className={styles.itemFallback} aria-hidden="true" />
                 )}

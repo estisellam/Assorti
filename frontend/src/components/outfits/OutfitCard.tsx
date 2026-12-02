@@ -26,7 +26,7 @@ export function OutfitCard({
     <article className={styles.card}>
       <div className={styles.cover}>
         {coverUrl ? (
-          <img alt={outfit.name} className={styles.image} src={coverUrl} />
+          <img alt={outfit.name} className={`${styles.image} garmentPhoto`} src={coverUrl} />
         ) : (
           <div className={styles.fallback} aria-hidden="true">
             <Images size={34} />

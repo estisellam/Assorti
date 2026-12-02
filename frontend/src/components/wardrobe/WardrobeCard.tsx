@@ -58,7 +58,7 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview, onToggleFavorit
     <article className={styles.card}>
       <div className={styles.imageFrame}>
         {imageUrl ? (
-          <img alt={item.name} className={styles.image} src={imageUrl} />
+          <img alt={item.name} className={`${styles.image} garmentPhoto`} src={imageUrl} />
         ) : (
           <div className={styles.imageFallback} aria-hidden="true">
             <Image size={28} />

@@ -33,7 +33,9 @@ export function OutfitPreview({ selectedItems, onRemove }: OutfitPreviewProps) {
                     return (
                       <article className={styles.previewItem} key={item.id}>
                         {imageUrl ? (
-                          <img alt="" className={styles.previewImage} src={imageUrl} />
+                          <span className={styles.previewFrame}>
+                            <img alt="" className={`${styles.previewImage} garmentPhoto`} src={imageUrl} />
+                          </span>
                         ) : (
                           <span className={styles.previewFallback} aria-hidden="true" />
                         )}

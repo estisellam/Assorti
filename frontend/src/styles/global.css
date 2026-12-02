@@ -179,3 +179,19 @@ img {
 .skipLink:focus {
   top: var(--space-md);
 }
+
+/* Light photo backgrounds blend into the linen tile behind the garment.
+   Evening, and system dark when Day is not forced, leave the photo unblended. */
+.garmentPhoto {
+  mix-blend-mode: multiply;
+}
+
+:root[data-theme="evening"] .garmentPhoto {
+  mix-blend-mode: normal;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="day"]) .garmentPhoto {
+    mix-blend-mode: normal;
+  }
+}
