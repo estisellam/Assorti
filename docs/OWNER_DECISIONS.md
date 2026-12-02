@@ -583,3 +583,7 @@ re-crop the new photo from the review dialog same as for any fresh upload.
 **Outfit cards use a 2-column collage.** Every piece is shown in a two-column collage (a 2×2 when there are four pieces). The Occasion / Season / Pieces table is replaced by one line, for example "Casual · 2 pieces · Nov 23".
 
 **The saved crop travels with outfit and chat payloads.** Applying the crop on home, outfits, and chat needs `image_crop` on those responses, not only on the wardrobe item. `OutfitService` now includes `image_crop` on each outfit's clothing items, and chat outfit snapshots include it too (wardrobe context carries `image_path` and `image_crop`). This supersedes the revision-3 note above that the crop was only rendered in the review dialog.
+
+## Onboarding (2026-12-02)
+
+**Home shows onboarding only while the wardrobe is empty.** After sign-in, `/` asks for the clothing-item total. Zero items is the first-login state, so that visit shows "Add your first piece" with two actions: "Add several items" (primary, opens the existing batch upload) and "Upload one photo" (secondary, opens the existing single-item form). One or more items, and a failed count, keep the existing home screen. Other routes are unchanged. There is no separate "seen" flag: deleting the last garment brings the same empty-wardrobe screen back.

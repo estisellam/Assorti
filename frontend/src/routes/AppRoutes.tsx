@@ -12,9 +12,9 @@ const LoginPage = lazy(() =>
 const RegisterPage = lazy(() =>
   import("../pages/RegisterPage").then((module) => ({ default: module.RegisterPage })),
 );
-const DashboardPage = lazy(() =>
-  import("../pages/DashboardPage").then((module) => ({
-    default: module.DashboardPage,
+const HomeEntry = lazy(() =>
+  import("../pages/HomeEntry").then((module) => ({
+    default: module.HomeEntry,
   })),
 );
 const WardrobePage = lazy(() =>
@@ -57,7 +57,7 @@ export function AppRoutes() {
         <Route path={routes.accessibility} element={<AccessibilityPage />} />
         <Route element={<ProtectedRoute />}>
           <Route element={<AppLayout />}>
-            <Route index element={<DashboardPage />} />
+            <Route index element={<HomeEntry />} />
             <Route path="wardrobe" element={<WardrobePage />} />
             <Route path="wardrobe/new" element={<WardrobePage />} />
             <Route path="wardrobe/:id" element={<WardrobePage />} />

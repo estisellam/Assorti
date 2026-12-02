@@ -1055,6 +1055,14 @@ Home, outfits, and garment crops (web only, not pushed):
 - Outfit cards show every piece in a two-column collage. The occasion/season/pieces table is one line, e.g. "Casual · 2 pieces · Nov 23".
 - Saved crops render wherever a garment image appears (wardrobe, home, outfits, chat). Tests: `lookNote`, `OutfitCard`, `cropDisplayTransform`, `GarmentFrame` crop host.
 
+### Session — onboarding — 2026-12-02
+
+First login with an empty wardrobe shows an onboarding screen on Home only:
+- Copy and layout follow Revision 3 (34px title, 2px radius, hairline steps, `adele-full.jpg`, bordeaux primary / noir secondary).
+- "Add several items" opens the existing batch upload. "Upload one photo" opens the existing single-item form.
+- A wardrobe that already has a garment, and a failed item-count request, still render the existing home screen. No other page was restyled.
+- Tests: `frontend/src/pages/HomeEntry.test.tsx` (empty wardrobe, both upload paths, existing wardrobe, count failure).
+
 ### Session — batch upload — 2026-12-02
 
 Batch upload ("Add several items") is in on `beta-launch`:
