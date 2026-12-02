@@ -1,5 +1,6 @@
 import { Check, Heart } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useToast } from "../../contexts/ToastContext";
 import { getApiErrorMessage } from "../../services/http";
@@ -22,6 +23,7 @@ export function OutfitRecommendationCard({
   conversationId,
   onRefine,
 }: OutfitRecommendationCardProps) {
+  const { t } = useTranslation();
   const [saveState, setSaveState] = useState<SaveState>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const { showToast } = useToast();
@@ -47,8 +49,8 @@ export function OutfitRecommendationCard({
   return (
     <article className={styles.card}>
       <div className={styles.header}>
-        <h3>{outfit.name ?? outfit.occasion ?? "Suggested outfit"}</h3>
-        <span className={styles.pieceCount}>{pieceCount} pieces from your wardrobe</span>
+        <h3>{outfit.name ?? outfit.occasion ?? t("chat.suggested")}</h3>
+        <span className={styles.pieceCount}>{t("counts.piecesFromWardrobe", { count: pieceCount })}</span>
       </div>
 
       {outfit.reasoning_summary || outfit.stylist_notes ? (
@@ -62,10 +64,10 @@ export function OutfitRecommendationCard({
               <GarmentFrame
                 crop={item.image_crop}
                 imageUrl={resolveMediaUrl(item.image_path ?? null)}
-                name={item.name ?? "Item"}
+                name={item.name ?? t("common.item")}
                 thumb
               />
-              <figcaption>{item.name || "Item"}</figcaption>
+              <figcaption>{item.name || t("common.item")}</figcaption>
             </figure>
           ))}
         </div>
@@ -83,21 +85,21 @@ export function OutfitRecommendationCard({
           ) : (
             <Heart aria-hidden="true" size={15} />
           )}
-          {saveState === "saved" ? "Saved" : saveState === "saving" ? "Saving..." : "Save outfit"}
+          {saveState === "saved" ? t("common.saved") : saveState === "saving" ? t("common.savingEllipsis") : t("chat.saveOutfit")}
         </button>
         <button
           className={styles.textAction}
-          onClick={() => showToast("Calendar is coming soon.")}
+          onClick={() => showToast(t("chat.calendarSoon"))}
           type="button"
         >
-          Add to calendar
+          {t("chat.addCalendar")}
         </button>
         <button
           className={styles.textAction}
-          onClick={() => onRefine("Suggest a different piece for this look.")}
+          onClick={() => onRefine(t("chat.swapPrompt"))}
           type="button"
         >
-          Swap a piece
+          {t("chat.swap")}
         </button>
       </div>
 

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import type { ClothingItem } from "../../types/clothingItem";
 import { WardrobeCard } from "./WardrobeCard";
 import styles from "./WardrobeGrid.module.css";
@@ -11,8 +13,10 @@ interface WardrobeGridProps {
 }
 
 export function WardrobeGrid({ items, onDelete, onEdit, onReview, onToggleFavorite }: WardrobeGridProps) {
+  const { t } = useTranslation();
+
   return (
-    <section className={styles.grid} aria-label="Clothing items">
+    <section className={styles.grid} aria-label={t("wardrobe.items")}>
       {items.map((item) => (
         <WardrobeCard
           item={item}

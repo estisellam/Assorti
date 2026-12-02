@@ -208,6 +208,19 @@ export const BUCKET_TO_CATEGORY_SLUG: Record<string, string> = {
 // backend/app/ai/styling/garment_vocab.py's category_slug_for.
 export const SKIRT_SUBTYPES: readonly string[] = ["mini_skirt", "midi_skirt", "maxi_skirt", "skirt"];
 
+export const UNCLASSIFIED_SLUG = "unclassified";
+
+export function pendingClassificationCategoryId(
+  categories: readonly { id: string; slug: string }[],
+): string {
+  const pending = categories.find((category) => category.slug === UNCLASSIFIED_SLUG);
+  if (pending) {
+    return pending.id;
+  }
+  const notTop = categories.find((category) => category.slug !== "tops");
+  return notTop?.id ?? categories[0]?.id ?? "";
+}
+
 export function categorySlugFor(bucket: string | null | undefined, subtype: string | null | undefined): string | null {
   if (bucket === "bottom" && subtype && SKIRT_SUBTYPES.includes(subtype)) {
     return "skirts";

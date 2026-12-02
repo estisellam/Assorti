@@ -1,4 +1,5 @@
 import { Plus } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import styles from "./WardrobeEmptyState.module.css";
 
@@ -8,6 +9,8 @@ interface WardrobeEmptyStateProps {
 }
 
 export function WardrobeEmptyState({ hasFilters, onAdd }: WardrobeEmptyStateProps) {
+  const { t } = useTranslation();
+
   return (
     <section className={styles.empty} aria-live="polite">
       <div className={styles.illustration} aria-hidden="true">
@@ -16,15 +19,13 @@ export function WardrobeEmptyState({ hasFilters, onAdd }: WardrobeEmptyStateProp
         <span className={styles.hangerTwo} />
         <span className={styles.garment} />
       </div>
-      <h2>{hasFilters ? "No pieces match your edit" : "No clothing items yet"}</h2>
+      <h2>{hasFilters ? t("wardrobe.emptyFiltered") : t("wardrobe.empty")}</h2>
       <p>
-        {hasFilters
-          ? "Adjust the filters to reveal more of your wardrobe."
-          : "Begin with one refined piece and build the closet around it."}
+        {hasFilters ? t("wardrobe.emptyFilteredBody") : t("wardrobe.emptyBody")}
       </p>
       <button className={styles.button} onClick={onAdd} type="button">
         <Plus aria-hidden="true" size={18} />
-        Add your first clothing item
+        {t("wardrobe.addFirst")}
       </button>
     </section>
   );

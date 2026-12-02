@@ -85,6 +85,13 @@ describe("WardrobeCard", () => {
     expect(onToggleFavorite).toHaveBeenCalledOnce();
   });
 
+  it("shows that classification is still running instead of the placeholder category", () => {
+    renderCard({ name: "New item", category_name: "Tops", analysis_status: "analyzing", review_needed: false });
+    expect(screen.getByRole("status").textContent).toContain("Classifying");
+    expect(screen.queryByText("Tops")).toBeNull();
+    expect(screen.queryByRole("button", { name: "To review" })).toBeNull();
+  });
+
   it("shows a clickable 'To review' badge only when review is needed", () => {
     renderCard({ review_needed: false, analysis_status: "confirmed" });
     expect(screen.queryByRole("button", { name: "To review" })).toBeNull();

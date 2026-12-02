@@ -8,11 +8,17 @@ import {
   type FormEvent,
 } from "react";
 import { Heart, ImagePlus, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
+
+import { translateCategoryLabel, translateLabel } from "../../i18n/labels";
 
 import type { Category } from "../../types/category";
 import type { ClothingItem, ClothingItemPayload } from "../../types/clothingItem";
+import { analysisStillRunning } from "../../services/backgroundAnalysis";
 import { resolveMediaUrl } from "../../utils/imageUrl";
 import { prepareGarmentImage } from "../../utils/prepareGarmentImage";
+import { ClassifyingStatus } from "./ClassifyingStatus";
+import { pendingClassificationCategoryId, UNCLASSIFIED_SLUG } from "./garmentTaxonomy";
 import { normalizeOptional, occasionOptions, seasonOptions } from "./wardrobeOptions";
 import styles from "./AddClothingModal.module.css";
 
@@ -86,6 +92,7 @@ export function AddClothingModal({
   onSubmit,
   onReanalyze,
 }: AddClothingModalProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<FormErrors>({});
   const [droppedImageName, setDroppedImageName] = useState("");
@@ -96,6 +103,7 @@ export function AddClothingModal({
   const firstFieldRef = useRef<HTMLInputElement | null>(null);
 
   const isEditing = Boolean(initialItem);
+  const classifying = analysisStillRunning(initialItem?.analysis_status);
   const existingImageUrl = useMemo(
     () => resolveMediaUrl(form.imagePath || null),
     [form.imagePath],
@@ -157,11 +165,11 @@ export function AddClothingModal({
     const nextErrors: FormErrors = {};
 
     if (!form.name.trim()) {
-      nextErrors.name = "Name is required.";
+      nextErrors.name = t("addItem.nameRequired");
     }
 
     if (!form.categoryId) {
-      nextErrors.categoryId = "Category is required.";
+      nextErrors.categoryId = t("addItem.categoryRequired");
     }
 
     return nextErrors;
@@ -221,7 +229,7 @@ export function AddClothingModal({
     await onSubmit(
       photoAnalysis ? {
         name: "New item",
-        category_id: categories[0]?.id ?? "",
+        category_id: pendingClassificationCategoryId(categories),
         brand: null,
         color: null,
         image_path: null,
@@ -256,17 +264,18 @@ export function AddClothingModal({
       >
         <div className={styles.header}>
           <div>
-            <span className={styles.kicker}>{isEditing ? "Refine" : "New piece"}</span>
+            <span className={styles.kicker}>{isEditing ? t("addItem.refine") : t("addItem.newPiece")}</span>
             <h2 id="clothing-modal-title">
               {isEditing ? "Edit clothing" : "Add clothing"}
             </h2>
           </div>
-          <button aria-label="Close modal" className={styles.closeButton} onClick={onClose} type="button">
+          <button aria-label={t("common.closeModal")} className={styles.closeButton} onClick={onClose} type="button">
             <X aria-hidden="true" size={20} />
           </button>
         </div>
 
         <form className={styles.form} noValidate onSubmit={handleSubmit}>
+          {classifying ? <ClassifyingStatus /> : null}
           <label
             className={styles.upload}
             onDragOver={(event) => event.preventDefault()}
@@ -294,7 +303,7 @@ export function AddClothingModal({
           {(isEditing || manualMode) ? <>
           <div className={styles.twoColumn}>
             <label className={styles.field}>
-              <span>Name</span>
+              <span>{t("common.name")}</span>
               <input
                 aria-invalid={Boolean(errors.name)}
                 ref={firstFieldRef}
@@ -305,56 +314,59 @@ export function AddClothingModal({
             </label>
 
             <label className={styles.field}>
-              <span>Category</span>
+              <span>{t("common.category")}</span>
               <select
                 aria-invalid={Boolean(errors.categoryId)}
                 onChange={(event) => updateField("categoryId", event.target.value)}
                 value={form.categoryId}
               >
-                <option value="">Select category</option>
-                {categories.map((category) => (
+                <option value="">{t("addItem.selectCategory")}</option>
+                {categories.filter((category) => category.slug !== UNCLASSIFIED_SLUG).map((category) => (
                   <option key={category.id} value={category.id}>
-                    {category.name}
+                    {translateCategoryLabel(category.name, category.slug)}
                   </option>
                 ))}
               </select>
               {errors.categoryId ? (
                 <span className={styles.error}>{errors.categoryId}</span>
               ) : null}
+              {classifying ? (
+                <span className={styles.hint}>{t("addItem.placeholderCategory")}</span>
+              ) : null}
             </label>
 
             <label className={styles.field}>
-              <span>Season</span>
+              <span>{t("common.season")}</span>
               <select
                 onChange={(event) => updateField("season", event.target.value)}
                 value={form.season}
               >
-                <option value="">Any season</option>
+                <option value="">{t("common.anySeason")}</option>
                 {seasonOptions.map((season) => (
                   <option key={season} value={season}>
-                    {season}
+                    {translateLabel(season)}
                   </option>
                 ))}
               </select>
             </label>
 
             <label className={styles.field}>
-              <span>Occasion</span>
+              <span>{t("common.occasion")}</span>
               <select
                 onChange={(event) => updateField("occasion", event.target.value)}
                 value={form.occasion}
               >
-                <option value="">Any occasion</option>
+                <option value="">{t("common.anyOccasion")}</option>
                 {occasionOptions.map((occasion) => (
                   <option key={occasion} value={occasion}>
-                    {occasion}
+                    {translateLabel(occasion)}
                   </option>
                 ))}
               </select>
             </label>
 
             <label className={styles.field}>
-              <span>Brand</span>
+              <span>{t("common.brand")}</span>
               <input
                 onChange={(event) => updateField("brand", event.target.value)}
                 value={form.brand}
@@ -362,17 +374,17 @@ export function AddClothingModal({
             </label>
 
             <label className={styles.field}>
-              <span>Color</span>
+              <span>{t("common.color")}</span>
               <input
                 onChange={(event) => updateField("color", event.target.value)}
-                placeholder="Ivory, black, olive..."
+                placeholder={t("addItem.mainColor")}
                 value={form.color}
               />
             </label>
           </div>
 
           <label className={styles.field}>
-            <span>Notes</span>
+            <span>{t("common.notes")}</span>
             <textarea
               onChange={(event) => updateField("notes", event.target.value)}
               rows={4}
@@ -395,9 +407,9 @@ export function AddClothingModal({
             <button className={styles.secondaryButton} onClick={onClose} type="button">
               Cancel
             </button>
-            {isEditing || manualMode ? <button className={styles.primaryButton} disabled={isSaving} type="submit">{isSaving ? "Saving" : isEditing ? "Save changes" : "Add item"}</button> : null}
-            {!isEditing && !manualMode && selectedImageFile ? <button className={styles.primaryButton} disabled={isSaving} type="submit">{isSaving ? "Preparing photo…" : "Analyze photo"}</button> : null}
-            {!isEditing && !manualMode ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => setManualMode(true)} type="button">Add without photo</button> : null}
+            {isEditing || manualMode ? <button className={styles.primaryButton} disabled={isSaving} type="submit">{isSaving ? t("common.saving") : isEditing ? t("addItem.saveChanges") : t("addItem.addItem")}</button> : null}
+            {!isEditing && !manualMode && selectedImageFile ? <button className={styles.primaryButton} disabled={isSaving} type="submit">{isSaving ? t("addItem.preparing") : t("addItem.analyze")}</button> : null}
+            {!isEditing && !manualMode ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => setManualMode(true)} type="button">{t("addItem.addWithout")}</button> : null}
             {manualMode && !isEditing ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => setManualMode(false)} type="button">Analyze a photo instead</button> : null}
             {isEditing && initialItem && onReanalyze ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => void onReanalyze(initialItem)} type="button">Reanalyze image</button> : null}
           </div>

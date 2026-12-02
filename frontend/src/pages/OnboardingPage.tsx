@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import { Button } from "../components/common/Button";
 import { routes } from "../routes/paths";
@@ -6,44 +7,40 @@ import styles from "./OnboardingPage.module.css";
 
 export function OnboardingPage() {
   const navigate = useNavigate();
+  const { t } = useTranslation();
 
   return (
     <div className={styles.page}>
       <div className={styles.copy}>
-        <h1>Add your first piece</h1>
-        <p className={styles.lede}>
-          Photograph what you own. Once a few pieces are saved, Adèle can suggest outfits.
-        </p>
+        <h1>{t("onboarding.title")}</h1>
+        <p className={styles.lede}>{t("onboarding.lede")}</p>
 
         <ol className={styles.steps}>
-          <li>Photograph one piece, or several laid out together.</li>
-          <li>Review the details we suggest.</li>
-          <li>Save them to your wardrobe.</li>
+          <li>{t("onboarding.step1")}</li>
+          <li>{t("onboarding.step2")}</li>
+          <li>{t("onboarding.step3")}</li>
         </ol>
 
-        <p className={styles.note}>
-          Lay the clothes on a plain surface in a colour different from the clothes. Keep them
-          from overlapping, and use good light.
-        </p>
-        <p className={styles.note}>Your photos stay on your account.</p>
+        <p className={styles.note}>{t("onboarding.note")}</p>
+        <p className={styles.note}>{t("onboarding.photosStay")}</p>
 
         <div className={styles.actions}>
           <Button onClick={() => navigate(`${routes.wardrobe}?batch=1`)} type="button">
-            Add several items
+            {t("onboarding.several")}
           </Button>
           <Button
             onClick={() => navigate(`${routes.wardrobe}/new`)}
             type="button"
             variant="secondary"
           >
-            Add a piece
+            {t("onboarding.piece")}
           </Button>
         </div>
       </div>
 
       <figure className={styles.portrait}>
-        <img alt="Adèle, your AI stylist" src="/brand/adle in the city.png" />
-        <figcaption>Adèle · AI stylist</figcaption>
+        <img alt={t("onboarding.alt")} src="/brand/adle in the city.png" />
+        <figcaption>{t("onboarding.caption")}</figcaption>
       </figure>
     </div>
   );

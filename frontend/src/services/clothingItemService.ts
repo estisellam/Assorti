@@ -80,6 +80,11 @@ export class ClothingService {
     return response.data;
   }
 
+  static async get(id: string): Promise<ClothingItem> {
+    const response = await http.get<ClothingItem>(`/clothing-items/${id}`);
+    return response.data;
+  }
+
   static async reanalyze(id: string): Promise<ClothingItem> {
     const response = await http.post<ClothingItem>(`/clothing-items/${id}/reanalyze`, {});
     return response.data;

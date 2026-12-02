@@ -1,6 +1,8 @@
 import { Check } from "lucide-react";
 import { useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 
+import { translateLabel } from "../../i18n/labels";
 import { swatchForColor } from "../../utils/colorSwatches";
 import styles from "./ChipGroup.module.css";
 
@@ -23,6 +25,7 @@ export function ChipGroup({
   onAddCustom,
   withDot = false,
 }: ChipGroupProps) {
+  const { t } = useTranslation();
   const [isAdding, setIsAdding] = useState(false);
   const [draft, setDraft] = useState("");
 
@@ -68,7 +71,7 @@ export function ChipGroup({
                   style={{ background: swatchForColor(option) }}
                 />
               ) : null}
-              {option}
+              {translateLabel(option)}
               {isSelected ? <Check aria-hidden="true" size={13} /> : null}
             </button>
           );
@@ -77,7 +80,7 @@ export function ChipGroup({
         {isAdding ? (
           <form className={styles.addForm} onSubmit={submitCustom}>
             <input
-              aria-label={`Add your own ${label.toLowerCase()}`}
+              aria-label={t("chips.addOwn", { label: label.toLowerCase() })}
               autoFocus
               maxLength={40}
               onBlur={() => {
@@ -92,18 +95,18 @@ export function ChipGroup({
                   setIsAdding(false);
                 }
               }}
-              placeholder="Type to add"
+              placeholder={t("chips.placeholder")}
               value={draft}
             />
             {draft.trim() ? (
               <button className={styles.addConfirm} type="submit">
-                Add
+                {t("common.add")}
               </button>
             ) : null}
           </form>
         ) : (
           <button className={styles.addChip} onClick={() => setIsAdding(true)} type="button">
-            + Add your own
+            {t("chips.addYourOwn")}
           </button>
         )}
       </div>

@@ -1,5 +1,6 @@
 import { Edit3, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { StylistConversation } from "../../types/stylist";
 import { formatShortDate } from "../../utils/format";
@@ -20,12 +21,13 @@ export function ConversationHistory({
   onOpen,
   onRename,
 }: ConversationHistoryProps) {
+  const { t } = useTranslation();
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draftTitle, setDraftTitle] = useState("");
 
   return (
-    <section className={styles.history} aria-label="Conversation history">
-      <h2>Conversations</h2>
+    <section className={styles.history} aria-label={t("chat.history")}>
+      <h2>{t("chat.conversations")}</h2>
 
       <div className={styles.list}>
         {conversations.map((conversation) => {
@@ -49,7 +51,7 @@ export function ConversationHistory({
                   }}
                 >
                   <input
-                    aria-label="Rename conversation"
+                    aria-label={t("chat.rename")}
                     autoFocus
                     onBlur={() => setEditingId(null)}
                     onKeyDown={(event) => {
@@ -74,7 +76,7 @@ export function ConversationHistory({
 
               <div className={styles.actions}>
                 <button
-                  aria-label={`Rename ${conversation.title}`}
+                  aria-label={t("chat.renameNamed", { title: conversation.title })}
                   onClick={() => {
                     setEditingId(conversation.id);
                     setDraftTitle(conversation.title);
@@ -84,7 +86,7 @@ export function ConversationHistory({
                   <Edit3 aria-hidden="true" size={13} />
                 </button>
                 <button
-                  aria-label={`Delete ${conversation.title}`}
+                  aria-label={t("chat.deleteNamed", { title: conversation.title })}
                   onClick={() => onDelete(conversation.id)}
                   type="button"
                 >

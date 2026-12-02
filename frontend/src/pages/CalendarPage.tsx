@@ -1,21 +1,21 @@
 import { CalendarDays } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import styles from "./CalendarPage.module.css";
 
 export function CalendarPage() {
+  const { t } = useTranslation();
+
   return (
     <div className={styles.page}>
       <header>
-        <h1 className={styles.title}>Calendar</h1>
+        <h1 className={styles.title}>{t("calendar.title")}</h1>
       </header>
 
       <section aria-labelledby="calendar-coming-soon" className={styles.placeholder}>
         <CalendarDays aria-hidden="true" size={38} />
-        <h2 id="calendar-coming-soon">Plan your looks, coming soon</h2>
-        <p>
-          Soon you&apos;ll be able to plan looks for upcoming days and events, and look back on
-          what you wore. This page is a placeholder while the feature is being built.
-        </p>
+        <h2 id="calendar-coming-soon">{t("calendar.soonTitle")}</h2>
+        <p>{t("calendar.soonBody")}</p>
       </section>
     </div>
   );

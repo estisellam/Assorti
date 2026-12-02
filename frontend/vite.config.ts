@@ -3,5 +3,5 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
-  test: { environment: "jsdom", clearMocks: true },
+  test: { environment: "jsdom", clearMocks: true, setupFiles: ["./src/test/setup.ts"] },
 });

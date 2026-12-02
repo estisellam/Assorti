@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { ChatWindow } from "../components/stylist/ChatWindow";
@@ -21,6 +22,7 @@ export function StylistPage() {
     wardrobe,
   } = useStylist();
 
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
   const hasSentPrefill = useRef(false);
@@ -53,7 +55,7 @@ export function StylistPage() {
       <aside className={styles.rightColumn}>
         <figure className={styles.portrait}>
           <img alt="" src="/brand/adele-full.jpg" />
-          <figcaption>Adèle, your AI stylist</figcaption>
+          <figcaption>{t("chat.portrait")}</figcaption>
         </figure>
 
         <ConversationHistory

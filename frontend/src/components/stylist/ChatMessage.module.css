@@ -1,8 +1,15 @@
-.assistantRow {
+.assistantRow,
+.assistantRowContinued {
   display: flex;
   gap: 10px;
   align-items: flex-start;
   max-width: 680px;
+  animation: arrive 220ms ease;
+}
+
+.avatarSpacer {
+  flex: 0 0 36px;
+  width: 36px;
 }
 
 .avatar {
@@ -21,11 +28,15 @@
   letter-spacing: 0.01em;
 }
 
-.assistantBubble {
+.assistantBubble,
+.assistantBubbleAfterPhoto {
   display: inline-block;
   margin: 0;
   padding: 12px 16px;
-  border-radius: 4px var(--radius-card) var(--radius-card) var(--radius-card);
+  border-start-start-radius: 4px;
+  border-start-end-radius: var(--radius-card);
+  border-end-end-radius: var(--radius-card);
+  border-end-start-radius: var(--radius-card);
   background: var(--color-tile);
   color: var(--color-text);
   font-size: 0.9375rem;
@@ -33,20 +44,73 @@
   white-space: pre-wrap;
 }
 
+.assistantBubble p,
+.assistantBubbleAfterPhoto p {
+  margin: 0;
+}
+
+.assistantBubbleAfterPhoto {
+  margin-top: 8px;
+}
+
+.photo {
+  margin: 0;
+  max-width: 240px;
+  overflow: hidden;
+  border-start-start-radius: 4px;
+  border-start-end-radius: var(--radius-card);
+  border-end-end-radius: var(--radius-card);
+  border-end-start-radius: var(--radius-card);
+  background: var(--color-tile);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.contactLink {
+  display: inline-block;
+  margin-top: 8px;
+  color: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .outfitCardSlot {
-  margin: 10px 0 0 42px;
+  margin-block-start: 10px;
+  margin-inline-start: 42px;
 }
 
 .userRow {
   display: flex;
   justify-content: flex-end;
+  animation: arrive 220ms ease;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .userBubble {
   max-width: min(520px, 82%);
   margin: 0;
   padding: 12px 16px;
-  border-radius: var(--radius-card) 4px var(--radius-card) var(--radius-card);
+  border-start-start-radius: var(--radius-card);
+  border-start-end-radius: 4px;
+  border-end-end-radius: var(--radius-card);
+  border-end-start-radius: var(--radius-card);
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-size: 0.9375rem;
@@ -55,6 +119,6 @@
 
 @media (max-width: 560px) {
   .outfitCardSlot {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
 }

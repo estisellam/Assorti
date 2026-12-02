@@ -1,11 +1,16 @@
-import { useEffect, useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { translateCategoryLabel } from "../../i18n/labels";
 
 import type { Category } from "../../types/category";
 import type { ClothingItemImageCrop } from "../../types/clothingItem";
 import { resolveMediaUrl } from "../../utils/imageUrl";
-import { BatchUploadService, type BatchItem, type BatchSaveItem } from "../../services/batchUploadService";
+import { batchStillRunning, clearBatchJob, readBackgroundWork, subscribeBackgroundWork, trackBatchJob } from "../../services/backgroundAnalysis";
+import { BatchUploadService, type BatchItem, type BatchJob, type BatchSaveItem } from "../../services/batchUploadService";
 import { getApiErrorMessage } from "../../services/http";
 import { GarmentPhotoCropper } from "./GarmentPhotoCropper";
+import { pendingClassificationCategoryId } from "./garmentTaxonomy";
 import { occasionOptions, seasonOptions } from "./wardrobeOptions";
 import styles from "./BatchUploadDialog.module.css";
 
@@ -39,6 +44,7 @@ export function BatchUploadDialog({
   onSaved,
   onFallback,
 }: BatchUploadDialogProps) {
+  const { t } = useTranslation();
   const titleId = useId();
   const [showTips, setShowTips] = useState(() => localStorage.getItem(TIPS_KEY) !== "1");
   const [hideTipsNextTime, setHideTipsNextTime] = useState(false);
@@ -48,6 +54,10 @@ export function BatchUploadDialog({
   const [jobId, setJobId] = useState<string | null>(null);
   const [croppingId, setCroppingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const openRef = useRef(isOpen);
+  const categoriesRef = useRef(categories);
+  openRef.current = isOpen;
+  categoriesRef.current = categories;
 
   useEffect(() => {
     if (!isOpen) {
@@ -57,7 +67,45 @@ export function BatchUploadDialog({
       setError(null);
       setStatus("Choose a photo of several garments.");
       setShowTips(localStorage.getItem(TIPS_KEY) !== "1");
+      return;
     }
+
+    const saved = readBackgroundWork().batchJob;
+    if (!saved) {
+      return;
+    }
+    if (saved.status === "ready" && saved.items.length > 0) {
+      setJobId(saved.id);
+      setDrafts(saved.items.map((item) => toDraft(item, categoriesRef.current)));
+      setShowTips(false);
+      setBusy(false);
+      setStatus(saved.message);
+      return;
+    }
+    if (saved.status === "queued" || saved.status === "processing") {
+      setJobId(saved.id);
+      setShowTips(false);
+      setBusy(true);
+      setStatus(saved.message || "Finding items…");
+    }
+
+    return subscribeBackgroundWork(() => {
+      const latest = readBackgroundWork().batchJob;
+      if (!openRef.current || !latest) {
+        return;
+      }
+      if (latest.status === "ready" && latest.items.length > 0) {
+        setJobId(latest.id);
+        setDrafts(latest.items.map((item) => toDraft(item, categoriesRef.current)));
+        setShowTips(false);
+        setBusy(false);
+        setStatus(latest.message);
+        return;
+      }
+      if (latest.status === "queued" || latest.status === "processing") {
+        setStatus(latest.message || "Finding items…");
+      }
+    });
   }, [isOpen]);
 
   if (!isOpen) {
@@ -76,12 +124,25 @@ export function BatchUploadDialog({
     setStatus("Finding items…");
     try {
       let job = await BatchUploadService.start(file);
-      while (job.status === "queued" || job.status === "processing") {
+      trackBatchJob(job);
+      while (batchStillRunning(job.status)) {
+        if (!openRef.current) {
+          return;
+        }
+        trackBatchJob(job);
         setStatus(job.message || "Finding items…");
         await delay(700);
+        if (!openRef.current) {
+          return;
+        }
         job = await BatchUploadService.get(job.id);
       }
+      trackBatchJob(job);
+      if (!openRef.current) {
+        return;
+      }
       if (job.status === "failed" || job.failure) {
+        clearBatchJob();
         onFallback(file, job.message);
         onClose();
         return;
@@ -125,6 +186,7 @@ export function BatchUploadDialog({
         image_crop: item.crop,
       }));
       await BatchUploadService.save(jobId, payload);
+      clearBatchJob();
       onSaved();
       onClose();
     } catch (saveError) {
@@ -155,24 +217,24 @@ export function BatchUploadDialog({
 
         {showTips ? (
           <div className={styles.tips}>
-            <p>Lay the clothes on a plain surface in a colour different from the clothes. Keep them from overlapping, use good light, and include up to 10 items.</p>
+            <p>{t("onboarding.note")} {t("batch.choose")}</p>
             <label className={styles.check}>
               <input
                 checked={hideTipsNextTime}
                 onChange={(event) => setHideTipsNextTime(event.target.checked)}
                 type="checkbox"
               />
-              Don't show again
+              {t("batch.dontShow")}
             </label>
             <button className={styles.primary} onClick={continueFromTips} type="button">
-              Continue
+              {t("common.continue")}
             </button>
           </div>
         ) : null}
 
         {!showTips && !drafts ? (
           <label className={styles.file}>
-            Choose photo
+            {t("batch.choosePhoto")}
             <input
               accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
               disabled={busy}
@@ -210,7 +272,7 @@ export function BatchUploadDialog({
                       >
                         {categories.map((category) => (
                           <option key={category.id} value={category.id}>
-                            {category.name}
+                            {translateCategoryLabel(category.name, category.slug)}
                           </option>
                         ))}
                       </select>
@@ -301,7 +363,7 @@ function toDraft(item: BatchItem, categories: Category[]): DraftItem {
   return {
     id: item.id,
     name: item.label,
-    categoryId: match?.id ?? categories[0]?.id ?? "",
+    categoryId: match?.id ?? pendingClassificationCategoryId(categories),
     color: item.color ?? "",
     season: titleCase(item.season),
     occasion: titleCase(item.occasion),

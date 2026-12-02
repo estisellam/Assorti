@@ -1,3 +1,6 @@
+import i18n from "../i18n";
+import { activeIntlLocale } from "../i18n/labels";
+
 /** Sentence-case the first letter of an occasion key such as "casual" or "black_tie". */
 export function formatOccasionLabel(value: string | null | undefined): string | null {
   const cleaned = (value ?? "").replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
@@ -8,7 +11,7 @@ export function formatOccasionLabel(value: string | null | undefined): string | 
 }
 
 export function formatShortDate(value: string): string {
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(activeIntlLocale(), {
     month: "short",
     day: "numeric",
     year: "numeric",
@@ -17,7 +20,7 @@ export function formatShortDate(value: string): string {
 
 
 export function formatMonthDay(value: string): string {
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(activeIntlLocale(), {
     month: "short",
     day: "numeric",
   }).format(new Date(value));
@@ -29,7 +32,7 @@ export function getFirstName(displayName: string): string {
 }
 
 export function formatLongDate(value: Date): string {
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(activeIntlLocale(), {
     weekday: "long",
     month: "long",
     day: "numeric",
@@ -37,7 +40,7 @@ export function formatLongDate(value: Date): string {
 }
 
 export function formatTime(value: string): string {
-  return new Intl.DateTimeFormat("en-US", {
+  return new Intl.DateTimeFormat(activeIntlLocale(), {
     hour: "numeric",
     minute: "2-digit",
   }).format(new Date(value));
@@ -46,10 +49,10 @@ export function formatTime(value: string): string {
 export function getTimeOfDayGreeting(value: Date = new Date()): string {
   const hour = value.getHours();
   if (hour < 12) {
-    return "Good morning";
+    return i18n.t("greeting.morning");
   }
   if (hour < 18) {
-    return "Good afternoon";
+    return i18n.t("greeting.afternoon");
   }
-  return "Good evening";
+  return i18n.t("greeting.evening");
 }

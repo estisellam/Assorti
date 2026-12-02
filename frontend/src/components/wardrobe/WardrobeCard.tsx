@@ -1,9 +1,13 @@
 import { Edit3, Heart, Image, MoreHorizontal, Trash2 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
+import { translateCategoryLabel } from "../../i18n/labels";
 import type { ClothingItem } from "../../types/clothingItem";
 import { resolveMediaUrl } from "../../utils/imageUrl";
 import { CroppedGarmentImage } from "../common/CroppedGarmentImage";
+import { analysisStillRunning } from "../../services/backgroundAnalysis";
+import { ClassifyingStatus } from "./ClassifyingStatus";
 import styles from "./WardrobeCard.module.css";
 
 interface WardrobeCardProps {
@@ -24,11 +28,13 @@ function needsReview(item: ClothingItem): boolean {
 }
 
 export function WardrobeCard({ item, onDelete, onEdit, onReview, onToggleFavorite }: WardrobeCardProps) {
+  const { t } = useTranslation();
   const imageUrl = resolveMediaUrl(item.image_path);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const menuId = useId();
   const reviewNeeded = needsReview(item);
+  const classifying = analysisStillRunning(item.analysis_status);
 
   useEffect(() => {
     if (!isMenuOpen) {
@@ -71,14 +77,20 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview, onToggleFavorit
           </div>
         )}
 
-        {reviewNeeded ? (
+        {classifying ? (
+          <div className={styles.classifyingBadge}>
+            <ClassifyingStatus compact />
+          </div>
+        ) : null}
+
+        {reviewNeeded && !classifying ? (
           <button className={styles.reviewBadge} onClick={onReview} type="button">
-            To review
+            {t("wardrobe.toReview")}
           </button>
         ) : null}
 
         <button
-          aria-label={item.is_favorite ? `Remove ${item.name} from favorites` : `Add ${item.name} to favorites`}
+          aria-label={item.is_favorite ? t("wardrobe.removeFavorite", { name: item.name }) : t("wardrobe.addFavorite", { name: item.name })}
           aria-pressed={item.is_favorite}
           className={styles.favoriteButton}
           onClick={onToggleFavorite}
@@ -91,7 +103,9 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview, onToggleFavorit
       <div className={styles.body}>
         <div>
           <h2 className={styles.name}>{item.name}</h2>
-          <p className={styles.category}>{item.category_name || "Uncategorized"}</p>
+          <p className={styles.category}>
+            {classifying ? t("wardrobe.classifying") : translateCategoryLabel(item.category_name || t("wardrobe.uncategorized"))}
+          </p>
         </div>
 
         <div className={styles.menuWrap} ref={menuRef}>
@@ -99,7 +113,7 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview, onToggleFavorit
             aria-controls={isMenuOpen ? menuId : undefined}
             aria-expanded={isMenuOpen}
             aria-haspopup="true"
-            aria-label={`More actions for ${item.name}`}
+            aria-label={t("wardrobe.moreActions", { name: item.name })}
             className={[styles.menuTrigger, isMenuOpen ? styles.menuTriggerOpen : ""]
               .filter(Boolean)
               .join(" ")}
@@ -120,7 +134,7 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview, onToggleFavorit
                 type="button"
               >
                 <Edit3 aria-hidden="true" size={15} />
-                Edit
+                {t("common.edit")}
               </button>
               <button
                 className={[styles.menuItem, styles.menuItemDanger].join(" ")}
@@ -132,7 +146,7 @@ export function WardrobeCard({ item, onDelete, onEdit, onReview, onToggleFavorit
                 type="button"
               >
                 <Trash2 aria-hidden="true" size={15} />
-                Delete
+                {t("common.delete")}
               </button>
             </div>
           ) : null}

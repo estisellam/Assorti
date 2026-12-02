@@ -82,6 +82,11 @@ html {
   background: var(--color-bg);
 }
 
+html[lang="he"] {
+  --font-display: "Arial Hebrew", "Noto Sans Hebrew", "David", var(--font-ui), sans-serif;
+  --font-ui: "Arial Hebrew", "Noto Sans Hebrew", system-ui, sans-serif;
+}
+
 body {
   min-width: 320px;
   min-height: 100vh;
@@ -166,7 +171,7 @@ img {
 .skipLink {
   position: absolute;
   top: -48px;
-  left: var(--space-md);
+  inset-inline-start: var(--space-md);
   z-index: 200;
   padding: 12px 20px;
   border-radius: var(--radius-control);

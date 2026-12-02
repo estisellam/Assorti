@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useAuth } from "../../contexts/AuthContext";
 import { ChipGroup } from "./ChipGroup";
@@ -24,6 +25,7 @@ interface StylePreferencesProps {
 }
 
 export function StylePreferences({ values, onChange }: StylePreferencesProps) {
+  const { t } = useTranslation();
   const { updateStylePreferences } = useAuth();
   const [savedMessage, setSavedMessage] = useState("");
   const [error, setError] = useState("");
@@ -57,10 +59,10 @@ export function StylePreferences({ values, onChange }: StylePreferencesProps) {
     setIsSaving(true);
     try {
       await updateStylePreferences(values);
-      setSavedMessage("Style preferences saved.");
+      setSavedMessage(t("profile.savedStyle"));
     } catch (saveError) {
       setError(
-        saveError instanceof Error ? saveError.message : "Failed to save style preferences.",
+        saveError instanceof Error ? saveError.message : t("profile.saveStyleFailed"),
       );
     } finally {
       setIsSaving(false);
@@ -70,8 +72,8 @@ export function StylePreferences({ values, onChange }: StylePreferencesProps) {
   return (
     <div className={styles.preferences} id="style-preferences">
       <ChipGroup
-        hint="type any colour to add it"
-        label="Colours you like to wear"
+        hint={t("profile.coloursHint")}
+        label={t("profile.colours")}
         onAddCustom={(value) => addCustom("colors", value)}
         onToggle={(value) => toggleValue("colors", value)}
         options={colorOptions}
@@ -80,7 +82,7 @@ export function StylePreferences({ values, onChange }: StylePreferencesProps) {
       />
 
       <ChipGroup
-        label="Styles that feel like you"
+        label={t("profile.styles")}
         onAddCustom={(value) => addCustom("styles", value)}
         onToggle={(value) => toggleValue("styles", value)}
         options={styleOptions}
@@ -90,14 +92,14 @@ export function StylePreferences({ values, onChange }: StylePreferencesProps) {
       {showMoreOptions ? (
         <>
           <ChipGroup
-            label="Occasions"
+            label={t("profile.occasions")}
             onAddCustom={(value) => addCustom("occasions", value)}
             onToggle={(value) => toggleValue("occasions", value)}
             options={occasionOptions}
             selected={values.occasions}
           />
           <ChipGroup
-            label="Brands"
+            label={t("profile.brands")}
             onAddCustom={(value) => addCustom("brands", value)}
             onToggle={(value) => toggleValue("brands", value)}
             options={brandOptions}
@@ -118,14 +120,14 @@ export function StylePreferences({ values, onChange }: StylePreferencesProps) {
           }}
           type="button"
         >
-          {isSaving ? "Saving..." : "Save preferences"}
+          {isSaving ? t("common.savingEllipsis") : t("profile.savePreferences")}
         </button>
         <button
           className={styles.moreOptionsLink}
           onClick={() => setShowMoreOptions((value) => !value)}
           type="button"
         >
-          {showMoreOptions ? "Fewer options" : "More options (brands, occasions)"}
+          {showMoreOptions ? t("profile.fewer") : t("profile.more")}
         </button>
       </div>
     </div>

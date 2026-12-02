@@ -1,20 +1,26 @@
 import { Plus } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 
-import type { StylistConversation } from "../../types/stylist";
+import type { StylistConversation, StylistMessage } from "../../types/stylist";
 import { AdeleAvatar } from "../common/AdeleAvatar";
 import { useToast } from "../../contexts/ToastContext";
 import { ChatMessage } from "./ChatMessage";
 import { SuggestionChip } from "./SuggestionChip";
 import { TypingIndicator } from "./TypingIndicator";
+import { vacationPresenceLine, withVacationBeats } from "./vacationNotice";
 import styles from "./ChatWindow.module.css";
 
-const starterPrompts = [
-  "What should I wear today?",
-  "I have a business meeting.",
-  "I need a summer outfit.",
-  "Suggest something elegant.",
-];
+function isVisibleMessage(message: StylistMessage): boolean {
+  return Boolean(message.content.trim() || message.imageSrc || message.outfit || message.link);
+}
+
+const starterPromptKeys = [
+  "chat.promptToday",
+  "chat.promptMeeting",
+  "chat.promptSummer",
+  "chat.promptElegant",
+] as const;
 
 interface ChatWindowProps {
   conversation: StylistConversation;
@@ -38,6 +44,7 @@ export function ChatWindow({
   const [draft, setDraft] = useState("");
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const { showToast } = useToast();
+  const { t } = useTranslation();
   const hasUserMessages = conversation.messages.some(
     (message) => message.role === "user",
   );
@@ -62,35 +69,45 @@ export function ChatWindow({
     await submitDraft();
   }
 
-  const lastAssistantMessage = [...conversation.messages]
+  const visibleMessages = withVacationBeats(conversation.messages).filter(isVisibleMessage);
+  const lastAssistantMessage = [...visibleMessages]
     .reverse()
-    .find((message) => message.role === "assistant");
+    .find((message) => message.role === "assistant" && message.content.trim());
+  const away = [...visibleMessages].reverse().find((message) => message.statusLabel);
   const suggestions = hasUserMessages
     ? (lastAssistantMessage?.followUpSuggestions ?? []).map((suggestion) => suggestion.label)
-    : starterPrompts;
+    : starterPromptKeys.map((key) => t(key));
+  const lastVisible = visibleMessages.at(-1);
+  const replyHasText = Boolean(lastVisible?.role === "assistant" && lastVisible.content.trim());
+  const showTyping = isTyping && !replyHasText;
 
   return (
     <section
       aria-busy={isTyping}
-      aria-label="Stylist conversation"
+      aria-label={t("chat.label")}
       className={styles.chat}
     >
       <header className={styles.header}>
         <div className={styles.headerIdentity}>
           <AdeleAvatar size={36} />
           <div>
-            <h1>Adèle</h1>
-            <p className={styles.subtitle}>AI stylist · knows your {knownPieceCount} pieces</p>
+            <h1>{t("chat.meta")}</h1>
+            <p className={styles.subtitle}>
+              {away?.statusLabel
+                ? vacationPresenceLine(away.statusLabel, knownPieceCount)
+                : t("chat.knows", { count: knownPieceCount })}
+            </p>
           </div>
         </div>
         <button className={styles.newButton} onClick={onNewConversation} type="button">
-          New chat
+          {t("chat.new")}
         </button>
       </header>
 
       <div aria-live="polite" className={styles.messages} role="log">
-        {conversation.messages.map((message) => (
+        {visibleMessages.map((message, index) => (
           <ChatMessage
+            continued={message.role === "assistant" && visibleMessages[index - 1]?.role === "assistant"}
             conversationId={conversation.backendId}
             key={message.id}
             message={message}
@@ -98,7 +115,7 @@ export function ChatWindow({
           />
         ))}
 
-        {isTyping ? <TypingIndicator /> : null}
+        {showTyping ? <TypingIndicator /> : null}
         <div ref={messagesEndRef} />
       </div>
 
@@ -109,7 +126,7 @@ export function ChatWindow({
       ) : null}
 
       {suggestions.length > 0 ? (
-        <div className={styles.suggestions} aria-label="Suggested replies">
+        <div className={styles.suggestions} aria-label={t("chat.suggestions")}>
           {suggestions.map((suggestion) => (
             <SuggestionChip key={suggestion} onClick={(value) => void onSendMessage(value)}>
               {suggestion}
@@ -120,15 +137,15 @@ export function ChatWindow({
 
       <form aria-busy={isTyping} className={styles.composer} onSubmit={handleSubmit}>
         <button
-          aria-label="Add a photo of a piece"
+          aria-label={t("chat.attach")}
           className={styles.attachButton}
-          onClick={() => showToast("Attaching photos in chat is coming soon.")}
+          onClick={() => showToast(t("chat.attachSoon"))}
           type="button"
         >
           <Plus aria-hidden="true" size={18} />
         </button>
         <label className={styles.inputWrap}>
-          <span className="srOnly">Message Adèle</span>
+          <span className="srOnly">{t("chat.messageLabel")}</span>
           <textarea
             onChange={(event) => setDraft(event.target.value)}
             onKeyDown={(event) => {
@@ -137,24 +154,24 @@ export function ChatWindow({
                 void submitDraft();
               }
             }}
-            placeholder="Message Adèle..."
+            placeholder={t("chat.placeholder")}
             rows={1}
             value={draft}
           />
         </label>
         {isTyping ? (
           <button className={styles.sendButton} onClick={onStop} type="button">
-            Stop
+            {t("chat.stop")}
           </button>
         ) : (
           <button className={styles.sendButton} disabled={!draft.trim()} type="submit">
-            Send
+            {t("chat.send")}
           </button>
         )}
       </form>
 
       <p className={styles.footnote}>
-        Adèle is an AI and can make mistakes. <Plus aria-hidden="true" size={12} /> adds a photo of a piece.
+        {t("chat.footnote")} <Plus aria-hidden="true" size={12} /> {t("chat.footnotePhoto")}
       </p>
     </section>
   );

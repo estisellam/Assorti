@@ -16,11 +16,18 @@ import {
   type WardrobeFiltersState,
 } from "../hooks/useWardrobeData";
 import { routes } from "../routes/paths";
+import { analysisStillRunning, trackGarmentAnalysis } from "../services/backgroundAnalysis";
 import { getApiErrorMessage } from "../services/http";
 import { ClothingService } from "../services/clothingItemService";
 import { categorySlugFor } from "../components/wardrobe/garmentTaxonomy";
 import type { ClothingItem, ClothingItemPayload } from "../types/clothingItem";
 import styles from "./WardrobePage.module.css";
+
+function rememberAnalysis(item: ClothingItem): void {
+  if (analysisStillRunning(item.analysis_status)) {
+    trackGarmentAnalysis(item.id);
+  }
+}
 
 const defaultFilters: WardrobeFiltersState = {
   categoryId: "",
@@ -69,6 +76,12 @@ export function WardrobePage() {
     const fresh = items.find((item) => item.id === analysisItem.id);
     if (fresh) setAnalysisItem(fresh);
   }, [analysisItem, items]);
+
+  useEffect(() => {
+    for (const item of items) {
+      rememberAnalysis(item);
+    }
+  }, [items]);
 
   // Category tabs need every category's count regardless of the active
   // category filter, so they're fetched unfiltered here rather than reusing
@@ -176,6 +189,7 @@ export function WardrobePage() {
         setAnalysisItem({ ...placeholder, analysis_status: "uploading" });
         try {
           savedItem = await uploadItemImage(placeholder.id, imageFile);
+          rememberAnalysis(savedItem);
         } catch (uploadError) {
           await deleteItem(placeholder.id).catch(() => undefined);
           setAnalysisItem(null);
@@ -223,7 +237,9 @@ export function WardrobePage() {
   async function handleReanalyze(item: ClothingItem): Promise<void> {
     setAnalysisBusy(true);
     try {
-      setAnalysisItem(await reanalyzeItem(item.id));
+      const updated = await reanalyzeItem(item.id);
+      rememberAnalysis(updated);
+      setAnalysisItem(updated);
     } catch (error) {
       setMutationError(getApiErrorMessage(error));
       throw error;
@@ -251,7 +267,9 @@ export function WardrobePage() {
   }
 
   async function handleReplacePhoto(item: ClothingItem, file: File): Promise<void> {
-    setAnalysisItem(await uploadItemImage(item.id, file));
+    const updated = await uploadItemImage(item.id, file);
+    rememberAnalysis(updated);
+    setAnalysisItem(updated);
   }
 
   async function handleRemovePhoto(item: ClothingItem): Promise<void> {

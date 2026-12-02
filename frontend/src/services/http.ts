@@ -1,5 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
 
+import i18n from "../i18n";
 import type { ApiErrorPayload } from "../types/api";
 import { getRequiredEnv } from "../utils/env";
 import { isTokenExpired, tokenStorage } from "../utils/token";
@@ -47,13 +48,45 @@ export function setUnauthorizedHandler(handler: UnauthorizedHandler | null): voi
   unauthorizedHandler = handler;
 }
 
+function offlineMessage(): string {
+  return i18n.t("errors.offline");
+}
+
+function isTransportFailure(error: unknown): boolean {
+  if (axios.isAxiosError(error)) {
+    return !error.response;
+  }
+
+  if (error instanceof TypeError) {
+    return true;
+  }
+
+  if (error instanceof Error) {
+    const message = error.message.toLowerCase();
+    return (
+      message === "network error" ||
+      message.includes("failed to fetch") ||
+      message.includes("load failed") ||
+      message.includes("network down") ||
+      message.includes("offline") ||
+      message.includes("econnrefused")
+    );
+  }
+
+  return false;
+}
+
 export function getApiErrorMessage(error: unknown): string {
+  if (isTransportFailure(error)) {
+    return offlineMessage();
+  }
+
   if (axios.isAxiosError<ApiErrorPayload>(error)) {
     return (
       error.response?.data.error?.message ||
       (typeof error.response?.data.detail === "string" ? error.response.data.detail : undefined) ||
       error.message ||
-      "Something went wrong. Please try again."
+      i18n.t("errors.generic")
     );
   }
 
@@ -61,5 +94,5 @@ export function getApiErrorMessage(error: unknown): string {
     return error.message;
   }
 
-  return "Something went wrong. Please try again.";
+  return i18n.t("errors.generic");
 }

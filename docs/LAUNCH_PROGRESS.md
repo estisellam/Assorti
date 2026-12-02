@@ -1083,3 +1083,7 @@ Batch upload ("Add several items") is in on `beta-launch`:
 - No detection, a person in the photo, or a detection failure falls back to the single-item form with a plain message.
 - Original, crop, mask, and cleaned files are stored under the owner's uploads and served with the image token. EXIF is stripped.
 - Tests: `tests/ai/test_batch_upload_pipeline.py` (synthetic images, shoe pair, person/empty/error fallbacks). Benchmark: `scripts/benchmark_batch_upload.py` reading `BATCH_UPLOAD_TEST_DIR`.
+
+### Session — Hebrew UI — 2026-12-02
+
+Web UI strings live in `frontend/src/i18n/en.json` and `he.json` (`react-i18next`). The browser language is used when it starts with `he`; the choice is stored in `localStorage` (`assorti.locale`) and can be switched with EN / עב in the sidebar and on the profile appearance card. Hebrew sets `html lang="he" dir="rtl"`. Garment category and tag keys stay English; only the labels change. Adèle's reply text is unchanged. Tests: `frontend/src/i18n/i18n.test.ts` (locale detection, fallback, category labels) plus the existing frontend suite forced to English.

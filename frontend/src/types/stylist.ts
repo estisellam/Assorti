@@ -11,6 +11,13 @@ export interface StylistMessage {
   outfit?: GeneratedOutfitRecommendation | null;
   /** Backend-suggested quick replies for this assistant turn, if any. */
   followUpSuggestions?: FollowUpSuggestion[];
+  /** Optional photo Adèle sends as its own beat, before the words. */
+  imageSrc?: string;
+  imageAlt?: string;
+  /** Next step offered inside the bubble, such as contacting her employer. */
+  link?: { href: string; label: string };
+  /** Short presence line, shown in the chat header when she is away. */
+  statusLabel?: string;
 }
 
 export interface StylistConversation {

@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next";
+
+import { translateCategoryLabel } from "../../i18n/labels";
 import type { Category } from "../../types/category";
 import styles from "./CategoryTabs.module.css";
 
@@ -16,8 +19,10 @@ export function CategoryTabs({
   selectedCategoryId,
   onSelect,
 }: CategoryTabsProps) {
+  const { t } = useTranslation();
+
   return (
-    <div className={styles.tabs} role="tablist" aria-label="Filter by category">
+    <div className={styles.tabs} role="tablist" aria-label={t("wardrobe.filterCategory")}>
       <button
         aria-selected={selectedCategoryId === ""}
         className={[styles.tab, selectedCategoryId === "" ? styles.tabActive : ""].join(" ")}
@@ -25,7 +30,7 @@ export function CategoryTabs({
         role="tab"
         type="button"
       >
-        All {totalCount}
+        {t("wardrobe.all", { count: totalCount })}
       </button>
       {categories.map((category) => {
         const count = counts.get(category.id) ?? 0;
@@ -41,7 +46,7 @@ export function CategoryTabs({
             role="tab"
             type="button"
           >
-            {category.name} {count}
+            {translateCategoryLabel(category.name, category.slug)} {count}
           </button>
         );
       })}

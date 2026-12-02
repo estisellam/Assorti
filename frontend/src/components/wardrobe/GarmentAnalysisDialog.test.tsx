@@ -21,7 +21,8 @@ describe("GarmentAnalysisDialog", () => {
   it("moves from queued to review and confirms edited suggestions", async () => {
     const onConfirm = vi.fn().mockResolvedValue(undefined);
     const { rerender } = renderDialog({ ...suggested, analysis_status: "queued", fashion_metadata: null }, undefined, { onConfirm });
-    expect(screen.getByText("Your photo is queued for analysis.")).toBeTruthy();
+    expect(screen.getByText(/queued for analysis/)).toBeTruthy();
+    expect(screen.getByText(/continues in the background/)).toBeTruthy();
     rerender(<GarmentAnalysisDialog item={suggested} items={[suggested]} onClose={vi.fn()} onConfirm={onConfirm} onReanalyze={vi.fn()} onDelete={vi.fn()} />);
     fireEvent.change(screen.getByLabelText("Primary color"), { target: { value: "red" } });
     fireEvent.click(screen.getByRole("button", { name: "Confirm and save" }));

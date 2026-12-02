@@ -12,6 +12,7 @@ const user: User = {
   display_name: "Ada Test",
   avatar_url: null,
   style_preferences: null,
+  terms_accepted_at: "2026-01-02T00:00:00Z",
   created_at: "2026-01-01T00:00:00Z",
   updated_at: null,
 };

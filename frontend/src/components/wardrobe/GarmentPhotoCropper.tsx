@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import {
   baseCoverScale,
@@ -22,6 +23,7 @@ interface GarmentPhotoCropperProps {
 }
 
 export function GarmentPhotoCropper({ imageUrl, initialCrop, onSave, onCancel }: GarmentPhotoCropperProps) {
+  const { t } = useTranslation();
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [natural, setNatural] = useState<{ width: number; height: number } | null>(null);
   const [viewport, setViewport] = useState<{ width: number; height: number } | null>(null);
@@ -100,9 +102,9 @@ export function GarmentPhotoCropper({ imageUrl, initialCrop, onSave, onCancel }:
   return (
     <div className={styles.cropOverlay} role="presentation">
       <section aria-labelledby="crop-title" aria-modal="true" className={styles.cropDialog} role="dialog">
-        <h3 id="crop-title">Adjust photo</h3>
+        <h3 id="crop-title">{t("analysis.adjust")}</h3>
         <div
-          aria-label="Drag to reposition, use arrow keys to pan"
+          aria-label={t("analysis.drag")}
           className={styles.cropFrame}
           onKeyDown={onKeyDown}
           onPointerDown={onPointerDown}
@@ -126,7 +128,7 @@ export function GarmentPhotoCropper({ imageUrl, initialCrop, onSave, onCancel }:
         </div>
         <div className={styles.cropControls}>
           <div className={styles.cropRow}>
-            <label htmlFor="crop-zoom">Zoom</label>
+            <label htmlFor="crop-zoom">{t("analysis.zoom")}</label>
             <input
               id="crop-zoom"
               max={4}
@@ -138,12 +140,12 @@ export function GarmentPhotoCropper({ imageUrl, initialCrop, onSave, onCancel }:
             />
           </div>
           <div className={styles.cropActions}>
-            <button className={styles.secondary} onClick={rotate} type="button">Rotate 90°</button>
-            <button className={styles.secondary} onClick={reset} type="button">Reset</button>
+            <button className={styles.secondary} onClick={rotate} type="button">{t("analysis.rotate")}</button>
+            <button className={styles.secondary} onClick={reset} type="button">{t("common.reset")}</button>
           </div>
           <div className={styles.cropActions}>
-            <button className={styles.secondary} onClick={onCancel} type="button">Cancel</button>
-            <button className={styles.primary} onClick={save} type="button">Save photo</button>
+            <button className={styles.secondary} onClick={onCancel} type="button">{t("common.cancel")}</button>
+            <button className={styles.primary} onClick={save} type="button">{t("analysis.savePhoto")}</button>
           </div>
         </div>
       </section>

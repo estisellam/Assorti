@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
+import { finishGarmentAnalysis } from "../services/backgroundAnalysis";
 import { getCategories } from "../services/categoryService";
 import { ClothingService } from "../services/clothingItemService";
 import { getApiErrorMessage } from "../services/http";
@@ -120,6 +121,7 @@ export function useWardrobeData(filters: WardrobeFiltersState): WardrobeState {
   }, [loadWardrobe]);
   const deleteItem = useCallback(async (id: string) => {
     await ClothingService.delete(id);
+    finishGarmentAnalysis(id);
     await loadWardrobe();
   }, [loadWardrobe]);
 

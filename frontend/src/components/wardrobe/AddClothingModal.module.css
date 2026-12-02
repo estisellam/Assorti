@@ -178,6 +178,11 @@
   text-transform: none;
 }
 
+.hint {
+  color: var(--color-muted);
+  font-size: 0.76rem;
+}
+
 .favorite {
   display: inline-flex;
   align-items: center;

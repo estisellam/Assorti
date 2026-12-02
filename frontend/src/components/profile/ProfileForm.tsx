@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { useTranslation } from "react-i18next";
 
 import type { User } from "../../types/auth";
 import styles from "./ProfileForm.module.css";
@@ -49,20 +50,7 @@ export function isValidBirthDate(value: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value) && date <= new Date();
 }
 
-const MONTHS = [
-  { value: "01", label: "January" },
-  { value: "02", label: "February" },
-  { value: "03", label: "March" },
-  { value: "04", label: "April" },
-  { value: "05", label: "May" },
-  { value: "06", label: "June" },
-  { value: "07", label: "July" },
-  { value: "08", label: "August" },
-  { value: "09", label: "September" },
-  { value: "10", label: "October" },
-  { value: "11", label: "November" },
-  { value: "12", label: "December" },
-];
+const MONTHS = ["01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "11", "12"] as const;
 
 const DAYS = Array.from({ length: 31 }, (_, index) => String(index + 1).padStart(2, "0"));
 
@@ -96,6 +84,7 @@ interface BirthDatePickerProps {
 }
 
 function BirthDatePicker({ value, onChange }: BirthDatePickerProps) {
+  const { t } = useTranslation();
   // Local state is the source of truth while editing: composeBirthDate only
   // produces a non-empty string once all three parts are set, so deriving
   // `parts` from the (still-empty) composed value on every keystroke would
@@ -116,12 +105,12 @@ function BirthDatePicker({ value, onChange }: BirthDatePickerProps) {
 
   return (
     <fieldset className={styles.birthDate}>
-      <legend>Birth date (optional)</legend>
+      <legend>{t("profile.birthLegend")}</legend>
       <div className={styles.birthDateRow}>
         <label>
-          <span className="srOnly">Birth day</span>
+          <span className="srOnly">{t("profile.birthDay")}</span>
           <select onChange={(event) => updatePart("day", event.target.value)} value={parts.day}>
-            <option value="">Day</option>
+            <option value="">{t("profile.day")}</option>
             {DAYS.map((day) => (
               <option key={day} value={day}>
                 {day}
@@ -130,20 +119,20 @@ function BirthDatePicker({ value, onChange }: BirthDatePickerProps) {
           </select>
         </label>
         <label>
-          <span className="srOnly">Birth month</span>
+          <span className="srOnly">{t("profile.birthMonth")}</span>
           <select onChange={(event) => updatePart("month", event.target.value)} value={parts.month}>
-            <option value="">Month</option>
+            <option value="">{t("profile.month")}</option>
             {MONTHS.map((month) => (
-              <option key={month.value} value={month.value}>
-                {month.label}
+              <option key={month} value={month}>
+                {t(`months.${month}`)}
               </option>
             ))}
           </select>
         </label>
         <label>
-          <span className="srOnly">Birth year</span>
+          <span className="srOnly">{t("profile.birthYear")}</span>
           <select onChange={(event) => updatePart("year", event.target.value)} value={parts.year}>
-            <option value="">Year</option>
+            <option value="">{t("profile.year")}</option>
             {YEARS.map((year) => (
               <option key={year} value={year}>
                 {year}
@@ -152,7 +141,7 @@ function BirthDatePicker({ value, onChange }: BirthDatePickerProps) {
           </select>
         </label>
         <button className={styles.clearBirthDate} disabled={isEmpty} onClick={clear} type="button">
-          Clear
+          {t("common.clear")}
         </button>
       </div>
     </fieldset>
@@ -160,6 +149,7 @@ function BirthDatePicker({ value, onChange }: BirthDatePickerProps) {
 }
 
 export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(values);
   const [error, setError] = useState("");
   const [savedMessage, setSavedMessage] = useState("");
@@ -180,13 +170,13 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
     event.preventDefault();
 
     if (!draft.firstName.trim()) {
-      setError("First name is required.");
+      setError(t("profile.firstRequired"));
       setSavedMessage("");
       return;
     }
 
     if (draft.birthDate.trim() && !isValidBirthDate(draft.birthDate.trim())) {
-      setError("Enter a real birth date, or leave it empty.");
+      setError(t("profile.birthInvalid"));
       setSavedMessage("");
       return;
     }
@@ -197,9 +187,9 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
     try {
       await onSave(draft);
       onChange(draft);
-      setSavedMessage("Saved.");
+      setSavedMessage(t("common.savedPeriod"));
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : "Failed to save.");
+      setError(saveError instanceof Error ? saveError.message : t("profile.saveFailed"));
     } finally {
       setIsSaving(false);
     }
@@ -216,26 +206,26 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
     >
       <div className={styles.grid}>
         <label className={styles.field}>
-          <span>First name</span>
+          <span>{t("profile.firstName")}</span>
           <input
             onChange={(event) => updateField("firstName", event.target.value)}
             value={draft.firstName}
           />
         </label>
         <label className={styles.field}>
-          <span>Last name · optional</span>
+          <span>{t("profile.lastName")}</span>
           <input
             onChange={(event) => updateField("lastName", event.target.value)}
             value={draft.lastName}
           />
         </label>
         <label className={styles.field}>
-          <span>City</span>
+          <span>{t("profile.city")}</span>
           <input
             onChange={(event) => updateField("city", event.target.value)}
             value={draft.city}
           />
-          <span className={styles.fieldHint}>We use it only for the weather.</span>
+          <span className={styles.fieldHint}>{t("profile.cityHint")}</span>
         </label>
         <BirthDatePicker
           key={user.id}
@@ -248,7 +238,7 @@ export function ProfileForm({ user, values, onChange, onSave }: ProfileFormProps
       {savedMessage ? <p className={styles.success}>{savedMessage}</p> : null}
 
       <button className={styles.saveButton} disabled={isSaving} type="submit">
-        {isSaving ? "Saving..." : "Save changes"}
+        {isSaving ? t("common.savingEllipsis") : t("addItem.saveChanges")}
       </button>
     </form>
   );

@@ -1,5 +1,6 @@
 import { Lock, Mail } from "lucide-react";
 import { FormEvent, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
 import { Button } from "../components/common/Button";
@@ -17,6 +18,7 @@ interface LocationState {
 }
 
 export function LoginPage() {
+  const { t } = useTranslation();
   const { isAuthenticated, isInitializing, login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -37,12 +39,12 @@ export function LoginPage() {
     setError(null);
 
     if (!email.trim()) {
-      setError("Email is required.");
+      setError(t("auth.emailRequired"));
       return;
     }
 
     if (!password) {
-      setError("Password is required.");
+      setError(t("auth.passwordRequired"));
       return;
     }
 
@@ -52,7 +54,7 @@ export function LoginPage() {
       await login({ email, password });
       navigate(redirectTo, { replace: true });
     } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : "Unable to sign in.");
+      setError(loginError instanceof Error ? loginError.message : t("auth.unableSignIn"));
     } finally {
       setIsSubmitting(false);
     }
@@ -62,8 +64,8 @@ export function LoginPage() {
     <main className={styles.page}>
       <Card className={styles.panel}>
         <Logo className={styles.brand} />
-        <h1 className={styles.title}>Welcome back</h1>
-        <p className={styles.subtitle}>Sign in to curate your wardrobe.</p>
+        <h1 className={styles.title}>{t("auth.welcome")}</h1>
+        <p className={styles.subtitle}>{t("auth.signInSubtitle")}</p>
 
         <form
           aria-busy={isSubmitting}
@@ -80,7 +82,7 @@ export function LoginPage() {
             autoComplete="email"
             icon={<Mail aria-hidden="true" color="var(--color-blush)" size={20} />}
             id="email"
-            label="Email"
+            label={t("common.email")}
             onChange={(event) => setEmail(event.target.value)}
             required
             type="email"
@@ -90,21 +92,21 @@ export function LoginPage() {
             autoComplete="current-password"
             icon={<Lock aria-hidden="true" color="var(--color-blush)" size={20} />}
             id="password"
-            label="Password"
+            label={t("common.password")}
             onChange={(event) => setPassword(event.target.value)}
             required
             type="password"
             value={password}
           />
           <Button className={styles.submit} disabled={isSubmitting} type="submit">
-            {isSubmitting ? "Signing in" : "Sign in"}
+            {isSubmitting ? t("common.signingIn") : t("common.signIn")}
           </Button>
         </form>
         <p className={styles.switchPrompt}>
-          Don&apos;t have an account? <Link to={routes.register}>Create one</Link>
+          {t("auth.inviteOnly")}
         </p>
         <footer className={styles.footer}>
-          <Link to={routes.accessibility}>Accessibility statement</Link>
+          <Link to={routes.accessibility}>{t("auth.a11yStatement")}</Link>
         </footer>
       </Card>
     </main>

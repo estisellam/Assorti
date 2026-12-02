@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { getFirstName, formatLongDate, getTimeOfDayGreeting } from "../../utils/format";
 import styles from "./DashboardHeader.module.css";
 
@@ -8,17 +10,19 @@ interface DashboardHeaderProps {
 }
 
 export function DashboardHeader({ displayName, itemCount, outfitCount }: DashboardHeaderProps) {
+  const { t } = useTranslation();
+
   return (
     <header className={styles.header}>
       <div>
         <p className={styles.eyebrow}>{formatLongDate(new Date())}</p>
         <h1>
-          {getTimeOfDayGreeting()}, {getFirstName(displayName)}
+          {getTimeOfDayGreeting()}, {getFirstName(displayName) || t("greeting.there")}
         </h1>
       </div>
       <p className={styles.counts}>
-        {itemCount} {itemCount === 1 ? "piece" : "pieces"} · {outfitCount}{" "}
-        {outfitCount === 1 ? "outfit" : "outfits"}
+        {t(itemCount === 1 ? "counts.piece" : "counts.pieces", { count: itemCount })} ·{" "}
+        {t(outfitCount === 1 ? "counts.outfit" : "counts.outfits", { count: outfitCount })}
       </p>
     </header>
   );

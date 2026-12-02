@@ -14,9 +14,11 @@
     "@fontsource/jost": "^5.3.0",
     "@vitejs/plugin-react": "^5.0.0",
     "axios": "^1.7.9",
+    "i18next": "^27.2.10",
     "lucide-react": "^0.475.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
+    "react-i18next": "^18.0.3",
     "react-router": "^7.1.1",
     "react-router-dom": "^7.1.1",
     "vite": "^6.0.7"

@@ -1,3 +1,6 @@
+import { useTranslation } from "react-i18next";
+
+import { translateLabel } from "../../i18n/labels";
 import type { Outfit } from "../../types/outfit";
 import { formatOccasionLabel } from "../../utils/format";
 import { resolveMediaUrl } from "../../utils/imageUrl";
@@ -13,13 +16,13 @@ interface TodaysLookProps {
 }
 
 export function TodaysLook({ outfit, onWearToday, onAnotherIdea }: TodaysLookProps) {
+  const { t } = useTranslation();
+
   if (!outfit) {
     return (
-      <section aria-label="Today's look" className={styles.section}>
-        <h2>No look planned yet</h2>
-        <p className={styles.empty}>
-          Save an outfit or ask Adèle to put one together, and it will appear here.
-        </p>
+      <section aria-label={t("home.todaysLook")} className={styles.section}>
+        <h2>{t("home.todayEmptyTitle")}</h2>
+        <p className={styles.empty}>{t("home.todayEmpty")}</p>
       </section>
     );
   }
@@ -27,12 +30,12 @@ export function TodaysLook({ outfit, onWearToday, onAnotherIdea }: TodaysLookPro
   const occasion = formatOccasionLabel(outfit.occasion);
 
   return (
-    <section aria-label="Today's look" className={styles.section}>
+    <section aria-label={t("home.todaysLook")} className={styles.section}>
       <div className={styles.grid}>
         <div className={styles.garmentColumn}>
           <div className={styles.headingRow}>
-            <h2>Today's look</h2>
-            {occasion ? <p className={styles.occasion}>{occasion}</p> : null}
+            <h2>{t("home.todaysLook")}</h2>
+            {occasion ? <p className={styles.occasion}>{translateLabel(occasion)}</p> : null}
           </div>
 
           <div className={styles.items}>
@@ -53,8 +56,8 @@ export function TodaysLook({ outfit, onWearToday, onAnotherIdea }: TodaysLookPro
           <div className={styles.adeleHeader}>
             <AdeleAvatar size={40} />
             <div>
-              <strong>Adèle</strong>
-              <span>AI stylist</span>
+              <strong>{t("chat.meta")}</strong>
+              <span>{t("home.aiStylist")}</span>
             </div>
           </div>
 
@@ -66,10 +69,10 @@ export function TodaysLook({ outfit, onWearToday, onAnotherIdea }: TodaysLookPro
 
           <div className={styles.actions}>
             <button className={styles.primary} onClick={onWearToday} type="button">
-              Wear today
+              {t("home.wearToday")}
             </button>
             <button className={styles.secondary} onClick={onAnotherIdea} type="button">
-              Show another look
+              {t("home.another")}
             </button>
           </div>
         </div>

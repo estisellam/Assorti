@@ -1,5 +1,8 @@
 import { Copy, Edit3, Heart, Images, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
+import i18n from "../../i18n";
+import { translateLabel } from "../../i18n/labels";
 import type { Outfit } from "../../types/outfit";
 import { formatMonthDay, formatOccasionLabel } from "../../utils/format";
 import { resolveMediaUrl } from "../../utils/imageUrl";
@@ -15,8 +18,9 @@ interface OutfitCardProps {
 
 export function outfitSummaryLine(outfit: Outfit): string {
   const count = outfit.clothing_items.length;
-  const pieces = `${count} ${count === 1 ? "piece" : "pieces"}`;
-  return [formatOccasionLabel(outfit.occasion), pieces, formatMonthDay(outfit.created_at)]
+  const pieces = i18n.t(count === 1 ? "counts.piece" : "counts.pieces", { count });
+  const occasion = formatOccasionLabel(outfit.occasion);
+  return [occasion ? translateLabel(occasion) : null, pieces, formatMonthDay(outfit.created_at)]
     .filter(Boolean)
     .join(" · ");
 }
@@ -27,6 +31,7 @@ export function OutfitCard({
   onDuplicate,
   onEdit,
 }: OutfitCardProps) {
+  const { t } = useTranslation();
   const pieces = outfit.clothing_items.filter((item) => item.image_path || item.name);
   const coverUrl = resolveMediaUrl(outfit.image_path);
 
@@ -62,7 +67,7 @@ export function OutfitCard({
         {outfit.is_favorite ? (
           <span className={styles.favorite}>
             <Heart aria-hidden="true" size={14} />
-            Favorite
+            {t("common.favorite")}
           </span>
         ) : null}
       </div>

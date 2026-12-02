@@ -6,15 +6,27 @@
   width: var(--sidebar-width);
   height: 100vh;
   padding: 32px 24px 26px;
-  border-right: 1px solid var(--color-line);
+  border-inline-end: 1px solid var(--color-line);
   background: var(--color-bg);
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0 0 40px;
 }
 
 .brand {
   display: block;
   height: 24px;
   width: auto;
-  margin: 0 0 40px;
+  margin: 0;
+}
+
+.languageMobile {
+  display: none;
 }
 
 .nav {
@@ -27,8 +39,9 @@
   display: flex;
   align-items: center;
   min-height: 36px;
-  padding: 0 0 0 14px;
-  border-left: 2px solid transparent;
+  padding: 0;
+  padding-inline-start: 14px;
+  border-inline-start: 2px solid transparent;
   color: var(--color-text-2);
   font-size: 0.875rem;
   transition:
@@ -41,7 +54,7 @@
 }
 
 .navLinkActive {
-  border-left-color: var(--color-accent);
+  border-inline-start-color: var(--color-accent);
   color: var(--color-text);
   font-weight: 500;
 }
@@ -91,12 +104,16 @@
     width: 100%;
     height: auto;
     padding: 20px 18px;
-    border-right: 0;
+    border-inline-end: 0;
     border-bottom: 1px solid var(--color-line);
   }
 
-  .brand {
+  .brandRow {
     margin: 0 0 16px;
+  }
+
+  .languageMobile {
+    display: block;
   }
 
   .nav {
@@ -107,13 +124,13 @@
 
   .navLink {
     justify-content: center;
-    border-left: 0;
+    border-inline-start: 0;
     border-bottom: 2px solid transparent;
     padding: 0;
   }
 
   .navLinkActive {
-    border-left-color: transparent;
+    border-inline-start-color: transparent;
     border-bottom-color: var(--color-accent);
   }
 

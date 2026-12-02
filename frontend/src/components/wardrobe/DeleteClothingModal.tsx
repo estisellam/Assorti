@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import { useTranslation } from "react-i18next";
 import { AlertTriangle, X } from "lucide-react";
 
 import type { ClothingItem } from "../../types/clothingItem";
@@ -17,6 +18,7 @@ export function DeleteClothingModal({
   onClose,
   onConfirm,
 }: DeleteClothingModalProps) {
+  const { t } = useTranslation();
   const confirmRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -54,20 +56,17 @@ export function DeleteClothingModal({
         className={styles.dialog}
         role="dialog"
       >
-        <button aria-label="Close modal" className={styles.closeButton} onClick={onClose} type="button">
+        <button aria-label={t("common.closeModal")} className={styles.closeButton} onClick={onClose} type="button">
           <X aria-hidden="true" size={18} />
         </button>
         <div className={styles.iconWrap}>
           <AlertTriangle aria-hidden="true" size={26} />
         </div>
-        <h2 id="delete-clothing-title">Delete this piece?</h2>
-        <p>
-          {item.name} will be permanently removed from your wardrobe. This action
-          cannot be undone.
-        </p>
+        <h2 id="delete-clothing-title">{t("wardrobe.deleteTitle")}</h2>
+        <p>{t("wardrobe.deleteBody", { name: item.name })}</p>
         <div className={styles.actions}>
           <button className={styles.secondaryButton} onClick={onClose} type="button">
-            Cancel
+            {t("common.cancel")}
           </button>
           <button
             className={styles.dangerButton}
@@ -76,7 +75,7 @@ export function DeleteClothingModal({
             ref={confirmRef}
             type="button"
           >
-            {isDeleting ? "Deleting" : "Delete"}
+            {isDeleting ? t("common.deleting") : t("common.delete")}
           </button>
         </div>
       </section>

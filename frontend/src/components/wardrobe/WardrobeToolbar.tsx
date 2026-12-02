@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import { useTranslation } from "react-i18next";
 
 import styles from "./WardrobeToolbar.module.css";
 
@@ -21,38 +22,40 @@ export function WardrobeToolbar({
   onToggleFilters,
   searchValue,
 }: WardrobeToolbarProps) {
+  const { t } = useTranslation();
+
   return (
     <header className={styles.toolbar}>
       <div className={styles.titleGroup}>
-        <h1 className={styles.title}>Wardrobe</h1>
+        <h1 className={styles.title}>{t("nav.wardrobe")}</h1>
         <p className={styles.subtitle}>
-          {itemCount} {itemCount === 1 ? "piece" : "pieces"}
-          {reviewCount > 0 ? ` · ${reviewCount} waiting for review` : ""}
+          {t(itemCount === 1 ? "counts.piece" : "counts.pieces", { count: itemCount })}
+          {reviewCount > 0 ? ` · ${t("counts.waiting", { count: reviewCount })}` : ""}
         </p>
       </div>
 
-      <div className={styles.controls} aria-label="Wardrobe controls">
+      <div className={styles.controls} aria-label={t("wardrobe.controls")}>
         <label className={styles.search}>
-          <span className="srOnly">Search pieces or brands</span>
+          <span className="srOnly">{t("wardrobe.searchLabel")}</span>
           <Search aria-hidden="true" size={16} />
           <input
             className={styles.searchInput}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search pieces or brands"
+            placeholder={t("wardrobe.searchPlaceholder")}
             type="search"
             value={searchValue}
           />
         </label>
 
         <button className={styles.filterButton} onClick={onToggleFilters} type="button">
-          Filter
+          {t("common.filter")}
         </button>
 
         <button className={styles.filterButton} onClick={onAddSeveral} type="button">
-          Add several items
+          {t("onboarding.several")}
         </button>
         <button className={styles.addButton} onClick={onAdd} type="button">
-          Add a piece
+          {t("onboarding.piece")}
         </button>
       </div>
     </header>

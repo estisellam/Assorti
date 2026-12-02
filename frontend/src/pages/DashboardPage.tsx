@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { AddAPieceCard } from "../components/dashboard/AddAPieceCard";
 import { AskAdeleCard } from "../components/dashboard/AskAdeleCard";
@@ -22,6 +23,7 @@ function isNeedingReview(status: string | null | undefined, reviewNeeded: boolea
 }
 
 export function DashboardPage() {
+  const { t } = useTranslation();
   const { user } = useAuth();
   const { data, error, isLoading } = useDashboardData();
   const { showToast } = useToast();
@@ -34,7 +36,7 @@ export function DashboardPage() {
   if (error || !data) {
     return (
       <div className={styles.error} role="alert">
-        {error || "Dashboard data is unavailable."}
+        {error || t("home.unavailable")}
       </div>
     );
   }
@@ -51,7 +53,7 @@ export function DashboardPage() {
   }
 
   function handleWearToday(): void {
-    showToast("Marked as today's look.");
+    showToast(t("home.markedToday"));
   }
 
   const hasColors = data.clothingItems.some((item) => item.color);
@@ -60,7 +62,7 @@ export function DashboardPage() {
     <div className={styles.page}>
       <section className={styles.section}>
         <DashboardHeader
-          displayName={user?.display_name ?? "there"}
+          displayName={user?.display_name ?? t("greeting.there")}
           itemCount={data.stats.clothingItems}
           outfitCount={data.stats.outfits}
         />
