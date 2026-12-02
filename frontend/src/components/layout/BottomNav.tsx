@@ -1,4 +1,4 @@
-import { Camera, CalendarDays, Home, MessageCircleHeart, Shirt } from "lucide-react";
+import { Camera, Home, MessageCircleHeart, Shirt } from "lucide-react";
 import { NavLink, useNavigate } from "react-router-dom";
 
 import { routes } from "../../routes/paths";
@@ -34,14 +34,6 @@ export function BottomNav() {
       >
         <Camera aria-hidden="true" size={22} />
       </button>
-      <NavLink
-        aria-label="Calendar"
-        className={({ isActive }) => [styles.link, isActive ? styles.linkActive : ""].join(" ")}
-        to={routes.calendar}
-      >
-        <CalendarDays aria-hidden="true" size={22} />
-        <span>Calendar</span>
-      </NavLink>
       <NavLink
         aria-label="Adèle"
         className={({ isActive }) => [styles.link, isActive ? styles.linkActive : ""].join(" ")}

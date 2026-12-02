@@ -9,7 +9,6 @@ const navItems = [
   { label: "Home", path: routes.dashboard },
   { label: "Wardrobe", path: routes.wardrobe },
   { label: "Outfits", path: routes.outfits },
-  { label: "Calendar", path: routes.calendar },
   { label: "Adèle", path: routes.stylist },
 ];
 

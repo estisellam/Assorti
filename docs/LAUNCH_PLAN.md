@@ -121,3 +121,25 @@ Read README.md and docs/PARITY.md. Python venv: ~/Development/assorti-py312. Nod
 8. Handoff: docs/BETA_READINESS.md — done checklist with evidence; what only the owner can do
    (hosting, accounts, AI key, domain, legal review, first invites); 15-minute manual test script;
    risks and next steps (mobile, Hebrew/RTL, accessibility). Then stop and summarize.
+
+
+### Remaining order (handoff 2026-12-02)
+
+Follow this order for everything still ahead. It supersedes the leftover sequence of phases 3.5c–8 where they disagree. Requirements already written under phases 4, 5, 6, and 8 still apply to the matching step below.
+
+1. Batch upload (see `docs/features/BATCH_UPLOAD.md`).
+2. Onboarding screen.
+3. Cloud AI provider (phase 4) — see `docs/features/PHASE4_CLOUD_AI.md` and the phase 4 requirements above.
+4. Invites + consent (phase 5).
+5. Production server (phase 6).
+6. Manual QA — the short manual test script from phase 8, not an automated suite.
+7. Launch — phase 8 handoff (`docs/BETA_READINESS.md`). Then stop.
+
+### Deferred
+
+Not on the path to launch. Do not start these before Launch.
+
+- Calendar (the route stays; it is hidden from navigation).
+- Weather and the City field.
+- More dark mode.
+- Full Playwright. Phase 7's CI gate and its one smoke journey are not this item; a large end-to-end suite is deferred.

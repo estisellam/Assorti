@@ -574,3 +574,12 @@ Revisit by building a small shared `<CroppedGarmentImage>` component around the 
 passes `image_crop=None` whenever a new photo is uploaded over an existing one, since a crop
 rectangle computed for the old photo's pixels is meaningless against a new image. The owner can
 re-crop the new photo from the review dialog same as for any fresh upload.
+
+
+## Fix pass 2 (2026-12-02): Today's look frames, outfit collage, crop on every photo
+
+**Today's look uses fixed 160px-wide 3:4 frames.** The garment row no longer stretches to fill the column. Each frame stays 160px wide (inside the 150–170px range) at a 3:4 ratio. "Show another look" is always shown next to "Wear today". Adèle's note uses the generated reason; the generic "Chosen from your wardrobe for this occasion." line is replaced by a sentence that names the pieces and a capitalised occasion.
+
+**Outfit cards use a 2-column collage.** Every piece is shown in a two-column collage (a 2×2 when there are four pieces). The Occasion / Season / Pieces table is replaced by one line, for example "Casual · 2 pieces · Nov 23".
+
+**The saved crop travels with outfit and chat payloads.** Applying the crop on home, outfits, and chat needs `image_crop` on those responses, not only on the wardrobe item. `OutfitService` now includes `image_crop` on each outfit's clothing items, and chat outfit snapshots include it too (wardrobe context carries `image_path` and `image_crop`). This supersedes the revision-3 note above that the crop was only rendered in the review dialog.
