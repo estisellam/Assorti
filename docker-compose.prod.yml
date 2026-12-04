@@ -68,6 +68,9 @@ services:
       target: backend
     image: assorti-backend:prod
     init: true
+    # Reach Ollama on the VPS host. The hostname is not rewritten to localhost.
+    extra_hosts:
+      - "ollama.internal:host-gateway"
     environment: *backend-env
     volumes:
       - uploads:/opt/assorti/uploads
