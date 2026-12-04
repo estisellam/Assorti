@@ -10,6 +10,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query, status
 from fastapi.responses import StreamingResponse
 
+from app.core.rate_limit import limit
+
 from app.ai.schemas.conversation import (
     ConversationCreate,
     ConversationDetailResponse,
@@ -152,6 +154,7 @@ def send_message(
 
 @router.post(
     "/{conversation_id}/chat/stream",
+    dependencies=[Depends(limit("chat_stream", 30, 60))],
     summary="Stream a chat reply from Adèle (SSE)",
 )
 def stream_chat(

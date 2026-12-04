@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, File, UploadFile, status
 
 from app.config.settings import settings
 from app.core.dependencies import CurrentUser, get_command_dispatcher, get_query_dispatcher
+from app.core.rate_limit import limit
 from app.core.security import create_image_access_token
 from app.cqrs.commands.auth import (
     ChangePasswordCommand,
@@ -55,6 +56,7 @@ def register_user(
 @router.post(
     "/login",
     response_model=TokenResponse,
+    dependencies=[Depends(limit("login", 10, 300))],
     summary="Authenticate user and receive JWT access token",
 )
 def login_user(

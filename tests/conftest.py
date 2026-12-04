@@ -1,10 +1,13 @@
 """Shared pytest fixtures for Assorti backend tests."""
 
+import os
 from collections.abc import Iterator
 
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
+
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")  # limiter is tested on its own
 
 from app.core.security import hash_password
 from app.database.database import Base
