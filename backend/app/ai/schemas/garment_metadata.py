@@ -92,11 +92,16 @@ class GarmentFashionMetadata(BaseModel):
     def matches_season(self, season: str | None) -> bool:
         if not season:
             return True
-        normalized = season.strip().lower()
+        normalized = season.strip().lower().replace("autumn", "fall").replace(" ", "_")
         if not self.suitable_seasons:
             return True
-        seasons = {entry.strip().lower() for entry in self.suitable_seasons}
-        return normalized in seasons or "all season" in seasons
+        seasons = {
+            entry.strip().lower().replace("autumn", "fall").replace(" ", "_").replace("-", "_")
+            for entry in self.suitable_seasons
+        }
+        if "all_season" in seasons:
+            return True
+        return normalized in seasons
 
     def matches_style(self, style: str | None) -> bool:
         if not style:

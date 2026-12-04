@@ -7,15 +7,18 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-os.environ.setdefault("RATE_LIMIT_ENABLED", "false")  # limiter is tested on its own
+# Keep the suite offline. The server default is on; this does not change a running app.
+os.environ.setdefault("REMOVE_BACKGROUND", "false")
+# Many tests log in from the same test client IP; the limiter is tested on its own.
+os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 
-from app.core.security import hash_password
-from app.database.database import Base
-from app.models.user import User
-from app.repositories.conversation_repository import ConversationRepository
-from app.repositories.user_repository import UserRepository
+from app.core.security import hash_password  # noqa: E402
+from app.database.database import Base  # noqa: E402
+from app.models.user import User  # noqa: E402
+from app.repositories.conversation_repository import ConversationRepository  # noqa: E402
+from app.repositories.user_repository import UserRepository  # noqa: E402
 
-import app.models  # noqa: F401
+import app.models  # noqa: E402, F401
 
 
 @pytest.fixture()

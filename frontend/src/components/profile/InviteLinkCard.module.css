@@ -1,0 +1,31 @@
+.wrap {
+  display: grid;
+  gap: 14px;
+}
+
+.note,
+.expires {
+  margin: 0;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.error {
+  margin: 0;
+  color: var(--color-error);
+}
+
+.linkField {
+  display: grid;
+  gap: 8px;
+}
+
+.linkField input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-bg);
+  color: inherit;
+  font: inherit;
+}

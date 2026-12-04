@@ -1,8 +1,10 @@
 import { lazy, Suspense } from "react";
+import { useTranslation } from "react-i18next";
 import { Navigate, Route, Routes } from "react-router-dom";
 
 import { FullPageLoader } from "../components/common/FullPageLoader";
 import { AppLayout } from "../components/layout/AppLayout";
+import { ConsentGate } from "./ConsentGate";
 import { ProtectedRoute } from "./ProtectedRoute";
 import { routes } from "./paths";
 
@@ -49,13 +51,16 @@ const AccessibilityPage = lazy(() =>
 );
 
 export function AppRoutes() {
+  const { t } = useTranslation();
+
   return (
-    <Suspense fallback={<FullPageLoader label="Preparing Assortie" />}>
+    <Suspense fallback={<FullPageLoader label={t("auth.preparing")} />}>
       <Routes>
         <Route path={routes.login} element={<LoginPage />} />
         <Route path={routes.register} element={<RegisterPage />} />
         <Route path={routes.accessibility} element={<AccessibilityPage />} />
         <Route element={<ProtectedRoute />}>
+          <Route element={<ConsentGate />}>
           <Route element={<AppLayout />}>
             <Route index element={<HomeEntry />} />
             <Route path="wardrobe" element={<WardrobePage />} />
@@ -70,6 +75,7 @@ export function AppRoutes() {
             <Route path="calendar" element={<CalendarPage />} />
             <Route path="profile" element={<ProfilePage />} />
             <Route path="*" element={<Navigate to={routes.dashboard} replace />} />
+            </Route>
           </Route>
         </Route>
       </Routes>

@@ -13,6 +13,14 @@ import {
   streamMessage,
   StreamCancelledError,
 } from "../services/conversationService";
+import {
+  buildVacationNotice,
+  isConnectionFailure,
+  isVacationNoticeText,
+  vacationBeat,
+  vacationNoteMessage,
+  vacationPhotoMessage,
+} from "../components/stylist/vacationNotice";
 import { getApiErrorMessage } from "../services/http";
 import { getProfileSnapshot } from "../services/profileService";
 import type { Category } from "../types/category";
@@ -119,12 +127,17 @@ function mapMessageResponse(message: MessageResponse): StylistMessage {
   };
 }
 
-function createLocalMessage(role: StylistMessage["role"], content: string): StylistMessage {
+function createLocalMessage(
+  role: StylistMessage["role"],
+  content: string,
+  extras?: Partial<Pick<StylistMessage, "imageSrc" | "imageAlt" | "link" | "statusLabel">>,
+): StylistMessage {
   return {
     id: `${role}-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     content,
     createdAt: new Date().toISOString(),
     role,
+    ...extras,
   };
 }
 
@@ -266,14 +279,13 @@ export function useStylist(): UseStylistState {
 
       const conversationId = activeConversation.id;
       const userMessage = createLocalMessage("user", trimmed);
-      const assistantMessage = createLocalMessage("assistant", "");
       const isFirstUserMessage =
         activeConversation.messages.filter((message) => message.role === "user")
           .length === 0;
 
       updateConversation(conversationId, (conversation) => ({
         ...conversation,
-        messages: [...conversation.messages, userMessage, assistantMessage],
+        messages: [...conversation.messages, userMessage],
         title: isFirstUserMessage
           ? getConversationTitle(trimmed)
           : conversation.title,
@@ -288,6 +300,71 @@ export function useStylist(): UseStylistState {
       const requestId = `web-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 
       let assistantContent = "";
+      let assistantLocalId: string | null = null;
+
+      const dropPlaceholder = () => {
+        if (!assistantLocalId) {
+          return;
+        }
+        const localId = assistantLocalId;
+        assistantLocalId = null;
+        updateConversation(conversationId, (conversation) => ({
+          ...conversation,
+          messages: conversation.messages.filter((message) => message.id !== localId),
+        }));
+      };
+
+      const ensureAssistant = (text: string) => {
+        if (!assistantLocalId) {
+          const created = createLocalMessage("assistant", text);
+          assistantLocalId = created.id;
+          updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            messages: [...conversation.messages, created],
+          }));
+          return;
+        }
+        const localId = assistantLocalId;
+        updateConversation(conversationId, (conversation) => ({
+          ...conversation,
+          messages: conversation.messages.map((message) =>
+            message.id === localId ? { ...message, content: text } : message,
+          ),
+        }));
+      };
+
+      const presentVacation = async (alreadyVisible: boolean) => {
+        const notice = buildVacationNotice(trimmed);
+        if (!alreadyVisible) {
+          dropPlaceholder();
+          await vacationBeat();
+          const photo = vacationPhotoMessage(notice, new Date().toISOString());
+          updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            messages: [...conversation.messages, photo],
+            updatedAt: photo.createdAt,
+          }));
+          await vacationBeat();
+          const note = vacationNoteMessage(notice, new Date().toISOString());
+          updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            messages: [...conversation.messages, note],
+            updatedAt: note.createdAt,
+          }));
+          return;
+        }
+
+        const localId = assistantLocalId;
+        const photo = vacationPhotoMessage(notice, new Date().toISOString());
+        const note = vacationNoteMessage(notice, new Date().toISOString());
+        updateConversation(conversationId, (conversation) => ({
+          ...conversation,
+          messages: conversation.messages.flatMap((message) =>
+            message.id === localId ? [photo, { ...note, id: message.id }] : [message],
+          ),
+          updatedAt: note.createdAt,
+        }));
+      };
 
       try {
         let backendId = activeConversation.backendId;
@@ -313,15 +390,7 @@ export function useStylist(): UseStylistState {
             const token = String(event.data.text ?? "");
             if (token) {
               assistantContent = appendStreamingToken(assistantContent, token);
-              const latestContent = assistantContent;
-              updateConversation(conversationId, (conversation) => ({
-                ...conversation,
-                messages: conversation.messages.map((message) =>
-                  message.id === assistantMessage.id
-                    ? { ...message, content: latestContent }
-                    : message,
-                ),
-              }));
+              ensureAssistant(assistantContent);
             }
           }
           result = await generator.next();
@@ -333,24 +402,32 @@ export function useStylist(): UseStylistState {
         }
 
         const finalContent = doneResult.assistant_message.content || assistantContent;
-        const outfit = extractGeneratedOutfit(doneResult.structured_response);
-        const followUpSuggestions = extractFollowUpSuggestions(doneResult.structured_response);
-        updateConversation(conversationId, (conversation) => ({
-          ...conversation,
-          messages: conversation.messages.map((message) =>
-            message.id === assistantMessage.id
-              ? {
-                  ...message,
-                  id: doneResult.assistant_message.id,
-                  content: finalContent,
-                  createdAt: doneResult.assistant_message.created_at,
-                  outfit,
-                  followUpSuggestions,
-                }
-              : message,
-          ),
-          updatedAt: doneResult.assistant_message.created_at,
-        }));
+        if (isVacationNoticeText(finalContent)) {
+          await presentVacation(Boolean(assistantContent.trim()));
+        } else {
+          const outfit = extractGeneratedOutfit(doneResult.structured_response);
+          const followUpSuggestions = extractFollowUpSuggestions(doneResult.structured_response);
+          if (!assistantLocalId) {
+            ensureAssistant(finalContent);
+          }
+          const localId = assistantLocalId;
+          updateConversation(conversationId, (conversation) => ({
+            ...conversation,
+            messages: conversation.messages.map((message) =>
+              message.id === localId
+                ? {
+                    ...message,
+                    id: doneResult.assistant_message.id,
+                    content: finalContent,
+                    createdAt: doneResult.assistant_message.created_at,
+                    outfit,
+                    followUpSuggestions,
+                  }
+                : message,
+            ),
+            updatedAt: doneResult.assistant_message.created_at,
+          }));
+        }
       } catch (sendError) {
         const wasCancelled =
           sendError instanceof StreamCancelledError ||
@@ -360,20 +437,14 @@ export function useStylist(): UseStylistState {
         if (wasCancelled) {
           // Stop discards the in-progress reply entirely, matching mobile's
           // ChatScreen: a stopped generation is not a partial answer.
-          updateConversation(conversationId, (conversation) => ({
-            ...conversation,
-            messages: conversation.messages.filter(
-              (message) => message.id !== assistantMessage.id,
-            ),
-          }));
+          dropPlaceholder();
         } else if (!assistantContent.trim()) {
-          updateConversation(conversationId, (conversation) => ({
-            ...conversation,
-            messages: conversation.messages.filter(
-              (message) => message.id !== assistantMessage.id,
-            ),
-          }));
-          setError(getApiErrorMessage(sendError));
+          if (isConnectionFailure(sendError)) {
+            await presentVacation(false);
+          } else {
+            dropPlaceholder();
+            setError(getApiErrorMessage(sendError));
+          }
         }
       } finally {
         setIsTyping(false);

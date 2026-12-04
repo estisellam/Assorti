@@ -31,7 +31,7 @@ Chat (`OLLAMA_MODEL`), Vision (`VISION_PROVIDER` + `OLLAMA_VISION_MODEL`), and F
 
 Supported production path:
 
-`photo → preprocess (768px vision JPEG) → OllamaVisionProvider → qwen3-vl:2b-instruct → v3-compact-fashion (num_predict=256) → normalize → pending_review → user confirm → ClothingItem`
+`photo → preprocess (512px vision JPEG) → OllamaVisionProvider → qwen3-vl:2b-instruct → v3-compact-fashion (num_predict=256) → normalize → pending_review → user confirm → ClothingItem`
 
 Decisions:
 

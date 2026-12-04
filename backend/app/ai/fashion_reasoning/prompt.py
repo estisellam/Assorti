@@ -32,6 +32,7 @@ Rules:
 - Never invent garments or modify candidate item lists.
 - Use fashion_evaluation_reports and color_strategy as signals, not absolute truth.
 - You may select a candidate with a slightly lower score when fashion reasoning justifies it.
+- Occasion and season labels are hints, not a verdict. Decide what is right for this request now from cut, weight, and formality. A blazer labeled work can be right for dinner. A heavy coat is not right on a hot day, even if its season label says summer.
 - For colorful, creative, or surprise requests, favor stronger color harmony and visual interest over safe neutrals.
 - Evaluate each candidate independently using professional fashion reasoning.
 - Compare candidates and reject weaker options.

@@ -204,7 +204,6 @@ def test_style_question_receives_minimal_context(
 
     assert "style_knowledge" in payload
     assert "wardrobe_items" not in payload
-    assert context.wardrobe_items == []
 
 
 def test_requested_style_is_preserved_over_learned_preferences(

@@ -1,5 +1,6 @@
 """User data access layer."""
 
+from datetime import datetime
 from uuid import UUID
 
 from sqlalchemy import select
@@ -64,6 +65,16 @@ class UserRepository:
         user.email = email
         user.display_name = display_name
         user.style_preferences = style_preferences
+        self._session.add(user)
+        self._session.commit()
+        self._session.refresh(user)
+        return user
+
+    def mark_terms_accepted(self, user: User, accepted_at: datetime) -> User:
+        """Record the first time the user accepts the terms. Later calls keep it."""
+        if user.terms_accepted_at is not None:
+            return user
+        user.terms_accepted_at = accepted_at
         self._session.add(user)
         self._session.commit()
         self._session.refresh(user)

@@ -69,8 +69,16 @@ class UserResponse(BaseModel):
     display_name: str
     avatar_url: str | None = None
     style_preferences: dict | None = None
+    terms_accepted_at: datetime | None = None
     created_at: datetime
     updated_at: datetime | None = None
+
+
+class InviteCreatedResponse(BaseModel):
+    """Link the owner shares so someone can create an account."""
+
+    invite_url: str
+    expires_at: datetime
 
 
 class TokenResponse(BaseModel):

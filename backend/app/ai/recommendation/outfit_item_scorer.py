@@ -10,8 +10,8 @@ from app.ai.intelligence.color_utils import (
     collect_garment_colors,
     color_family,
     garment_matches_requested_color,
-    is_cool,
     is_colorful_garment,
+    is_cool,
     is_high_saturation,
     is_neutral,
     is_pastel,
@@ -22,6 +22,7 @@ from app.ai.recommendation.metadata_resolver import resolve_garment_metadata
 from app.ai.recommendation.outfit_validator import colors_compatible
 from app.ai.schemas.wardrobe_context import WardrobeItemContext
 from app.ai.style_knowledge.style_registry import get_style_profile
+from app.ai.styling.current_suitability import occasion_fit, season_fit
 
 _OCCASION_FORMALITY: dict[str, int] = {
     "work": 7,
@@ -81,20 +82,10 @@ def score_item_breakdown(item: WardrobeItemContext, context: OutfitScoringContex
         parts["wardrobe_favorite"] = 1.5
 
     if context.occasion:
-        if metadata.matches_occasion(context.occasion):
-            parts["occasion"] = 3.0
-        elif item.occasion and context.occasion in item.occasion.lower():
-            parts["occasion"] = 1.5
-        else:
-            parts["occasion"] = -0.25
+        parts["occasion"] = occasion_fit(item, context.occasion)
 
     if context.season:
-        if metadata.matches_season(context.season):
-            parts["season"] = 2.5
-        elif item.season and context.season in item.season.lower():
-            parts["season"] = 1.5
-        else:
-            parts["season"] = -0.25
+        parts["season"] = season_fit(item, context.season)
 
     if context.style:
         from app.ai.recommendation.style_profile_fit import score_garment_style_fit

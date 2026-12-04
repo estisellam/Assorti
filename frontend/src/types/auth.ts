@@ -4,6 +4,7 @@ export interface User {
   display_name: string;
   avatar_url: string | null;
   style_preferences: Record<string, unknown> | null;
+  terms_accepted_at: string | null;
   created_at: string;
   updated_at: string | null;
 }
@@ -17,6 +18,11 @@ export interface RegisterRequest {
   email: string;
   password: string;
   display_name: string;
+}
+
+export interface InviteCreatedResponse {
+  invite_url: string;
+  expires_at: string;
 }
 
 export interface TokenResponse {

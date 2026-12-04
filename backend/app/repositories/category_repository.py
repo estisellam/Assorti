@@ -36,6 +36,11 @@ class CategoryRepository:
         )
         return self._session.scalar(statement)
 
+    def get_by_slug(self, slug: str) -> Category | None:
+        """Return a category by its unique slug."""
+        statement = select(Category).where(Category.slug == slug)
+        return self._session.scalar(statement)
+
     def exists_by_slug(self, slug: str) -> bool:
         """Return True when a category slug is already in use."""
         statement = (

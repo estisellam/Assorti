@@ -52,13 +52,14 @@ from app.models.clothing_item import ClothingItem
 
 logger = logging.getLogger(__name__)
 
-VISION_PROMPT_VERSION = "v6-full-taxonomy"
+VISION_PROMPT_VERSION = "v7-judgment"
 
 _ANALYSIS_PROMPT = """Garment-only analysis. Ignore faces, people, children, documents, rooms, and identity.
 Do not infer race, health, religion, age, or other sensitive traits. No face recognition.
 Minified JSON object only. No markdown. No prose. Visual facts only.
 Use null if unseen. Never copy this text. Never invent. Only listed keys. One token per field unless marked array.
 scene: single_garment|product_screenshot|worn_outfit|multiple_garments|uncertain
+Category: A dress is a single one-piece garment covering both the torso and lower body. Do NOT classify a dress as a skirt or bottom. If the garment is one continuous piece from shoulder/chest to below the waist, set bucket to dress. A top, blouse, or shirt covers the upper body only (bucket top). A skirt covers the lower body only (bucket bottom, subtype skirt/mini_skirt/midi_skirt/maxi_skirt). Pants cover the lower body only and are not a skirt (bucket bottom, subtype jeans/trousers/wide_leg_trousers/leggings/shorts).
 bucket: top|bottom|dress|shoe|outer|bag|belt|scarf|jewelry|hat|watch|sunglasses|other
 subtype: t_shirt|shirt|blouse|tank|camisole|crop_top|polo|sweater|hoodie|vest|bodysuit|tunic|jeans|trousers|wide_leg_trousers|leggings|shorts|skirt|mini_skirt|midi_skirt|maxi_skirt|slip_dress|shirt_dress|mini_dress|midi_dress|maxi_dress|sneaker|loafer|boot|ankle_boot|heel|pump|flat|sandal|mule|slide|blazer|jacket|denim_jacket|leather_jacket|coat|trench|overshirt|cardigan|tote|shoulder_bag|crossbody|clutch|backpack|bucket_bag|socks|ankle_socks|crew_socks|knee_high_socks|tights|pantyhose|stockings|hosiery|gloves|hair_clip|headband|waist_belt|chain_belt|scarf|shawl|stole|necklace|earrings|bracelet|ring|brooch|cap|beanie|beret|sun_hat|watch|sunglasses
 color: black|white|ivory|gray|navy|beige|brown|olive|blush|red|pink|blue|green|gold|silver|burgundy|cream|purple|yellow|orange|teal
@@ -75,15 +76,15 @@ neckline: crew|v_neck|scoop|turtleneck|collar
 length: cropped|mini|midi|maxi|ankle|full|crew|knee_high|thigh_high only when visible
 fit: slim|regular|oversized
 silhouette: a_line|pencil|straight|flared|wrap|pleated|bodycon|shift|fit_and_flare|regular, shape/cut only when visually clear, else null
-seasons: array from summer|winter|spring|fall|all_season; best guess from fabric weight/weave, else []
-occasions: array from casual|work|formal|evening|everyday|travel; best guess from style/formality, else []
+seasons: array of summer|winter|spring|fall|all_season from visible weight. Heavy coat, wool, or knit → winter,fall. Linen, shorts, or sleeveless → summer,spring. Ordinary cotton or denim → all_season. List every season it can be worn.
+occasions: array of casual|work|formal|evening|everyday|travel. List every setting the cut can enter, not one exclusive label. Tee → casual,everyday. Blazer → work,evening. Gown → formal,evening.
 style: minimalist|classic|romantic|edgy|streetwear|old_money|bohemian|sporty|glam, single best guess, else null
-formality: integer 1-10, 1=loungewear 10=black-tie, best guess from fabric/cut, else null
+formality: integer 1-10 from the cut when the garment is visible. Tee 2, shirt 5, blazer 7, gown 9. 1=loungewear 10=black-tie.
 shoe: sneaker|loafer|boot|heel|flat|sandal|mule|slingback
 heel: flat|block|stiletto|kitten|wedge
 conf: object with 0-1 floats keyed by bucket,color,heel,material (e.g. {"bucket":0.9}). Omit keys you are unsure of.
 accents: extra visible colors from the color list only, or omit
-Cues: mule=open back; slingback=heel strap; cardigan/jacket/coat=outer; socks/tights/hosiery/gloves=other, never bottom or shoe. Skirts are never dresses, even when flared/A-line. Never infer denier, fiber composition, warmth or brand from appearance. Omit unsupported attributes.
+Cues: mule=open back; slingback=heel strap; cardigan/jacket/coat=outer; socks/tights/hosiery/gloves=other, never bottom or shoe. Skirts are never dresses, even when flared/A-line. Never invent fiber percentages, denier, or brand. Formality and season are judgments from visible weight and cut. Omit unsupported attributes.
 """
 
 class VisionResponseTruncatedError(RuntimeError):
@@ -345,7 +346,7 @@ class GarmentAnalyzer:
         layer_role = normalize_token(_optional_str(payload.get("layer_role")), LAYER_ROLES)
         layer_role = layer_role or default_layer_role(bucket=engine_bucket, subtype=subcategory)
 
-        return GarmentFashionMetadata(
+        metadata = GarmentFashionMetadata(
             engine_bucket=engine_bucket,
             scene_type=normalize_token(_label(_first(payload, "scene_type", "scene")), SCENE_TYPES)
             or "uncertain",
@@ -399,6 +400,10 @@ class GarmentAnalyzer:
             compatibility_hints=_string_list(payload.get("compatibility_hints")),
             layering_compatible=bool(payload.get("layering_compatible", True)),
         )
+
+        from app.ai.styling.current_suitability import refine_classification
+
+        return refine_classification(metadata)
 
 
 def load_item_image_bytes(image_path: str | None, *, user_id: UUID | None = None) -> bytes | None:

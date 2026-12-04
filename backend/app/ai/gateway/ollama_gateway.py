@@ -6,10 +6,12 @@ import asyncio
 import json
 import logging
 import math
-from contextlib import aclosing
+import queue
 import threading
 import time
 from collections.abc import AsyncIterator, Iterator
+from contextlib import aclosing, contextmanager
+from dataclasses import dataclass
 from typing import Any, NoReturn
 
 import httpx
@@ -18,9 +20,9 @@ from app.ai.gateway.base import LLMCompletionRequest, LLMGateway
 from app.ai.gateway.exceptions import (
     LLMCancelledError,
     LLMConnectionError,
+    LLMLockTimeoutError,
     LLMResponseError,
     LLMTimeoutError,
-    LLMLockTimeoutError,
 )
 
 logger = logging.getLogger(__name__)
@@ -45,6 +47,267 @@ def _shared_inference_lock(base_url: str) -> threading.Lock:
             lock = threading.Lock()
             _INFERENCE_LOCKS_BY_BASE_URL[base_url] = lock
         return lock
+
+
+@dataclass
+class _InferenceHolder:
+    """In-flight owner of one shared Ollama lock."""
+
+    thread: threading.Thread
+    owner_ident: int
+    purpose: str
+    acquired_at: float
+    deadline: float
+
+
+_HOLDER_GUARD = threading.Lock()
+_HOLDERS: dict[int, _InferenceHolder] = {}
+_STREAM_END = object()
+
+
+def _holder_for(lock: threading.Lock) -> _InferenceHolder | None:
+    with _HOLDER_GUARD:
+        return _HOLDERS.get(id(lock))
+
+
+def _record_holder(lock: threading.Lock, *, purpose: str, hold_seconds: float) -> None:
+    now = time.perf_counter()
+    with _HOLDER_GUARD:
+        _HOLDERS[id(lock)] = _InferenceHolder(
+            thread=threading.current_thread(),
+            owner_ident=threading.get_ident(),
+            purpose=purpose or "unspecified",
+            acquired_at=now,
+            deadline=now + max(float(hold_seconds), 0.001),
+        )
+
+
+def _release_inference_lock(lock: threading.Lock) -> None:
+    """Drop holder metadata, then release. Safe if this thread never recorded a holder."""
+    with _HOLDER_GUARD:
+        holder = _HOLDERS.get(id(lock))
+        if holder is not None and holder.owner_ident == threading.get_ident():
+            _HOLDERS.pop(id(lock), None)
+    lock.release()
+
+
+def _reclaim_abandoned_holder(lock: threading.Lock) -> None:
+    """Release a lock whose owner thread died before its finally block."""
+    with _HOLDER_GUARD:
+        holder = _HOLDERS.get(id(lock))
+        if holder is None or holder.thread.is_alive():
+            return
+        locked = getattr(lock, "locked", None)
+        if not callable(locked):
+            return
+        if not locked():
+            _HOLDERS.pop(id(lock), None)
+            return
+        _HOLDERS.pop(id(lock), None)
+        logger.error(
+            "ollama_inference_lock_abandoned purpose=%s held_ms=%d",
+            holder.purpose,
+            int((time.perf_counter() - holder.acquired_at) * 1000),
+        )
+        lock.release()
+
+
+def _extend_wait_until(lock: threading.Lock, wait_until: float) -> tuple[float, _InferenceHolder | None]:
+    """Keep a waiter alive for a healthy in-flight call instead of the short admission budget."""
+    holder = _holder_for(lock)
+    if holder is None or not holder.thread.is_alive():
+        return wait_until, holder
+    now = time.perf_counter()
+    if holder.deadline > now:
+        return max(wait_until, holder.deadline), holder
+    return wait_until, holder
+
+
+def _log_lock_timeout(lock: threading.Lock, *, started: float, purpose: str) -> None:
+    holder = _holder_for(lock)
+    held_ms = -1
+    holder_purpose = "none"
+    holder_alive = False
+    if holder is not None:
+        holder_purpose = holder.purpose
+        holder_alive = holder.thread.is_alive()
+        held_ms = int((time.perf_counter() - holder.acquired_at) * 1000)
+    logger.info(
+        "ollama_request_timeout stage=lock_wait waited_ms=%d purpose=%s "
+        "holder_purpose=%s holder_alive=%s holder_held_ms=%d",
+        int((time.perf_counter() - started) * 1000),
+        purpose or "unspecified",
+        holder_purpose,
+        holder_alive,
+        held_ms,
+    )
+
+
+def _acquire_inference_lock(
+    lock: threading.Lock,
+    *,
+    lock_wait_timeout_seconds: float,
+    purpose: str,
+    hold_seconds: float,
+    cancel: object | None,
+    stop: threading.Event | None = None,
+) -> int:
+    """Acquire the shared lock, waiting out a live holder but not a stuck one.
+
+    The configured lock-wait budget still bounds an anonymous or overdue hold.
+    A holder that is inside its own HTTP deadline extends this wait, because that
+    critical section is longer than the admission budget by design.
+    """
+    from app.ai.cancellation import PipelineCancellation
+
+    started = time.perf_counter()
+    wait_until = started + lock_wait_timeout_seconds
+    extended = False
+    while True:
+        _reclaim_abandoned_holder(lock)
+        updated, holder = _extend_wait_until(lock, wait_until)
+        if updated > wait_until and not extended and holder is not None:
+            extended = True
+            logger.info(
+                "ollama_inference_lock_waiting purpose=%s holder_purpose=%s "
+                "holder_held_ms=%d wait_budget_ms=%d",
+                purpose or "unspecified",
+                holder.purpose,
+                int((time.perf_counter() - holder.acquired_at) * 1000),
+                int((updated - started) * 1000),
+            )
+        wait_until = updated
+        if stop is not None and stop.is_set():
+            logger.info("ollama_request_cancelled stage=lock_wait reason=consumer_closed")
+            raise LLMCancelledError()
+        if isinstance(cancel, PipelineCancellation) and cancel.is_cancelled():
+            logger.info("ollama_request_cancelled stage=lock_wait")
+            raise LLMCancelledError()
+        from app.services.garment_analysis_queue import current_analysis_cancel
+
+        analysis_cancel = current_analysis_cancel()
+        if analysis_cancel is not None and analysis_cancel.is_set():
+            logger.info("ollama_request_cancelled stage=lock_wait reason=garment_deleted")
+            raise LLMCancelledError()
+        remaining = wait_until - time.perf_counter()
+        if remaining <= 0:
+            _log_lock_timeout(lock, started=started, purpose=purpose)
+            raise LLMLockTimeoutError()
+        if lock.acquire(timeout=min(0.05, remaining)):
+            try:
+                if stop is not None and stop.is_set():
+                    logger.info("ollama_request_cancelled stage=lock_wait reason=consumer_closed")
+                    raise LLMCancelledError()
+                if isinstance(cancel, PipelineCancellation) and cancel.is_cancelled():
+                    logger.info("ollama_request_cancelled stage=lock_wait")
+                    raise LLMCancelledError()
+                analysis_cancel = current_analysis_cancel()
+                if analysis_cancel is not None and analysis_cancel.is_set():
+                    logger.info("ollama_request_cancelled stage=lock_wait reason=garment_deleted")
+                    raise LLMCancelledError()
+                if time.perf_counter() >= wait_until:
+                    _log_lock_timeout(lock, started=started, purpose=purpose)
+                    raise LLMLockTimeoutError()
+            except BaseException:
+                lock.release()
+                raise
+            _record_holder(lock, purpose=purpose, hold_seconds=hold_seconds)
+            waited_ms = int((time.perf_counter() - started) * 1000)
+            if waited_ms >= 50:
+                logger.info(
+                    "ollama_inference_lock_wait_ms=%d purpose=%s",
+                    waited_ms,
+                    purpose or "unspecified",
+                )
+            return waited_ms
+
+
+async def _acquire_inference_lock_async(
+    lock: threading.Lock,
+    *,
+    lock_wait_timeout_seconds: float,
+    purpose: str,
+    hold_seconds: float,
+    cancel: object | None,
+) -> int:
+    """Async admission. Never blocks the event loop on the shared lock."""
+    from app.ai.cancellation import PipelineCancellation
+
+    started = time.perf_counter()
+    wait_until = started + lock_wait_timeout_seconds
+    extended = False
+    while True:
+        _reclaim_abandoned_holder(lock)
+        updated, holder = _extend_wait_until(lock, wait_until)
+        if updated > wait_until and not extended and holder is not None:
+            extended = True
+            logger.info(
+                "ollama_inference_lock_waiting purpose=%s holder_purpose=%s "
+                "holder_held_ms=%d wait_budget_ms=%d",
+                purpose or "unspecified",
+                holder.purpose,
+                int((time.perf_counter() - holder.acquired_at) * 1000),
+                int((updated - started) * 1000),
+            )
+        wait_until = updated
+        if isinstance(cancel, PipelineCancellation) and cancel.is_cancelled():
+            logger.info("ollama_request_cancelled stage=lock_wait")
+            raise LLMCancelledError()
+        from app.services.garment_analysis_queue import current_analysis_cancel
+
+        analysis_cancel = current_analysis_cancel()
+        if analysis_cancel is not None and analysis_cancel.is_set():
+            logger.info("ollama_request_cancelled stage=lock_wait reason=garment_deleted")
+            raise LLMCancelledError()
+        remaining = wait_until - time.perf_counter()
+        if remaining <= 0:
+            _log_lock_timeout(lock, started=started, purpose=purpose)
+            raise LLMLockTimeoutError()
+        if lock.acquire(blocking=False):
+            try:
+                if isinstance(cancel, PipelineCancellation) and cancel.is_cancelled():
+                    logger.info("ollama_request_cancelled stage=lock_wait")
+                    raise LLMCancelledError()
+                analysis_cancel = current_analysis_cancel()
+                if analysis_cancel is not None and analysis_cancel.is_set():
+                    logger.info("ollama_request_cancelled stage=lock_wait reason=garment_deleted")
+                    raise LLMCancelledError()
+                if time.perf_counter() >= wait_until:
+                    _log_lock_timeout(lock, started=started, purpose=purpose)
+                    raise LLMLockTimeoutError()
+            except BaseException:
+                lock.release()
+                raise
+            _record_holder(lock, purpose=purpose, hold_seconds=hold_seconds)
+            return int((time.perf_counter() - started) * 1000)
+        await asyncio.sleep(min(0.05, remaining))
+
+
+@contextmanager
+def ollama_inference(
+    base_url: str,
+    *,
+    purpose: str,
+    hold_seconds: float,
+    lock_wait_timeout_seconds: float | None = None,
+) -> Iterator[None]:
+    """Serialize a non-gateway Ollama call on the same lock chat and vision use."""
+    if lock_wait_timeout_seconds is None:
+        from app.config.settings import settings
+
+        lock_wait_timeout_seconds = settings.ollama_lock_wait_timeout_seconds
+    lock = _shared_inference_lock(base_url.rstrip("/"))
+    _acquire_inference_lock(
+        lock,
+        lock_wait_timeout_seconds=lock_wait_timeout_seconds,
+        purpose=purpose,
+        hold_seconds=hold_seconds,
+        cancel=None,
+    )
+    try:
+        yield
+    finally:
+        _release_inference_lock(lock)
 
 
 def _translate_ollama_http_error(exc: httpx.HTTPError) -> NoReturn:
@@ -109,50 +372,45 @@ class OllamaGateway:
                 return
             finished.wait(timeout=0.15)
 
-    @staticmethod
-    def _check_lock_admission(cancel: object | None, deadline: float) -> float:
-        from app.ai.cancellation import PipelineCancellation
+    def _hold_budget(self, request: LLMCompletionRequest, *, honor_request_timeout: bool) -> float:
+        """Match the HTTP read budget that will actually hold the lock."""
+        if honor_request_timeout and request.timeout_seconds is not None:
+            return float(request.timeout_seconds)
+        return max(float(self._timeout_seconds), _MIN_READ_TIMEOUT_SECONDS)
 
-        if isinstance(cancel, PipelineCancellation) and cancel.is_cancelled():
-            logger.info("ollama_request_cancelled stage=lock_wait")
-            raise LLMCancelledError()
-        remaining = deadline - time.perf_counter()
-        if remaining <= 0:
-            logger.info("ollama_request_timeout stage=lock_wait")
-            raise LLMLockTimeoutError()
-        return remaining
-
-    def _wait_for_inference_lock(self, cancel: object | None) -> int:
+    def _wait_for_inference_lock(
+        self,
+        cancel: object | None,
+        *,
+        purpose: str,
+        hold_seconds: float,
+        stop: threading.Event | None = None,
+    ) -> int:
         """Own the lock only after cancellation/deadline checks succeed."""
-        started = time.perf_counter()
-        deadline = started + self._lock_wait_timeout_seconds
-        while True:
-            remaining = self._check_lock_admission(cancel, deadline)
-            if self._inference_lock.acquire(timeout=min(0.05, remaining)):
-                try:
-                    self._check_lock_admission(cancel, deadline)
-                except BaseException:
-                    self._inference_lock.release()
-                    raise
-                waited_ms = int((time.perf_counter() - started) * 1000)
-                if waited_ms >= 50:
-                    logger.info("ollama_inference_lock_wait_ms=%d", waited_ms)
-                return waited_ms
+        return _acquire_inference_lock(
+            self._inference_lock,
+            lock_wait_timeout_seconds=self._lock_wait_timeout_seconds,
+            purpose=purpose,
+            hold_seconds=hold_seconds,
+            cancel=cancel,
+            stop=stop,
+        )
 
-    async def _wait_for_inference_lock_async(self, cancel: object | None) -> int:
+    async def _wait_for_inference_lock_async(
+        self,
+        cancel: object | None,
+        *,
+        purpose: str,
+        hold_seconds: float,
+    ) -> int:
         """Never leave a blocking acquisition running in an executor thread."""
-        started = time.perf_counter()
-        deadline = started + self._lock_wait_timeout_seconds
-        while True:
-            remaining = self._check_lock_admission(cancel, deadline)
-            if self._inference_lock.acquire(blocking=False):
-                try:
-                    self._check_lock_admission(cancel, deadline)
-                except BaseException:
-                    self._inference_lock.release()
-                    raise
-                return int((time.perf_counter() - started) * 1000)
-            await asyncio.sleep(min(0.05, remaining))
+        return await _acquire_inference_lock_async(
+            self._inference_lock,
+            lock_wait_timeout_seconds=self._lock_wait_timeout_seconds,
+            purpose=purpose,
+            hold_seconds=hold_seconds,
+            cancel=cancel,
+        )
 
     def complete(self, request: LLMCompletionRequest) -> str:
         """Send a chat completion request to Ollama."""
@@ -166,7 +424,11 @@ class OllamaGateway:
         num_ctx = request.num_ctx or self._num_ctx
 
         try:
-            queue_wait_ms = self._wait_for_inference_lock(cancel)
+            queue_wait_ms = self._wait_for_inference_lock(
+                cancel,
+                purpose=request.purpose or "unspecified",
+                hold_seconds=self._hold_budget(request, honor_request_timeout=cancel is None),
+            )
             try:
                 if cancel is not None and cancel.is_cancelled():
                     raise LLMCancelledError()
@@ -241,7 +503,7 @@ class OllamaGateway:
                     if cancel is not None and cancel.is_cancelled():
                         raise LLMCancelledError()
             finally:
-                self._inference_lock.release()
+                _release_inference_lock(self._inference_lock)
         except LLMCancelledError:
             raise
         except httpx.HTTPError as exc:
@@ -281,91 +543,145 @@ class OllamaGateway:
         return content
 
     def stream(self, request: LLMCompletionRequest) -> Iterator[str]:
-        """Yield assistant token deltas from Ollama's streaming chat API."""
+        """Yield assistant token deltas from Ollama's streaming chat API.
+
+        Starlette resumes a sync SSE generator on arbitrary worker threads. httpx's
+        sync client is not thread-safe, so the socket read stays on one thread and
+        this generator only forwards queued tokens.
+        """
         from app.ai.cancellation import current_cancellation
 
         payload = self._build_chat_payload(request, stream=True)
         cancel = current_cancellation()
         started_at = time.perf_counter()
-        last_frame: dict[str, Any] = {}
-        queue_wait_ms = self._wait_for_inference_lock(cancel)
-        finished = threading.Event()
+        purpose = request.purpose or "unspecified"
+        stop = threading.Event()
+        response_box: list[httpx.Response] = []
+        events: queue.Queue[object] = queue.Queue()
+
+        def produce() -> None:
+            acquired = False
+            error: BaseException | None = None
+            last_frame: dict[str, Any] = {}
+            try:
+                queue_wait_ms = self._wait_for_inference_lock(
+                    cancel,
+                    purpose=purpose,
+                    hold_seconds=self._hold_budget(request, honor_request_timeout=False),
+                    stop=stop,
+                )
+                acquired = True
+                if stop.is_set() or (cancel is not None and cancel.is_cancelled()):
+                    raise LLMCancelledError()
+                finished = threading.Event()
+                with self._client.stream(
+                    "POST",
+                    f"{self._base_url}/api/chat",
+                    json=payload,
+                ) as response:
+                    response_box.append(response)
+                    response.raise_for_status()
+                    watcher = threading.Thread(
+                        target=self._abort_stream_on_cancel,
+                        args=(response, cancel, finished),
+                        daemon=True,
+                        name="ollama-cancel-watch",
+                    )
+                    watcher.start()
+                    try:
+                        for line in response.iter_lines():
+                            if stop.is_set() or (cancel is not None and cancel.is_cancelled()):
+                                response.close()
+                                logger.info(
+                                    "ollama_request_cancelled purpose=%s elapsed_ms=%d stage=inference",
+                                    purpose,
+                                    int((time.perf_counter() - started_at) * 1000),
+                                )
+                                raise LLMCancelledError()
+                            token, done, frame = self._parse_stream_frame(line)
+                            if frame:
+                                last_frame = frame
+                            if token:
+                                events.put(token)
+                            if done:
+                                break
+                    finally:
+                        finished.set()
+                        watcher.join(timeout=0.25)
+                if stop.is_set() or (cancel is not None and cancel.is_cancelled()):
+                    raise LLMCancelledError()
+                if last_frame:
+                    prompt_chars = sum(len(message.content) for message in request.messages)
+                    num_ctx = request.num_ctx or self._num_ctx
+                    timing = self._extract_timing(last_frame)
+                    wall_ms = int((time.perf_counter() - started_at) * 1000)
+                    self.last_call = {
+                        "model": self._model,
+                        "purpose": purpose,
+                        "num_ctx": num_ctx,
+                        "prompt_chars": prompt_chars,
+                        "prompt_eval_count": timing.get("prompt_eval_count"),
+                        "prompt_eval_ms": timing.get("prompt_eval_ms"),
+                        "eval_count": timing.get("eval_count"),
+                        "eval_ms": timing.get("eval_ms"),
+                        "load_ms": timing.get("load_ms"),
+                        "total_ms": timing.get("total_ms"),
+                        "queue_wait_ms": queue_wait_ms,
+                        "wall_clock_ms": wall_ms,
+                    }
+                    logger.info(
+                        "ollama_gateway_timing purpose=%s model=%s prompt_eval_ms=%s eval_ms=%s "
+                        "total_ms=%s load_ms=%s prompt_eval_count=%s eval_count=%s queue_wait_ms=%s wall_ms=%s",
+                        purpose,
+                        self._model,
+                        timing.get("prompt_eval_ms"),
+                        timing.get("eval_ms"),
+                        timing.get("total_ms"),
+                        timing.get("load_ms"),
+                        timing.get("prompt_eval_count"),
+                        timing.get("eval_count"),
+                        queue_wait_ms,
+                        wall_ms,
+                    )
+            except Exception as exc:
+                if isinstance(exc, httpx.HTTPError):
+                    try:
+                        _translate_ollama_http_error(exc)
+                    except Exception as translated:
+                        error = translated
+                else:
+                    error = exc
+            finally:
+                if acquired:
+                    _release_inference_lock(self._inference_lock)
+                events.put(_STREAM_END if error is None else error)
+
+        worker = threading.Thread(target=produce, name="ollama-stream", daemon=True)
+        worker.start()
         try:
-            if cancel is not None and cancel.is_cancelled():
-                raise LLMCancelledError()
-            with self._client.stream(
-                "POST",
-                f"{self._base_url}/api/chat",
-                json=payload,
-            ) as response:
-                response.raise_for_status()
-                watcher = threading.Thread(
-                    target=self._abort_stream_on_cancel,
-                    args=(response, cancel, finished),
-                    daemon=True, name="ollama-cancel-watch",
-                )
-                watcher.start()
+            while True:
                 try:
-                    for line in response.iter_lines():
-                        if cancel is not None and cancel.is_cancelled():
-                            response.close()
-                            logger.info(
-                                "ollama_request_cancelled purpose=%s elapsed_ms=%d stage=inference",
-                                request.purpose or "unspecified",
-                                int((time.perf_counter() - started_at) * 1000),
-                            )
-                            raise LLMCancelledError()
-                        token, done, frame = self._parse_stream_frame(line)
-                        if frame:
-                            last_frame = frame
-                        if token:
-                            yield token
-                        if done:
-                            break
-                finally:
-                    finished.set()
-                    watcher.join(timeout=0.25)
-            if cancel is not None and cancel.is_cancelled():
-                raise LLMCancelledError()
-            if last_frame:
-                prompt_chars = sum(len(message.content) for message in request.messages)
-                num_ctx = request.num_ctx or self._num_ctx
-                timing = self._extract_timing(last_frame)
-                wall_ms = int((time.perf_counter() - started_at) * 1000)
-                self.last_call = {
-                    "model": self._model,
-                    "purpose": request.purpose or "unspecified",
-                    "num_ctx": num_ctx,
-                    "prompt_chars": prompt_chars,
-                    "prompt_eval_count": timing.get("prompt_eval_count"),
-                    "prompt_eval_ms": timing.get("prompt_eval_ms"),
-                    "eval_count": timing.get("eval_count"),
-                    "eval_ms": timing.get("eval_ms"),
-                    "load_ms": timing.get("load_ms"),
-                    "total_ms": timing.get("total_ms"),
-                    "queue_wait_ms": queue_wait_ms,
-                    "wall_clock_ms": wall_ms,
-                }
-                logger.info(
-                    "ollama_gateway_timing purpose=%s model=%s prompt_eval_ms=%s eval_ms=%s "
-                    "total_ms=%s load_ms=%s prompt_eval_count=%s eval_count=%s queue_wait_ms=%s wall_ms=%s",
-                    request.purpose or "unspecified",
-                    self._model,
-                    timing.get("prompt_eval_ms"),
-                    timing.get("eval_ms"),
-                    timing.get("total_ms"),
-                    timing.get("load_ms"),
-                    timing.get("prompt_eval_count"),
-                    timing.get("eval_count"),
-                    queue_wait_ms,
-                    wall_ms,
-                )
-        except LLMCancelledError:
-            raise
-        except httpx.HTTPError as exc:
-            _translate_ollama_http_error(exc)
+                    item = events.get(timeout=0.1)
+                except queue.Empty:
+                    if not worker.is_alive():
+                        raise LLMResponseError(
+                            "Ollama stream ended before a result was produced."
+                        ) from None
+                    continue
+                if item is _STREAM_END:
+                    break
+                if isinstance(item, BaseException):
+                    raise item
+                if isinstance(item, str):
+                    yield item
         finally:
-            self._inference_lock.release()
+            stop.set()
+            if response_box:
+                try:
+                    response_box[0].close()
+                except Exception:
+                    logger.info("ollama_stream_closed_after_cancel")
+            worker.join(timeout=self._hold_budget(request, honor_request_timeout=False) + 1.0)
 
     async def stream_chat(self, request: LLMCompletionRequest) -> AsyncIterator[str]:
         """Stream asynchronously with bounded admission and owned cleanup."""
@@ -373,7 +689,11 @@ class OllamaGateway:
 
         payload = self._build_chat_payload(request, stream=True)
         cancel = current_cancellation()
-        await self._wait_for_inference_lock_async(cancel)
+        await self._wait_for_inference_lock_async(
+            cancel,
+            purpose=request.purpose or "unspecified",
+            hold_seconds=self._hold_budget(request, honor_request_timeout=False),
+        )
         client = self._async_client
         owns_client = client is None
         try:
@@ -396,7 +716,7 @@ class OllamaGateway:
         except httpx.HTTPError as exc:
             _translate_ollama_http_error(exc)
         finally:
-            self._inference_lock.release()
+            _release_inference_lock(self._inference_lock)
             if owns_client and client is not None:
                 await client.aclose()
 
@@ -428,6 +748,8 @@ class OllamaGateway:
         self._apply_response_format(payload, request)
         if request.max_output_tokens is not None:
             payload["options"]["num_predict"] = request.max_output_tokens
+        if "qwen" in self._model.lower():
+            payload["think"] = False
         return payload
 
     @staticmethod
@@ -547,6 +869,54 @@ class OllamaGateway:
                 failure.vision_diagnostics = diagnostics.copy()
             logger.info("ollama_vision_diagnostics %s", diagnostics)
 
+    def _post_vision(self, payload: dict[str, object], cancel: object | None) -> httpx.Response:
+        """POST a vision chat and close the client if the garment is deleted mid-call."""
+        from app.ai.cancellation import PipelineCancellation
+        from app.services.garment_analysis_queue import current_analysis_cancel
+
+        analysis_cancel = current_analysis_cancel()
+        if cancel is None and analysis_cancel is None:
+            return self._client.post(f"{self._base_url}/api/chat", json=payload)
+
+        finished = threading.Event()
+
+        def watch() -> None:
+            while not finished.is_set():
+                deleted = analysis_cancel is not None and analysis_cancel.is_set()
+                left = isinstance(cancel, PipelineCancellation) and cancel.is_cancelled()
+                if deleted or left:
+                    try:
+                        self._client.close()
+                    except Exception:
+                        logger.info("ollama_vision_client_closed_after_cancel")
+                    return
+                finished.wait(0.05)
+
+        watcher = threading.Thread(target=watch, daemon=True, name="ollama-vision-cancel")
+        watcher.start()
+        try:
+            if self._vision_stop_requested(cancel, analysis_cancel):
+                raise LLMCancelledError()
+            return self._client.post(f"{self._base_url}/api/chat", json=payload)
+        except LLMCancelledError:
+            raise
+        except Exception as exc:
+            if self._vision_stop_requested(cancel, analysis_cancel):
+                logger.info("ollama_vision_cancelled")
+                raise LLMCancelledError() from exc
+            raise
+        finally:
+            finished.set()
+            watcher.join(timeout=0.1)
+
+    @staticmethod
+    def _vision_stop_requested(cancel: object | None, analysis_cancel: threading.Event | None) -> bool:
+        from app.ai.cancellation import PipelineCancellation
+
+        if analysis_cancel is not None and analysis_cancel.is_set():
+            return True
+        return isinstance(cancel, PipelineCancellation) and cancel.is_cancelled()
+
     def _complete_with_image(
         self,
         request: LLMCompletionRequest,
@@ -577,6 +947,8 @@ class OllamaGateway:
                 for index, message in enumerate(request.messages)
             ],
             "stream": False,
+            # qwen3-vl otherwise spends a long thinking trace before the JSON.
+            "think": False,
             "keep_alive": keep_alive or self._keep_alive,
             "options": {
                 "temperature": request.temperature,
@@ -590,7 +962,11 @@ class OllamaGateway:
         try:
             if timing is not None:
                 timing["stage"] = "inference_lock"
-            queue_wait_ms = self._wait_for_inference_lock(cancel)
+            queue_wait_ms = self._wait_for_inference_lock(
+                cancel,
+                purpose=request.purpose or "vision",
+                hold_seconds=self._hold_budget(request, honor_request_timeout=False),
+            )
             if timing is not None:
                 timing["ollama_queue_wait_ms"] = queue_wait_ms
             try:
@@ -600,10 +976,7 @@ class OllamaGateway:
                 if timing is not None:
                     timing["stage"] = "http_request"
                 try:
-                    response = self._client.post(
-                        f"{self._base_url}/api/chat",
-                        json=payload,
-                    )
+                    response = self._post_vision(payload, cancel)
                 finally:
                     if timing is not None:
                         timing["http_duration_ms"] = round((time.perf_counter() - http_started) * 1000)
@@ -619,7 +992,7 @@ class OllamaGateway:
                         timing["upstream_error_body_json"] = False
                 response.raise_for_status()
             finally:
-                self._inference_lock.release()
+                _release_inference_lock(self._inference_lock)
         except LLMCancelledError:
             raise
         except httpx.HTTPError as exc:
@@ -718,9 +1091,14 @@ def warmup_ollama(
         "options": {"num_predict": 1, "temperature": 0},
     }
     try:
-        with httpx.Client(timeout=ollama_http_timeout(timeout_seconds)) as client:
-            response = client.post(url, json=payload)
-            response.raise_for_status()
+        with ollama_inference(
+            base_url,
+            purpose="warmup",
+            hold_seconds=float(ollama_http_timeout(timeout_seconds).read),
+        ):
+            with httpx.Client(timeout=ollama_http_timeout(timeout_seconds)) as client:
+                response = client.post(url, json=payload)
+                response.raise_for_status()
         logger.info("ollama_warmup_complete model=%s keep_alive=%s", model, keep_alive)
         return True
     except Exception as exc:

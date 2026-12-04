@@ -621,3 +621,74 @@ def test_vision_diagnostics_preserve_completion_and_tokens(content, category):
     assert timing['ollama_eval_count'] == 160
     assert timing['ollama_done_reason'] == 'length'
     assert timing['raw_response_chars'] == len(content)
+
+
+def test_vision_request_disables_thinking() -> None:
+    client = Mock(spec=httpx.Client)
+    response = Mock()
+    response.raise_for_status.return_value = None
+    response.status_code = 200
+    response.content = b'{}'
+    response.json.return_value = {
+        'message': {'content': '{"bucket":"top"}'},
+        'done': True,
+        'done_reason': 'stop',
+    }
+    client.post.return_value = response
+    gateway = OllamaGateway(
+        base_url='http://127.0.0.1:11434',
+        model='qwen3-vl:2b-instruct',
+        timeout_seconds=60,
+        client=client,
+    )
+    gateway.complete_with_image(
+        LLMCompletionRequest(messages=(LLMMessage(role='user', content='analyze'),)),
+        image_base64='synthetic',
+    )
+    assert client.post.call_args.kwargs['json']['think'] is False
+
+
+def test_deleting_a_garment_stops_the_vision_call() -> None:
+    import threading
+
+    from app.services.garment_analysis_queue import (
+        analysis_cancel_event,
+        bind_analysis_cancel,
+        clear_analysis_cancel,
+    )
+
+    key = 'clothing-analysis:stop-me'
+    started = threading.Event()
+    released = threading.Event()
+
+    class ClosingClient:
+        def post(self, *args, **kwargs):  # noqa: ANN002, ANN003
+            started.set()
+            assert released.wait(2)
+            raise httpx.RemoteProtocolError('connection closed')
+
+        def close(self) -> None:
+            released.set()
+
+    gateway = OllamaGateway(
+        base_url='http://127.0.0.1:11434',
+        model='qwen3-vl:2b-instruct',
+        timeout_seconds=60,
+        client=ClosingClient(),
+    )
+    bind_analysis_cancel(key)
+
+    def cancel() -> None:
+        assert started.wait(2)
+        analysis_cancel_event(key).set()
+
+    threading.Thread(target=cancel, daemon=True).start()
+    try:
+        with pytest.raises(LLMCancelledError):
+            gateway.complete_with_image(
+                LLMCompletionRequest(messages=(LLMMessage(role='user', content='analyze'),)),
+                image_base64='synthetic',
+            )
+    finally:
+        released.set()
+        clear_analysis_cancel(key)

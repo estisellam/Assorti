@@ -11,9 +11,9 @@ from app.ai.batch_upload.pipeline import BatchPipeline
 from app.ai.batch_upload.stages import (
     FRIENDLY,
     AnalyzerTagger,
-    FlatBackgroundSegmenter,
     MaskBackgroundRemover,
     OllamaGarmentDetector,
+    RembgSegmenter,
     strip_metadata,
 )
 from app.ai.schemas.garment_metadata import GarmentFashionMetadata
@@ -246,7 +246,7 @@ def _default_pipeline() -> BatchPipeline:
             model=settings.ollama_vision_model,
             timeout_seconds=45,
         ),
-        FlatBackgroundSegmenter(),
+        RembgSegmenter(),
         MaskBackgroundRemover(),
         AnalyzerTagger(analyzer),
         stage_timeout_seconds=45,

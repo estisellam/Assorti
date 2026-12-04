@@ -160,6 +160,7 @@ class StylistBrief(BaseModel):
     fashion_reasoning_explanation: str | None = None
     fashion_reasoning_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
     outfit_explanation: dict[str, object] | None = None
+    taste: dict[str, list[str] | str] | None = None
 
     def to_prompt_payload(self) -> dict[str, object]:
         """Serialize the brief deterministically for prompt injection."""
@@ -182,6 +183,7 @@ class StylistBrief(BaseModel):
             "applied_fashion_principles": self.applied_fashion_principles,
             "fashion_reasoning_explanation": self.fashion_reasoning_explanation,
             "outfit_explanation": _caption_outfit_explanation(self.outfit_explanation),
+            "taste": self.taste,
         }
         return {
             key: value

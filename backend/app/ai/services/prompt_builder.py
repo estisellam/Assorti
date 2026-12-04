@@ -20,11 +20,32 @@ from app.ai.schemas.wardrobe_context import WardrobeContext
 STYLE_QA_SYSTEM = (
     "You are Adèle, a concise personal fashion stylist.\n"
     "Answer the user's fashion question using the supplied fashion knowledge.\n"
+    "If Taste is present, it is this client's own long-term taste. Use it. Do not recite it as a list.\n"
     "Respond in the requested language as plain text only.\n"
     "Do not invent current trends or weather.\n"
     "Do not output outfit UUIDs, wardrobe IDs, or JSON.\n"
     "Two to five sentences. Conditional advice when the situation matters.\n"
 )
+
+
+
+def _taste_section(prompt_input: PromptBuildInput) -> str:
+    """Taste digest only. Never include garment ids or raw chat."""
+    from app.ai.providers.personal_brain import taste_for_prompt
+
+    taste = taste_for_prompt(prompt_input.wardrobe_context.user_preference_profile)
+    if not taste:
+        return ""
+    return PromptBuilder._serialize_json(taste)
+
+def bounded_chat_num_ctx(prompt_chars: int) -> int:
+    """Use the smallest context that fits this prompt. Large prompts still get 8192."""
+    approx_tokens = max(1, prompt_chars // 3) + 384
+    for size in (2048, 3072, 4096, 6144, 8192):
+        if approx_tokens <= size:
+            return size
+    return 8192
+
 
 def bounded_style_num_ctx(prompt_chars: int) -> int:
     """Size llama context from measured prompt, never the 8192 chat default."""
@@ -107,10 +128,12 @@ class PromptBuilder:
         user_turn = self._build_user_turn(prompt_input)
         messages.append(LLMMessage(role="user", content=user_turn))
 
+        prompt_chars = sum(len(message.content) for message in messages)
         return LLMCompletionRequest(
             messages=tuple(messages),
             temperature=temperature,
             max_output_tokens=max_output_tokens,
+            num_ctx=bounded_chat_num_ctx(prompt_chars),
         )
 
     def _build_style_qa_request(
@@ -122,9 +145,14 @@ class PromptBuilder:
     ) -> LLMCompletionRequest:
         knowledge = self._serialize_retrieved_documents(prompt_input.retrieved_documents)
         language = _output_language_instruction(prompt_input)
-        user_turn = self._assemble_sections(
+        sections = [
+            PromptSection(title="Fashion Knowledge", body=knowledge),
+        ]
+        taste = _taste_section(prompt_input)
+        if taste:
+            sections.append(PromptSection(title="Taste", body=taste))
+        sections.extend(
             [
-                PromptSection(title="Fashion Knowledge", body=knowledge),
                 PromptSection(title="Output Language", body=language),
                 PromptSection(
                     title="Question",
@@ -132,6 +160,7 @@ class PromptBuilder:
                 ),
             ]
         )
+        user_turn = self._assemble_sections(sections)
         messages = (
             LLMMessage(role="system", content=STYLE_QA_SYSTEM),
             LLMMessage(role="user", content=user_turn),

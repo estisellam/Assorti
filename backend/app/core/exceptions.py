@@ -35,6 +35,17 @@ class DatabaseUnavailableError(AppError):
         )
 
 
+class InvalidInviteError(AppError):
+    """Raised when an invite link is missing, expired, or already used."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            code="INVALID_INVITE",
+            message="This invite link is not valid. Ask the owner for a new one.",
+            status_code=400,
+        )
+
+
 class EmailAlreadyRegisteredError(AppError):
     """Raised when registering with an email that already exists."""
 

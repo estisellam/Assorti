@@ -21,7 +21,7 @@ def test_hebrew_caption_includes_item_names() -> None:
     )
     assert "שמלה ורודה" in caption
     assert "עקבים אדומים" in caption
-    assert "מה דעתך" in caption
+    assert "הלכתי על" in caption
 
 
 def test_english_caption_is_fluent() -> None:
@@ -37,7 +37,7 @@ def test_english_caption_is_fluent() -> None:
     assert "dot skirt" in caption
     assert "gold bag" in caption
     assert "wedding" in caption
-    assert "I've curated" in caption
+    assert "I went with" in caption
     assert "לwedding" not in caption
 
 
@@ -46,3 +46,44 @@ def test_hebrew_locale_replaces_llm_caption() -> None:
     assert should_replace_outfit_caption("", locale="en")
     assert not should_replace_outfit_caption("I'd go with this look.", locale="en")
     assert should_replace_outfit_caption("בחרתי עבורך לוק לwedding", locale="en")
+
+
+def test_hebrew_caption_uses_taste_without_listing_it() -> None:
+    caption = build_hebrew_outfit_caption(
+        ({"name": "Navy blazer", "color": "navy"}, {"name": "Cream trousers", "color": "cream"}),
+        occasion="dinner",
+        taste={"colors": ["navy"], "avoid_shoes": ["heels"]},
+    )
+    assert "Navy blazer" in caption
+    assert "לערב" in caption
+    assert "נייבי" in caption
+    assert "avoid_shoes" not in caption
+    assert str({"colors": ["navy"]}) not in caption
+
+
+def test_today_and_work_build_without_a_follow_up_question() -> None:
+    from app.ai.recommendation.outfit_readiness import OutfitReadinessEvaluator
+    from app.ai.schemas.intent import AdelleIntent
+    from app.ai.schemas.message import MessageCreateRequest
+    from app.ai.schemas.wardrobe_context import UserPreferencesContext, WardrobeContext, WardrobeSummary
+
+    evaluator = OutfitReadinessEvaluator()
+    context = WardrobeContext(
+        intent=AdelleIntent.OUTFIT_RECOMMENDATION,
+        user_preferences=UserPreferencesContext(),
+        wardrobe_summary=WardrobeSummary(total_items=8),
+    )
+    today = evaluator.evaluate(
+        message="מה ללבוש היום",
+        payload=MessageCreateRequest(content="מה ללבוש היום", locale="he"),
+        wardrobe_context=context,
+    )
+    work = evaluator.evaluate(
+        message="What should I wear to work?",
+        payload=MessageCreateRequest(content="What should I wear to work?"),
+        wardrobe_context=context,
+    )
+    assert today.is_ready is True
+    assert today.clarification_question is None
+    assert work.is_ready is True
+    assert work.occasion == "work"

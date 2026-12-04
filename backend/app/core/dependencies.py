@@ -20,6 +20,7 @@ from app.repositories.category_repository import CategoryRepository
 from app.repositories.clothing_item_repository import ClothingItemRepository
 from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.event_repository import EventRepository
+from app.repositories.invite_repository import InviteRepository
 from app.repositories.outfit_repository import OutfitRepository
 from app.repositories.user_repository import UserRepository
 from app.ai.cache.wardrobe_context_cache import WardrobeContextCache
@@ -111,12 +112,20 @@ def get_projection_replay_service(
     )
 
 
+def get_invite_repository(
+    db: Annotated[Session, Depends(get_db)],
+) -> InviteRepository:
+    """Provide an invite repository bound to the current database session."""
+    return InviteRepository(db)
+
+
 def get_auth_service(
     user_repository: Annotated[UserRepository, Depends(get_user_repository)],
     event_store: Annotated[EventStoreService, Depends(get_event_store_service)],
+    invite_repository: Annotated[InviteRepository, Depends(get_invite_repository)],
 ) -> AuthService:
     """Provide an authentication service instance."""
-    return AuthService(user_repository, event_store)
+    return AuthService(user_repository, event_store, invite_repository)
 
 
 def get_calendar_event_repository(

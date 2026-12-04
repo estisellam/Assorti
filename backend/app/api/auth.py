@@ -13,10 +13,13 @@ from app.core.dependencies import CurrentUser, get_command_dispatcher, get_query
 from app.core.rate_limit import limit
 from app.core.security import create_image_access_token
 from app.cqrs.commands.auth import (
+    AcceptTermsCommand,
     ChangePasswordCommand,
+    CreateInviteCommand,
     DeleteAvatarCommand,
     LoginUserCommand,
     RegisterUserCommand,
+    RegisterWithInviteCommand,
     UpdateProfileCommand,
     UpdateStylePreferencesCommand,
     UploadAvatarCommand,
@@ -27,6 +30,7 @@ from app.cqrs.queries.auth import GetCurrentUserQuery
 from app.schemas.auth import (
     ChangePasswordRequest,
     ImageTokenResponse,
+    InviteCreatedResponse,
     LoginRequest,
     RegisterRequest,
     StylePreferencesRequest,
@@ -51,6 +55,51 @@ def register_user(
     """Create a new user account."""
     user = command_dispatcher.execute(RegisterUserCommand(payload=payload))
     return UserResponse.model_validate(user)
+
+
+@router.post(
+    "/invites",
+    response_model=InviteCreatedResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a single-use invite link",
+)
+def create_invite(
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> InviteCreatedResponse:
+    """The signed-in owner generates a link. The recipient signs up through it."""
+    return command_dispatcher.execute(CreateInviteCommand(user=current_user))
+
+
+@router.post(
+    "/invites/{token}/register",
+    response_model=UserResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create an account from an invite link",
+)
+def register_with_invite(
+    token: str,
+    payload: RegisterRequest,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> UserResponse:
+    """Consume a single-use invite and create the account."""
+    user = command_dispatcher.execute(
+        RegisterWithInviteCommand(token=token, payload=payload)
+    )
+    return UserResponse.model_validate(user)
+
+
+@router.post(
+    "/me/consent",
+    response_model=UserResponse,
+    summary="Accept the terms of use",
+)
+def accept_terms(
+    current_user: CurrentUser,
+    command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
+) -> UserResponse:
+    """Record first-login terms acceptance. Repeating the call keeps the original time."""
+    return command_dispatcher.execute(AcceptTermsCommand(user=current_user))
 
 
 @router.post(

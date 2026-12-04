@@ -80,9 +80,42 @@ _OCCASION_HEBREW: dict[str, str] = {
     "tonight": "ערב",
     "girls night": "מסיבת בנות",
     "girls_night": "מסיבת בנות",
-    "casual": "יום יום",
+    "casual": "היום",
+    "everyday": "היום",
     "formal": "אירוע רשמי",
     "date": "דייט",
+}
+
+_OCCASION_PREFIX_HE: dict[str, str] = {
+    "work": "לעבודה",
+    "office": "למשרד",
+    "wedding": "לחתונה",
+    "party": "למסיבה",
+    "dinner": "לערב",
+    "evening": "לערב",
+    "tonight": "לערב",
+    "casual": "להיום",
+    "everyday": "להיום",
+    "formal": "לאירוע",
+    "date": "לדייט",
+    "school": "לבית ספר",
+    "vacation": "לטיול",
+}
+
+_COLOR_HE: dict[str, str] = {
+    "navy": "נייבי",
+    "black": "שחור",
+    "white": "לבן",
+    "red": "אדום",
+    "pink": "ורוד",
+    "beige": "בז'",
+    "cream": "קרם",
+    "blue": "כחול",
+    "green": "ירוק",
+    "brown": "חום",
+    "burgundy": "בורדו",
+    "gray": "אפור",
+    "grey": "אפור",
 }
 
 
@@ -135,18 +168,20 @@ def build_hebrew_outfit_caption(
     locked_outfit_items: tuple[dict[str, str], ...],
     *,
     occasion: str | None = None,
+    taste: dict[str, list[str] | str] | None = None,
 ) -> str:
-    """Build a natural Hebrew look introduction from selected item names."""
+    """Name the pieces and the occasion. Taste is a short clause, never a list."""
     names = [item.get("name", "").strip() for item in locked_outfit_items if item.get("name")]
     joined = join_hebrew_item_names(names)
-    occasion_label = localize_occasion(occasion, locale="he")
-    occasion_note = f" ל{occasion_label}" if occasion_label else ""
-    if joined:
-        return (
-            f"בחרתי עבורך לוק מושלם מהארון{occasion_note}: "
-            f"שילוב אלגנטי עם {joined}. מה דעתך?"
-        )
-    return "הנה לוק שבחרתי במיוחד עבורך מהארון: שילוב מושלם לאירוע. מה דעתך?"
+    prefix = _occasion_prefix(occasion, hebrew=True)
+    if prefix and joined:
+        line = f"{prefix} הלכתי על {joined}."
+    elif joined:
+        line = f"הלכתי על {joined}."
+    else:
+        line = "הנה לוק מהארון שלך."
+    note = _taste_clause(locked_outfit_items, taste, hebrew=True)
+    return f"{line} {note}".strip() if note else line
 
 
 def _english_caption_name(item: dict[str, str]) -> str:
@@ -162,22 +197,24 @@ def build_english_outfit_caption(
     locked_outfit_items: tuple[dict[str, str], ...],
     *,
     occasion: str | None = None,
+    taste: dict[str, list[str] | str] | None = None,
 ) -> str:
-    """Build a fluent English look introduction from selected item names."""
+    """Name the pieces and the occasion. Taste is a short clause, never a list."""
     names = [
         _english_caption_name(item)
         for item in locked_outfit_items
         if item.get("name") or item.get("color")
     ]
     joined = join_english_item_names(names)
-    occasion_label = localize_occasion(occasion, locale="en")
-    occasion_note = f" for the {occasion_label}" if occasion_label else ""
-    if joined:
-        return (
-            f"I've curated a stunning look{occasion_note} featuring {joined}. "
-            "How do you like this combination?"
-        )
-    return "I've curated a look from your wardrobe. How do you like this combination?"
+    prefix = _occasion_prefix(occasion, hebrew=False)
+    if prefix and joined:
+        line = f"{prefix}, I went with {joined}."
+    elif joined:
+        line = f"I went with {joined}."
+    else:
+        line = "Here is a look from your wardrobe."
+    note = _taste_clause(locked_outfit_items, taste, hebrew=False)
+    return f"{line} {note}".strip() if note else line
 
 
 def build_outfit_caption(
@@ -185,11 +222,58 @@ def build_outfit_caption(
     *,
     occasion: str | None = None,
     locale: str | None = None,
+    taste: dict[str, list[str] | str] | None = None,
 ) -> str:
-    """Build a caption in the user's language."""
+    """Build a caption in the user's language from the locked pieces."""
     if _normalize_locale(locale) == "he":
-        return build_hebrew_outfit_caption(locked_outfit_items, occasion=occasion)
-    return build_english_outfit_caption(locked_outfit_items, occasion=occasion)
+        return build_hebrew_outfit_caption(
+            locked_outfit_items, occasion=occasion, taste=taste
+        )
+    return build_english_outfit_caption(
+        locked_outfit_items, occasion=occasion, taste=taste
+    )
+
+
+def _occasion_prefix(occasion: str | None, *, hebrew: bool) -> str:
+    raw = (occasion or "").replace("_", " ").strip().lower()
+    if not raw:
+        return ""
+    if hebrew:
+        return _OCCASION_PREFIX_HE.get(raw, f"ל{localize_occasion(occasion, locale='he')}")
+    label = localize_occasion(occasion, locale="en")
+    if raw in {"casual", "everyday"}:
+        return "For today"
+    return f"For {label}" if label else ""
+
+
+def _item_blob(items: tuple[dict[str, str], ...]) -> str:
+    return " ".join(
+        f"{item.get('name', '')} {item.get('color', '')} {item.get('category', '')}"
+        for item in items
+    ).lower()
+
+
+def _taste_clause(
+    items: tuple[dict[str, str], ...],
+    taste: dict[str, list[str] | str] | None,
+    *,
+    hebrew: bool,
+) -> str:
+    """One clause from this client's taste. Unknown words are never echoed."""
+    if not taste:
+        return ""
+    blob = _item_blob(items)
+    colors = [str(color).lower() for color in (taste.get("colors") or [])]
+    for color in colors:
+        if color and color in blob:
+            if hebrew:
+                label = _COLOR_HE.get(color, color)
+                return f"נשענתי על ה{label} שאת מעדיפה."
+            return f"I leaned on the {color} you prefer."
+    avoid_shoes = [str(shoe).lower() for shoe in (taste.get("avoid_shoes") or [])]
+    if "heels" in avoid_shoes and "heel" not in blob and "pump" not in blob:
+        return "בלי עקבים, כמו שאת מעדיפה." if hebrew else "No heels, as you prefer."
+    return ""
 
 
 def should_replace_outfit_caption(message: str, *, locale: str | None) -> bool:

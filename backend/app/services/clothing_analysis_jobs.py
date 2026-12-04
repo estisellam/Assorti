@@ -7,16 +7,19 @@ import time
 from uuid import UUID
 
 from app.ai.garment_analysis.analyzer import GarmentAnalyzer
+from app.ai.gateway.exceptions import LLMCancelledError
 from app.ai.gateway.ollama_gateway import build_ollama_gateway
 from app.ai.providers.factory import build_vision_provider
 from app.config.settings import settings
+from app.core.exceptions import ClothingItemNotFoundError
 from app.database.database import SessionLocal
+from app.events.projections import ClothingItemProjection, OutfitProjection
 from app.repositories.category_repository import CategoryRepository
 from app.repositories.clothing_item_repository import ClothingItemRepository
 from app.repositories.event_repository import EventRepository
 from app.services.clothing_item_service import ClothingItemService
 from app.services.event_store_service import EventStoreService
-from app.events.projections import ClothingItemProjection, OutfitProjection
+from app.services.garment_analysis_queue import analysis_cancelled, bind_analysis_cancel
 
 logger = logging.getLogger(__name__)
 
@@ -92,6 +95,10 @@ def run_clothing_analysis_job(
 ) -> None:
     """Run one queued Vision analysis in a fresh DB/service scope."""
     analysis_started = time.perf_counter()
+    bind_analysis_cancel(f"clothing-analysis:{item_id}")
+    if analysis_cancelled():
+        logger.info("garment_analysis_job_stopped item_id=%s reason=deleted", item_id)
+        return
     db = SessionLocal()
     try:
         service = _build_clothing_service(db)
@@ -104,6 +111,8 @@ def run_clothing_analysis_job(
             detected_format=detected_format,
             queue_wait_ms=queue_wait_ms,
         )
+    except (LLMCancelledError, ClothingItemNotFoundError):
+        logger.info("garment_analysis_job_stopped item_id=%s reason=deleted", item_id)
     except Exception as exc:
         analysis_ms = int((time.perf_counter() - analysis_started) * 1000)
         logger.error(

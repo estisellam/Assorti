@@ -504,8 +504,20 @@ def test_active_sse_cancel_drains_and_releases_gateway(adelle_service, seeded_us
     from app.ai.schemas.message import MessageCreateRequest
     from app.ai.streaming import iter_sse_bytes
     calls=[]
-    with httpx.Client(transport=httpx.MockTransport(lambda request:
-            calls.append(True) or httpx.Response(200,text='{"message":{"content":"synthetic"},"done":false}\n{"done":true}\n'))) as client:
+    entered, closed = threading.Event(), threading.Event()
+
+    class Body(httpx.SyncByteStream):
+        def __iter__(self):
+            yield b'{"message":{"content":"synthetic"},"done":false}\n'
+            entered.set()
+            assert closed.wait(2)
+            yield b'{"done":true}\n'
+
+        def close(self):
+            closed.set()
+
+    with httpx.Client(transport=httpx.MockTransport(
+            lambda request: calls.append(True) or httpx.Response(200, stream=Body()))) as client:
         value=gateway(client)
         def pipeline(**kwargs):yield from value.stream(REQUEST)
         monkeypatch.setattr(adelle_service,'_send_message_orchestration',pipeline)
@@ -515,10 +527,270 @@ def test_active_sse_cancel_drains_and_releases_gateway(adelle_service, seeded_us
         try:
             assert b'event: status' in next(source)
             assert b'event: token' in next(source)
+            assert entered.wait(1)
             assert value._inference_lock.locked()
             assert cancel_conversation_request(conversation.id,'synthetic-active')
             assert b'event: cancelled' in b''.join(source)
             assert not value._inference_lock.locked()
             assert active_request(conversation.id) is None and len(calls)==1
             assert not any(t.name=='ollama-cancel-watch' and t.is_alive() for t in threading.enumerate())
-        finally:source.close()
+            assert not any(t.name=='ollama-stream' and t.is_alive() for t in threading.enumerate())
+        finally:
+            closed.set()
+            source.close()
+
+
+def test_live_holder_is_waited_out_past_configured_budget():
+    """A healthy in-flight call must not fail the next caller at the short admission budget."""
+    entered, release = threading.Event(), threading.Event()
+    calls = []
+
+    def handler(request):
+        calls.append(True)
+        if len(calls) == 1:
+            entered.set()
+            assert release.wait(2)
+        return response()
+
+    outcomes: list[object] = []
+
+    def run():
+        try:
+            outcomes.append(value.complete(REQUEST))
+        except Exception as error:
+            outcomes.append(error)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        value = gateway(client, wait=0.05)
+        holder = threading.Thread(target=run)
+        waiter = threading.Thread(target=run)
+        try:
+            holder.start()
+            assert entered.wait(1)
+            waiter.start()
+            time.sleep(0.2)
+            assert waiter.is_alive()
+            release.set()
+            holder.join(2)
+            waiter.join(2)
+        finally:
+            release.set()
+            holder.join(2)
+            waiter.join(2)
+        assert not holder.is_alive() and not waiter.is_alive()
+        assert outcomes == ['synthetic', 'synthetic']
+        assert not value._inference_lock.locked()
+
+
+def test_cancel_during_extended_wait_never_calls_ollama():
+    from app.ai.cancellation import begin_request, end_request
+    from app.ai.gateway.exceptions import LLMCancelledError
+
+    entered, release = threading.Event(), threading.Event()
+    calls = []
+
+    def handler(request):
+        calls.append(True)
+        entered.set()
+        assert release.wait(2)
+        return response()
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        value = gateway(client, wait=0.05)
+        holder = threading.Thread(target=value.complete, args=(REQUEST,))
+        outcome: list[BaseException] = []
+        tokens = []
+        ready = threading.Event()
+
+        def wait_for_lock():
+            token = begin_request(uuid4())
+            tokens.append(token)
+            ready.set()
+            try:
+                value.complete(REQUEST)
+            except BaseException as error:
+                outcome.append(error)
+            finally:
+                end_request(token)
+
+        waiter = threading.Thread(target=wait_for_lock)
+        try:
+            holder.start()
+            assert entered.wait(1)
+            waiter.start()
+            assert ready.wait(1)
+            time.sleep(0.05)
+            assert waiter.is_alive()
+            started = time.perf_counter()
+            tokens[0].cancel()
+            waiter.join(0.5)
+            assert not waiter.is_alive()
+            assert time.perf_counter() - started < 0.5
+            assert len(outcome) == 1 and isinstance(outcome[0], LLMCancelledError)
+            assert calls == [True]
+        finally:
+            release.set()
+            holder.join(2)
+            waiter.join(2)
+        assert not value._inference_lock.locked()
+
+
+def test_dead_owner_thread_releases_abandoned_lock():
+    import app.ai.gateway.ollama_gateway as module
+
+    with httpx.Client(transport=httpx.MockTransport(lambda request: response())) as client:
+        value = gateway(client, wait=0.2)
+
+        def leak():
+            value._inference_lock.acquire()
+            module._record_holder(value._inference_lock, purpose="vision", hold_seconds=30)
+
+        owner = threading.Thread(target=leak)
+        owner.start()
+        owner.join(1)
+        assert not owner.is_alive()
+        assert value._inference_lock.locked()
+        assert value.complete(REQUEST) == 'synthetic'
+        assert not value._inference_lock.locked()
+
+
+def test_stream_http_stays_on_one_thread_when_the_consumer_hops():
+    idents = []
+    second_waiting = threading.Event()
+
+    class Body(httpx.SyncByteStream):
+        def __iter__(self):
+            idents.append(threading.get_ident())
+            yield b'{"message":{"content":"a"}}\n'
+            assert second_waiting.wait(2)
+            idents.append(threading.get_ident())
+            yield b'{"message":{"content":"b"},"done":true}\n'
+
+        def close(self):
+            second_waiting.set()
+
+    with httpx.Client(transport=httpx.MockTransport(
+            lambda request: httpx.Response(200, stream=Body()))) as client:
+        value = gateway(client)
+        generated = value.stream(REQUEST)
+        tokens: list[str] = []
+        try:
+            first = threading.Thread(target=lambda: tokens.append(next(generated)))
+            first.start()
+            first.join(2)
+            assert tokens == ['a']
+            second = threading.Thread(target=lambda: tokens.append(next(generated)))
+            second.start()
+            time.sleep(0.05)
+            assert second.is_alive()
+            second_waiting.set()
+            second.join(2)
+            assert tokens == ['a', 'b']
+            assert list(generated) == []
+        finally:
+            second_waiting.set()
+            generated.close()
+        assert idents[0] == idents[1]
+        assert idents[0] != second.ident
+        assert not value._inference_lock.locked()
+
+
+def test_closing_stream_releases_lock_while_response_is_blocked():
+    entered, closed = threading.Event(), threading.Event()
+
+    class Body(httpx.SyncByteStream):
+        def __iter__(self):
+            yield b'{"message":{"content":"synthetic"}}\n'
+            entered.set()
+            assert closed.wait(2)
+
+        def close(self):
+            closed.set()
+
+    with httpx.Client(transport=httpx.MockTransport(
+            lambda request: httpx.Response(200, stream=Body()))) as client:
+        value = gateway(client)
+        generated = value.stream(REQUEST)
+        try:
+            assert next(generated) == 'synthetic'
+            assert entered.wait(1)
+            assert value._inference_lock.locked()
+        finally:
+            generated.close()
+            closed.set()
+        assert closed.is_set()
+        assert not value._inference_lock.locked()
+        assert not any(thread.name == 'ollama-stream' and thread.is_alive() for thread in threading.enumerate())
+
+
+def test_lock_timeout_log_includes_wait_and_purpose(caplog):
+    import logging
+
+    with httpx.Client(transport=httpx.MockTransport(lambda request: response())) as client:
+        value = gateway(client, wait=0.04)
+        value._inference_lock.acquire()
+        try:
+            with caplog.at_level(logging.INFO, logger='app.ai.gateway.ollama_gateway'):
+                from app.ai.gateway.exceptions import LLMLockTimeoutError
+                with pytest.raises(LLMLockTimeoutError):
+                    value.complete(REQUEST)
+            assert 'ollama_request_timeout stage=lock_wait' in caplog.text
+            assert 'waited_ms=' in caplog.text
+            assert 'purpose=unspecified' in caplog.text
+            assert 'holder_purpose=none' in caplog.text
+        finally:
+            if value._inference_lock.locked():
+                value._inference_lock.release()
+
+
+def test_embedding_waits_behind_chat_on_the_shared_lock(monkeypatch):
+    from app.ai.rag.embedding_service import OllamaEmbeddingService
+    from app.config.settings import settings
+
+    monkeypatch.setattr(settings, 'ollama_lock_wait_timeout_seconds', 0.05)
+    calls = []
+    entered, release = threading.Event(), threading.Event()
+
+    def handler(request):
+        if request.url.path.endswith('/api/embeddings'):
+            calls.append('embed')
+            return httpx.Response(200, json={'embedding': [0.25]})
+        calls.append('chat')
+        entered.set()
+        assert release.wait(2)
+        return response()
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        value = gateway(client, wait=1)
+        embedder = OllamaEmbeddingService(
+            base_url=value._base_url,
+            model='synthetic-model',
+            timeout_seconds=1,
+            client=client,
+        )
+        holder = threading.Thread(target=value.complete, args=(REQUEST,))
+        embed_result: list[object] = []
+
+        def embed():
+            try:
+                embed_result.append(embedder.embed('synthetic garment note'))
+            except Exception as error:
+                embed_result.append(error)
+
+        embedded = threading.Thread(target=embed)
+        try:
+            holder.start()
+            assert entered.wait(1)
+            embedded.start()
+            time.sleep(0.12)
+            assert calls == ['chat']
+            release.set()
+            holder.join(2)
+            embedded.join(2)
+        finally:
+            release.set()
+            holder.join(2)
+            embedded.join(2)
+        assert calls == ['chat', 'embed']
+        assert embed_result == [(0.25,)]
+        assert not value._inference_lock.locked()

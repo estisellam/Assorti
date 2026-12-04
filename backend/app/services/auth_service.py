@@ -1,5 +1,8 @@
 """Authentication business logic."""
 
+import secrets
+from datetime import datetime, timedelta, timezone
+from urllib.parse import quote
 from uuid import UUID, uuid4
 
 from app.config.settings import settings
@@ -8,14 +11,18 @@ from app.core.exceptions import (
     InactiveUserError,
     IncorrectPasswordError,
     InvalidCredentialsError,
+    InvalidInviteError,
 )
 from app.core.security import create_access_token, hash_password, verify_password
+from app.models.invite import Invite
 from app.models.user import User
+from app.repositories.invite_repository import InviteRepository
 from app.repositories.user_repository import UserRepository
 from app.events.types import EventType
 from app.services.event_store_service import EventStoreService
 from app.schemas.auth import (
     ChangePasswordRequest,
+    InviteCreatedResponse,
     LoginRequest,
     RegisterRequest,
     StylePreferencesRequest,
@@ -37,9 +44,11 @@ class AuthService:
         self,
         user_repository: UserRepository,
         event_store: EventStoreService | None = None,
+        invite_repository: InviteRepository | None = None,
     ) -> None:
         self._user_repository = user_repository
         self._event_store = event_store
+        self._invite_repository = invite_repository
 
     def register(self, payload: RegisterRequest) -> User:
         """Register a new user account."""
@@ -62,6 +71,71 @@ class AuthService:
             payload={"email": user.email, "display_name": user.display_name},
         )
         return user
+
+    def create_invite(self, created_by_user_id: UUID | None) -> InviteCreatedResponse:
+        """Create a single-use signup link. The CLI passes no creator."""
+        repository = self._require_invite_repository()
+        token = secrets.token_urlsafe(32)
+        expires_at = datetime.now(timezone.utc) + timedelta(days=settings.invite_ttl_days)
+        repository.create(
+            token=token,
+            created_by_user_id=created_by_user_id,
+            expires_at=expires_at,
+        )
+        return InviteCreatedResponse(
+            invite_url=self.invite_url(token),
+            expires_at=expires_at,
+        )
+
+    def register_with_invite(self, token: str, payload: RegisterRequest) -> User:
+        """Create an account from a single-use invite link."""
+        repository = self._require_invite_repository()
+        invite = repository.get_by_token(token.strip())
+        self._require_open_invite(invite)
+        assert invite is not None
+        normalized_email = self._normalize_email(payload.email)
+        if self._user_repository.get_by_email(normalized_email) is not None:
+            raise EmailAlreadyRegisteredError()
+
+        invite.used_at = datetime.now(timezone.utc)
+        try:
+            user = self.register(payload)
+        except Exception:
+            repository.rollback()
+            raise
+        invite.used_by_user_id = user.id
+        repository.commit()
+        return user
+
+    def accept_terms(self, user: User) -> UserResponse:
+        """Record terms acceptance. The first timestamp is kept."""
+        if user.terms_accepted_at is None:
+            user = self._user_repository.mark_terms_accepted(
+                user,
+                datetime.now(timezone.utc),
+            )
+        return UserResponse.model_validate(user)
+
+    @staticmethod
+    def invite_url(token: str) -> str:
+        """Build the web signup URL for an invite token."""
+        base = settings.public_web_url.rstrip("/")
+        return f"{base}/register?invite={quote(token, safe='')}"
+
+    def _require_invite_repository(self) -> InviteRepository:
+        if self._invite_repository is None:
+            raise InvalidInviteError()
+        return self._invite_repository
+
+    @staticmethod
+    def _require_open_invite(invite: Invite | None) -> None:
+        if invite is None or invite.used_at is not None:
+            raise InvalidInviteError()
+        expires_at = invite.expires_at
+        if expires_at.tzinfo is None:
+            expires_at = expires_at.replace(tzinfo=timezone.utc)
+        if expires_at <= datetime.now(timezone.utc):
+            raise InvalidInviteError()
 
     def login(self, payload: LoginRequest) -> TokenResponse:
         """Authenticate a user and return a JWT access token."""
@@ -286,8 +360,19 @@ class AuthService:
         session.execute(
             delete(Category).where(Category.user_id == user_id, Category.is_system.is_(False))
         )
-        session.delete(user)
         from sqlalchemy import update
+        from app.models.invite import Invite
+        session.execute(
+            update(Invite)
+            .where(Invite.created_by_user_id == user_id)
+            .values(created_by_user_id=None)
+        )
+        session.execute(
+            update(Invite)
+            .where(Invite.used_by_user_id == user_id)
+            .values(used_by_user_id=None)
+        )
+        session.delete(user)
         from app.models.account_lifecycle import AccountLifecycle
         session.execute(update(AccountLifecycle).where(
             AccountLifecycle.user_id == user_id,

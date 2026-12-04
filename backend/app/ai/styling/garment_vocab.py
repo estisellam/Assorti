@@ -117,6 +117,13 @@ BUCKET_TO_CATEGORY_SLUG = {
 # recommendation engine still treats them as interchangeable bottoms), but the
 # wardrobe UI gives them their own system category, separate from "Bottoms".
 SKIRT_SUBTYPES = frozenset({"mini_skirt", "midi_skirt", "maxi_skirt", "skirt"})
+UNCLASSIFIED_SLUG = "unclassified"
+PLACEHOLDER_ITEM_NAMES = frozenset({"new item", "פריט חדש", "item"})
+
+
+def is_placeholder_item_name(name: str | None) -> bool:
+    """True while a photo upload still has the temporary name, before classification."""
+    return (name or "").strip().lower() in PLACEHOLDER_ITEM_NAMES
 
 
 def category_slug_for(bucket: str | None, subtype: str | None = None) -> str | None:

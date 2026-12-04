@@ -12,6 +12,7 @@ import * as authService from "../services/authService";
 import { getApiErrorMessage, setUnauthorizedHandler } from "../services/http";
 import type {
   ChangePasswordPayload,
+  InviteCreatedResponse,
   LoginRequest,
   RegisterRequest,
   StylePreferencesPayload,
@@ -28,6 +29,9 @@ interface AuthContextValue {
   isInitializing: boolean;
   login: (payload: LoginRequest) => Promise<void>;
   register: (payload: RegisterRequest) => Promise<void>;
+  registerWithInvite: (token: string, payload: RegisterRequest) => Promise<void>;
+  createInvite: () => Promise<InviteCreatedResponse>;
+  acceptTerms: () => Promise<void>;
   logout: () => void;
   refreshUser: () => Promise<User>;
   updateProfile: (payload: UpdateProfilePayload) => Promise<User>;
@@ -116,6 +120,32 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }, [handleLogin]);
 
+  const handleRegisterWithInvite = useCallback(async (token: string, payload: RegisterRequest) => {
+    await authService.registerWithInvite(token, payload);
+    try {
+      await handleLogin({ email: payload.email, password: payload.password });
+    } catch {
+      throw new Error("Your account was created, but automatic sign-in failed. Please sign in.");
+    }
+  }, [handleLogin]);
+
+  const createInvite = useCallback(async (): Promise<InviteCreatedResponse> => {
+    try {
+      return await authService.createInvite();
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error));
+    }
+  }, []);
+
+  const acceptTerms = useCallback(async (): Promise<void> => {
+    try {
+      const updatedUser = await authService.acceptTerms();
+      setUser(updatedUser);
+    } catch (error) {
+      throw new Error(getApiErrorMessage(error));
+    }
+  }, []);
+
   const refreshUser = useCallback(async (): Promise<User> => {
     const currentUser = await authService.getMe();
     setUser(currentUser);
@@ -170,6 +200,9 @@ export function AuthProvider({ children }: AuthProviderProps) {
       isInitializing,
       login: handleLogin,
       register: handleRegister,
+      registerWithInvite: handleRegisterWithInvite,
+      createInvite,
+      acceptTerms,
       logout,
       refreshUser,
       updateProfile,
@@ -180,8 +213,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
     [
       changePassword,
       deleteAccount,
+      acceptTerms,
+      createInvite,
       handleLogin,
       handleRegister,
+      handleRegisterWithInvite,
       isInitializing,
       logout,
       refreshUser,

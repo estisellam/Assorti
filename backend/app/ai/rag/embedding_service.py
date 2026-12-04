@@ -8,8 +8,12 @@ from typing import Protocol
 
 import httpx
 
-from app.ai.gateway.exceptions import LLMConnectionError, LLMResponseError, LLMTimeoutError
-from app.ai.gateway.ollama_gateway import ollama_http_timeout
+from app.ai.gateway.exceptions import (
+    LLMConnectionError,
+    LLMResponseError,
+    LLMTimeoutError,
+)
+from app.ai.gateway.ollama_gateway import ollama_http_timeout, ollama_inference
 
 logger = logging.getLogger(__name__)
 
@@ -51,8 +55,13 @@ class OllamaEmbeddingService:
 
         payload = {"model": self._model, "prompt": normalized}
         try:
-            response = self._client.post(f"{self._base_url}/api/embeddings", json=payload)
-            response.raise_for_status()
+            with ollama_inference(
+                self._base_url,
+                purpose="embedding",
+                hold_seconds=float(ollama_http_timeout(self._timeout_seconds).read),
+            ):
+                response = self._client.post(f"{self._base_url}/api/embeddings", json=payload)
+                response.raise_for_status()
         except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
             raise LLMConnectionError() from exc
         except httpx.TimeoutException as exc:

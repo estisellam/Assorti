@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { AccountSettings } from "../components/profile/AccountSettings";
+import { InviteLinkCard } from "../components/profile/InviteLinkCard";
 import { AppearanceSettings } from "../components/profile/AppearanceSettings";
 import { ProfileCard } from "../components/profile/ProfileCard";
 import {
@@ -33,6 +35,7 @@ const defaultPreferences: StylePreferencesValues = {
 };
 
 export function ProfilePage() {
+  const { t } = useTranslation();
   const { refreshUser, updateProfile } = useAuth();
   const { error, isLoading, user } = useProfileData();
   const [photoUrl, setPhotoUrl] = useState<string | null>(null);
@@ -83,7 +86,7 @@ export function ProfilePage() {
   if (error || !user || !formValues) {
     return (
       <div className={styles.error} role="alert">
-        {error || "Profile is unavailable."}
+        {error || t("profile.unavailable")}
       </div>
     );
   }
@@ -151,8 +154,8 @@ export function ProfilePage() {
       />
 
       <ProfileCard
-        description="Used to address you and to check the weather for your daily look."
-        title="Personal details"
+        description={t("profile.personalBody")}
+        title={t("profile.personalTitle")}
       >
         <ProfileForm
           onChange={setFormValues}
@@ -163,17 +166,24 @@ export function ProfilePage() {
       </ProfileCard>
 
       <ProfileCard
-        description="Adèle uses these when she suggests outfits. Choose as many as you like, or add your own."
-        title="Style preferences"
+        description={t("profile.styleBody")}
+        title={t("profile.styleTitle")}
       >
         <StylePreferences onChange={setPreferences} values={preferences} />
       </ProfileCard>
 
-      <ProfileCard description="Choose how Assortie looks on this device." title="Appearance">
+      <ProfileCard description={t("profile.appearanceBody")} title={t("profile.appearanceTitle")}>
         <AppearanceSettings />
       </ProfileCard>
 
-      <ProfileCard description="Sign-in and data." title="Account">
+      <ProfileCard
+        description={t("profile.inviteBody")}
+        title={t("profile.inviteTitle")}
+      >
+        <InviteLinkCard />
+      </ProfileCard>
+
+      <ProfileCard description={t("profile.accountBody")} title={t("profile.accountTitle")}>
         <AccountSettings email={user.email} onSaveEmail={handleEmailSave} />
       </ProfileCard>
     </div>

@@ -20,6 +20,28 @@ class RegisterUserCommand:
 
 
 @dataclass(frozen=True, slots=True)
+class CreateInviteCommand:
+    """Create a single-use invite link for the authenticated owner."""
+
+    user: User
+
+
+@dataclass(frozen=True, slots=True)
+class RegisterWithInviteCommand:
+    """Register a new user from an invite link."""
+
+    token: str
+    payload: RegisterRequest
+
+
+@dataclass(frozen=True, slots=True)
+class AcceptTermsCommand:
+    """Record that the authenticated user accepted the terms."""
+
+    user: User
+
+
+@dataclass(frozen=True, slots=True)
 class LoginUserCommand:
     """Authenticate a user and issue an access token."""
 

@@ -217,3 +217,14 @@ def test_format_sse_cancelled_frame_is_not_done() -> None:
     assert frame.startswith(b"event: cancelled\n")
     assert b"client_stop" in frame
     assert not frame.startswith(b"event: done\n")
+
+
+def test_color_answer_leads_with_the_client_taste() -> None:
+    plan = classify_style_question("איזה צבעים מתאימים לאדום?", locale="he")
+    answer = compose_grounded_style_answer(
+        "איזה צבעים מתאימים לאדום?",
+        plan,
+        taste={"colors": ["navy", "cream"]},
+    )
+    assert answer is not None
+    assert answer.text.index("נייבי") < answer.text.index("זהב")

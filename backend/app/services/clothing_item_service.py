@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from uuid import UUID, uuid4
 
 from app.ai.garment_analysis.analyzer import GarmentAnalyzer, load_item_image_bytes
+from app.ai.gateway.exceptions import LLMCancelledError
 from app.ai.schemas.garment_metadata import (
     GarmentFashionMetadata,
     diff_prediction_fields,
@@ -41,24 +42,30 @@ from app.schemas.clothing_item import (
     ImageCrop,
 )
 from app.services.event_store_service import EventStoreService
+from app.utils.clothing_item_image_storage import (
+    delete_clothing_item_image,
+    require_owned_image_reference,
+    validate_image_upload,
+)
 from app.ai.styling.image_processor import (
     hamming_distance,
     normalize_garment_images,
     save_image_variants,
 )
 from app.ai.styling.garment_vocab import (
+    UNCLASSIFIED_SLUG,
     category_slug_for,
     canonicalize_edit_tokens,
     display_name_en,
+    is_placeholder_item_name,
     pattern_detail_allowed,
     subtype_allowed,
 )
-from app.utils.clothing_item_image_storage import (
-    delete_clothing_item_image,
-    validate_image_upload,
-    require_owned_image_reference,
+from app.services.garment_analysis_queue import (
+    GarmentAnalysisQueue,
+    analysis_cancelled,
+    get_garment_analysis_queue,
 )
-from app.services.garment_analysis_queue import GarmentAnalysisQueue
 
 logger = logging.getLogger(__name__)
 
@@ -149,6 +156,7 @@ class ClothingItemService:
     def delete_item(self, user: User, item_id: UUID) -> None:
         """Delete a clothing item by appending ClothingDeleted."""
         self._require_event_store()
+        get_garment_analysis_queue().cancel(f"clothing-analysis:{item_id}")
         item = self._get_owned_item(user.id, item_id)
         image_path = item.image_path
         aggregate = self._load_or_bootstrap_aggregate(user.id, item_id)
@@ -212,6 +220,9 @@ class ClothingItemService:
         previous_image_path = item.image_path
 
         try:
+            pending_category_id = None
+            if images.vision_ready and is_placeholder_item_name(item.name):
+                pending_category_id = self._category_id_for_slug(user.id, UNCLASSIFIED_SLUG)
             self.update_item(
                 user,
                 item_id,
@@ -219,6 +230,7 @@ class ClothingItemService:
                     image_path=new_image_path,
                     image_crop=None,
                     **({"analysis_status": "queued"} if images.vision_ready else {}),
+                    **({"category_id": pending_category_id} if pending_category_id else {}),
                 ),
             )
         except Exception:
@@ -364,6 +376,9 @@ class ClothingItemService:
                 user_id, item, image_bytes=image_bytes, expect_vision=True,
                 expected_version=analysis_version,
             )
+        except (LLMCancelledError, ClothingItemNotFoundError):
+            logger.info("garment_analysis_job_stopped item_id=%s reason=deleted", item_id)
+            raise
         except Exception:
             logger.warning("garment_analysis_job_failed")
             self._mark_analysis_failed(
@@ -696,9 +711,13 @@ class ClothingItemService:
                 orig_bytes = load_item_image_bytes(orig, user_id=user.id)
         candidate = orig_bytes or image_bytes
         if candidate:
-            images = normalize_garment_images(candidate, filename=item.image_path)
+            images = normalize_garment_images(
+                candidate, filename=item.image_path, remove_background=False,
+            )
             if not images.vision_ready and orig_bytes and orig_bytes is not candidate:
-                images = normalize_garment_images(orig_bytes, filename="original")
+                images = normalize_garment_images(
+                    orig_bytes, filename="original", remove_background=False,
+                )
             if not images.vision_ready:
                 self._store_image_decode_failure(user, item, {}, images.detected_format)
                 return self.get_item(user, item_id)
@@ -815,8 +834,10 @@ class ClothingItemService:
                 item, image_bytes=image_bytes, timing=timing
             )
         except Exception as exc:
-            from pydantic import ValidationError
             from app.core.validation_diagnostics import model_validation_diagnostics
+            from pydantic import ValidationError
+            if isinstance(exc, (LLMCancelledError, ClothingItemNotFoundError)) or analysis_cancelled():
+                raise
             diagnostics = (model_validation_diagnostics(exc, GarmentFashionMetadata)
                            if isinstance(exc, ValidationError)
                            else {"category": "garment_analysis_failure", "failure_type": type(exc).__name__})
@@ -838,6 +859,8 @@ class ClothingItemService:
             )
             return self.get_item_by_user_id(user_id, item.id), version
 
+        if analysis_cancelled():
+            raise LLMCancelledError()
         used_vision = (metadata.analysis_model or "") not in {"legacy_fields", ""}
         scene = metadata.scene_type
         if scene in {"multiple_garments", "worn_outfit"}:
@@ -920,6 +943,9 @@ class ClothingItemService:
         slug = category_slug_for(bucket, subtype)
         if not slug:
             return None
+        return self._category_id_for_slug(user_id, slug)
+
+    def _category_id_for_slug(self, user_id: UUID, slug: str) -> UUID | None:
         for category in self._category_repository.list_accessible_by_user(user_id):
             if category.slug == slug:
                 return category.id

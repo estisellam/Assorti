@@ -133,6 +133,15 @@ class AdelleServiceConfig:
     max_output_tokens: int = 384
 
 
+
+def _taste_for_caption(wardrobe_context: object) -> dict[str, list[str] | str] | None:
+    """Short taste digest for captions. No ids, no raw chat."""
+    from app.ai.providers.personal_brain import taste_for_prompt
+
+    profile = getattr(wardrobe_context, "user_preference_profile", None)
+    return taste_for_prompt(profile)
+
+
 class AdelleService:
     """Orchestrates Adèle's end-to-end AI message pipeline."""
 
@@ -1504,6 +1513,7 @@ class AdelleService:
                     )
                 ),
                 locked_outfit_items=locked_outfit_items,
+                locked_outfit_taste=_taste_for_caption(wardrobe_context),
                 user_message=payload.content,
                 response_locale=infer_response_locale(payload),
             ),
@@ -4008,6 +4018,7 @@ class AdelleService:
                 validation_context.locked_outfit_items,
                 occasion=validation_context.locked_outfit_occasion,
                 locale=response_locale,
+                taste=validation_context.locked_outfit_taste,
             )
             fallback_raw = json.dumps(
                 {
@@ -4096,6 +4107,7 @@ class AdelleService:
                 validation_context.locked_outfit_items,
                 occasion=validation_context.locked_outfit_occasion,
                 locale=response_locale,
+                taste=validation_context.locked_outfit_taste,
             )
         else:
             fallback_message = build_grounded_fallback_caption(
@@ -4307,6 +4319,7 @@ class AdelleService:
                 payload.content,
                 items=list(wardrobe_context.wardrobe_items),
                 language=plan.response_language,
+                taste=_taste_for_caption(wardrobe_context),
             )
             source = "knowledge_answer"
         elif plan.answer_path == StyleAnswerPath.KNOWLEDGE:
@@ -4314,6 +4327,7 @@ class AdelleService:
                 payload.content,
                 plan,
                 previous_message=previous,
+                taste=_taste_for_caption(wardrobe_context),
             )
             source = "knowledge_answer"
         if grounded is None:
@@ -4873,6 +4887,7 @@ class AdelleService:
                 locked_outfit_items,
                 occasion=resolved_occasion,
                 locale=locale,
+                taste=_taste_for_caption(wardrobe_context),
             )
         else:
             from app.ai.persona.message_polisher import maybe_append_outfit_closing

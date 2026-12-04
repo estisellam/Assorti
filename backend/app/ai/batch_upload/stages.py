@@ -1,8 +1,9 @@
 """Stage implementations. Ollama detects; Pillow segments and removes the background.
 
 A cloud provider can replace any stage in phase 4 without changing the pipeline.
-rembg is used for the mask when it is installed; otherwise a flat-background mask is used,
-which is enough for clothes on a plain surface and for the synthetic tests.
+rembg supplies the mask when background removal is enabled and the model loads.
+Otherwise a flat-background mask is used, which is enough for clothes on a plain
+surface and for the synthetic tests.
 """
 
 from __future__ import annotations
@@ -172,6 +173,22 @@ class FlatBackgroundSegmenter:
                 distance = abs(red - background[0]) + abs(green - background[1]) + abs(blue - background[2])
                 mask_pixels[x, y] = 255 if distance > 60 else 0
         return mask
+
+
+class RembgSegmenter:
+    """Mask from local rembg, with the flat-colour mask as a fallback."""
+
+    def __init__(self, fallback: FlatBackgroundSegmenter | None = None) -> None:
+        self._fallback = fallback or FlatBackgroundSegmenter()
+
+    def segment(self, crop: Image.Image) -> Image.Image:
+        from app.ai.styling.background_removal import background_removal_enabled, cut_out
+
+        if background_removal_enabled():
+            outcome = cut_out(crop)
+            if outcome.image is not None:
+                return outcome.image.getchannel("A")
+        return self._fallback.segment(crop)
 
 
 class MaskBackgroundRemover:

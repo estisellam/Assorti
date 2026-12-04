@@ -114,7 +114,7 @@ describe("useStylist real backend streaming", () => {
     expect(result.current.activeConversation.messages.at(-1)?.outfit?.name).toBe("Brunch look");
   });
 
-  it("drops the empty placeholder and surfaces a friendly error when streaming fails with no tokens", async () => {
+  it("sends the vacation photo before the note when the connection fails", async () => {
     vi.mocked(getProfileSnapshot).mockResolvedValue(emptySnapshot);
     vi.mocked(listConversations).mockResolvedValue(emptyConversationList);
     vi.mocked(createConversation).mockResolvedValue(backendSummary);
@@ -130,8 +130,63 @@ describe("useStylist real backend streaming", () => {
       await result.current.sendMessage("Hi there");
     });
 
-    expect(result.current.error).toBe("Network down.");
-    expect(result.current.activeConversation.messages.some((message) => message.role === "assistant" && message.content === "")).toBe(false);
+    const assistants = result.current.activeConversation.messages.filter(
+      (message) => message.role === "assistant" && message.id !== "assistant-intro",
+    );
+    expect(result.current.error).toBeNull();
+    expect(assistants[0]?.imageSrc).toBe("/brand/adele-vacation.jpg");
+    expect(assistants[0]?.content).toBe("");
+    expect(assistants[1]?.content).toMatch(/gone on vacation/i);
+    expect(assistants[1]?.link?.label).toMatch(/employer/i);
+    expect(assistants.some((message) => message.role === "assistant" && message.content === "" && !message.imageSrc)).toBe(false);
+  });
+
+  it("keeps a plain error when the failure is not a connection problem", async () => {
+    vi.mocked(getProfileSnapshot).mockResolvedValue(emptySnapshot);
+    vi.mocked(listConversations).mockResolvedValue(emptyConversationList);
+    vi.mocked(createConversation).mockResolvedValue(backendSummary);
+    async function* failingStream(): AsyncGenerator<SseEvent, SendMessageResult | undefined> {
+      throw new Error("Adèle could not complete this reply.");
+    }
+    vi.mocked(streamMessage).mockReturnValue(failingStream());
+
+    const { result } = renderHook(() => useStylist());
+    await waitForWardrobeLoad(result);
+
+    await act(async () => {
+      await result.current.sendMessage("מה ללבוש למסיבה?");
+    });
+
+    expect(result.current.error).toBe("Adèle could not complete this reply.");
+    expect(result.current.activeConversation.messages.some((message) => message.imageSrc)).toBe(false);
+  });
+
+  it("writes the vacation note in Hebrew when the user wrote in Hebrew", async () => {
+    vi.mocked(getProfileSnapshot).mockResolvedValue(emptySnapshot);
+    vi.mocked(listConversations).mockResolvedValue(emptyConversationList);
+    vi.mocked(createConversation).mockResolvedValue(backendSummary);
+    async function* failingStream(): AsyncGenerator<SseEvent, SendMessageResult | undefined> {
+      throw new Error("Failed to fetch");
+    }
+    vi.mocked(streamMessage).mockReturnValue(failingStream());
+
+    const { result } = renderHook(() => useStylist());
+    await waitForWardrobeLoad(result);
+
+    await act(async () => {
+      await result.current.sendMessage("מה ללבוש למסיבה?");
+    });
+
+    const assistants = result.current.activeConversation.messages.filter(
+      (message) => message.role === "assistant" && message.id !== "assistant-intro",
+    );
+    expect(assistants[0]?.imageAlt).toMatch(/חופשה/);
+    expect(assistants[1]?.content).toMatch(/יצאתי לחופשה/);
+    expect(assistants[1]?.content).toMatch(/מעסיק/);
+    expect(assistants[0]?.imageSrc).toBe("/brand/adele-vacation.jpg");
+    expect(assistants.findIndex((message) => message.imageSrc)).toBeLessThan(
+      assistants.findIndex((message) => message.content.includes("יצאתי לחופשה")),
+    );
   });
 
   it("stops generation on demand: aborts locally and asks the server to cancel without showing an error", async () => {

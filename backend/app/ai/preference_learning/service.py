@@ -33,6 +33,47 @@ _PREFER_PATTERNS: tuple[re.Pattern[str], ...] = (
 _NO_HEELS_PATTERN = re.compile(r"\b(?:no|without|don'?t\s+wear)\s+heels?\b", re.I)
 _LOAFERS_PATTERN = re.compile(r"\b(?:prefer|like|wear)\s+loafers?\b", re.I)
 
+_HEBREW_NO_HEELS = re.compile(r"בלי\s+עקבים|לא\s+לובשת\s+עקבים|לא\s+לובש\s+עקבים")
+_HEBREW_POSITIVE = re.compile(r"הלוק\s+מושלם|אהבתי\s+את\s+הלוק|מושלם\s+לי")
+_HEBREW_DISLIKE = re.compile(r"לא\s+(?:אוהבת|אוהב|לובשת|לובש)\s+([^\s,.]+)")
+_HEBREW_PREFER = re.compile(r"(?<!לא )(?:מעדיפה|מעדיף|אוהבת|אוהב)\s+([^\s,.]+)")
+_HEBREW_COLORS = {
+    "שחור": "black",
+    "שחורה": "black",
+    "לבן": "white",
+    "לבנה": "white",
+    "נייבי": "navy",
+    "כחול": "blue",
+    "כחולה": "blue",
+    "אדום": "red",
+    "אדומה": "red",
+    "ורוד": "pink",
+    "ורודה": "pink",
+    "בז": "beige",
+    "חום": "brown",
+    "חומה": "brown",
+    "אפור": "gray",
+    "אפורה": "gray",
+    "ירוק": "green",
+    "ירוקה": "green",
+    "בורדו": "burgundy",
+    "קרם": "cream",
+}
+_HEBREW_SHOES = {
+    "מוקסינים": "loafers",
+    "מוקסין": "loafers",
+    "סניקרס": "sneakers",
+    "מגפיים": "boots",
+    "שטוחות": "flats",
+}
+
+
+def _hebrew_token(word: str, table: dict[str, str]) -> str | None:
+    """Map one Hebrew word to a canonical token. Unknown words are dropped."""
+    cleaned = word.strip(" \t\"'.,").lower()
+    return table.get(cleaned)
+
+
 _KNOWN_COLORS = frozenset(
     {
         "black",
@@ -472,6 +513,63 @@ class PreferenceLearningService:
                     weight=self.EXPLICIT_CONFIDENCE,
                     now=now,
                 )
+
+            if _HEBREW_NO_HEELS.search(text) or _HEBREW_POSITIVE.search(text):
+                if _HEBREW_NO_HEELS.search(text):
+                    self._upsert_signal(
+                        disliked_shoes,
+                        "heels",
+                        event_time=event_time,
+                        weight=self.EXPLICIT_CONFIDENCE,
+                        now=now,
+                    )
+                if _HEBREW_POSITIVE.search(text):
+                    for item_id in last_generated_ids:
+                        garment = garments_by_id.get(item_id)
+                        if garment is None:
+                            continue
+                        self._learn_from_garment(
+                            garment,
+                            event_time=event_time,
+                            weight=self.EXPLICIT_CONFIDENCE,
+                            now=now,
+                            favorite_colors=favorite_colors,
+                            favorite_shoes=favorite_shoes,
+                            favorite_accessories=favorite_accessories,
+                            favorite_silhouettes={},
+                            favorite_fabrics={},
+                            preferred_styles=preferred_styles,
+                        )
+            for pattern, sink, table in (
+                (_HEBREW_DISLIKE, disliked_colors, _HEBREW_COLORS),
+                (_HEBREW_PREFER, favorite_shoes, _HEBREW_SHOES),
+            ):
+                match = pattern.search(text)
+                if match is None:
+                    continue
+                token = _hebrew_token(match.group(1), table)
+                if token is None and sink is disliked_colors:
+                    token = _hebrew_token(match.group(1), _HEBREW_COLORS)
+                if token is None:
+                    continue
+                self._upsert_signal(
+                    sink,
+                    token,
+                    event_time=event_time,
+                    weight=self.EXPLICIT_CONFIDENCE,
+                    now=now,
+                )
+            prefer = _HEBREW_PREFER.search(text)
+            if prefer is not None:
+                color = _hebrew_token(prefer.group(1), _HEBREW_COLORS)
+                if color is not None:
+                    self._upsert_signal(
+                        favorite_colors,
+                        color,
+                        event_time=event_time,
+                        weight=self.EXPLICIT_CONFIDENCE,
+                        now=now,
+                    )
 
             if _LOAFERS_PATTERN.search(text):
                 self._upsert_signal(

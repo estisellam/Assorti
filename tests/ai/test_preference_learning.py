@@ -222,3 +222,34 @@ class TestUserPreferenceEvaluator:
             )
         )
         assert not any(signal.value == "black" for signal in profile.favorite_colors)
+
+
+def test_hebrew_preferences_are_stored_as_tokens_not_raw_text() -> None:
+    service = PreferenceLearningService()
+    profile = service.build_profile(
+        PreferenceLearningInput(
+            conversation_history=[
+                ConversationHistoryEntry(role="user", content="אני לא אוהבת אדום"),
+                ConversationHistoryEntry(role="user", content="אני מעדיפה מוקסינים"),
+                ConversationHistoryEntry(role="user", content="בלי עקבים"),
+                ConversationHistoryEntry(role="user", content="לא אוהבת ברוקולי"),
+            ]
+        )
+    )
+    assert "red" in profile.flatten_disliked_colors()
+    assert "red" not in profile.flatten_favorite_colors()
+    assert any(signal.value == "loafers" for signal in profile.favorite_shoe_categories)
+    assert any(signal.value == "heels" for signal in profile.disliked_shoe_categories)
+    assert "ברוקולי" not in profile.model_dump_json()
+
+
+def test_prompt_taste_keeps_colors_and_drops_garment_ids() -> None:
+    from app.ai.providers.personal_brain import taste_for_prompt
+
+    taste = taste_for_prompt(
+        UserPreferenceProfile(
+            favorite_colors=[_signal("navy")],
+            frequently_selected_garment_ids=[_signal(str(uuid4()))],
+        )
+    )
+    assert taste == {"colors": ["navy"]}

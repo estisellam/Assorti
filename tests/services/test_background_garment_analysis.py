@@ -233,6 +233,93 @@ def test_worker_concurrency_one_runs_jobs_sequentially() -> None:
     assert order == ["first-start", "first-end", "second-start"]
 
 
+def test_classification_is_not_cancelled_when_the_screen_request_is_cancelled() -> None:
+    from uuid import uuid4
+
+    from app.ai.cancellation import begin_request, current_cancellation, end_request
+
+    queue = GarmentAnalysisQueue(concurrency=1)
+    started = threading.Event()
+    seen: dict[str, object] = {}
+
+    def job(_queue_wait_ms: int) -> None:
+        seen["cancellation"] = current_cancellation()
+        started.set()
+
+    cancellation = begin_request(uuid4(), "leave-the-photo")
+    try:
+        assert queue.enqueue("garment", job) is True
+        assert started.wait(2)
+        assert seen["cancellation"] is None
+    finally:
+        end_request(cancellation)
+
+
+def test_deleted_garment_is_not_classified() -> None:
+    queue = GarmentAnalysisQueue(concurrency=1)
+    ran = threading.Event()
+    release = threading.Event()
+    started = threading.Event()
+
+    def blocker(_queue_wait_ms: int) -> None:
+        started.set()
+        assert release.wait(2)
+
+    def classify(_queue_wait_ms: int) -> None:
+        ran.set()
+
+    assert queue.enqueue("clothing-analysis:hold", blocker) is True
+    assert started.wait(2)
+    assert queue.enqueue("clothing-analysis:gone", classify) is True
+    assert queue.cancel("clothing-analysis:gone") is True
+    release.set()
+    queue._queue.join()  # noqa: SLF001 - wait until the cancelled job is dropped
+    assert not ran.is_set()
+
+
+def test_running_classification_stops_when_the_garment_is_deleted() -> None:
+    from app.services.garment_analysis_queue import analysis_cancelled, bind_analysis_cancel
+
+    queue = GarmentAnalysisQueue(concurrency=1)
+    started = threading.Event()
+    release = threading.Event()
+    seen: dict[str, bool] = {}
+
+    def job(_queue_wait_ms: int) -> None:
+        bind_analysis_cancel("clothing-analysis:live")
+        started.set()
+        assert release.wait(2)
+        seen["cancelled"] = analysis_cancelled()
+
+    assert queue.enqueue("clothing-analysis:live", job) is True
+    assert started.wait(2)
+    assert queue.cancel("clothing-analysis:live") is True
+    release.set()
+    queue._queue.join()  # noqa: SLF001 - wait until the running job observes the stop
+    assert seen["cancelled"] is True
+
+
+def test_deleting_the_garment_cancels_classification(primary_user, db_session, monkeypatch) -> None:
+    cancelled: list[str] = []
+
+    class RecordingQueue:
+        def cancel(self, key: str) -> bool:
+            cancelled.append(key)
+            return True
+
+    monkeypatch.setattr(
+        "app.services.clothing_item_service.get_garment_analysis_queue",
+        lambda: RecordingQueue(),
+    )
+    category = _category(db_session)
+    service = _service(db_session, FakeAnalyzer(), None)
+    item = _create_item(service, primary_user, category)
+
+    service.delete_item(primary_user, item.id)
+
+    assert cancelled == [f"clothing-analysis:{item.id}"]
+
+
 def test_background_queue_is_bounded() -> None:
     queue = GarmentAnalysisQueue(concurrency=1, max_queue_size=1)
     release_first = threading.Event()
@@ -506,3 +593,17 @@ def test_unexpected_worker_failure_marks_item_failed(tmp_path, monkeypatch) -> N
         assert updated.image_path
     finally:
         verify_db.close()
+
+
+def test_a_new_photo_waits_outside_tops_until_it_is_classified(primary_user, db_session) -> None:
+    tops = _category(db_session, name=f"Tops {uuid4()}", slug=f"tops-{uuid4()}")
+    pending = _category(db_session, name=f"Unclassified {uuid4()}", slug="unclassified")
+    service = _service(db_session, FakeAnalyzer(), CapturingQueue())
+    fresh = _create_item(service, primary_user, tops)
+    named = _create_item(service, primary_user, tops, "Silk blouse")
+
+    waiting = service.upload_image(primary_user, fresh.id, "dress.jpg", "image/jpeg", _jpeg_bytes())
+    kept = service.upload_image(primary_user, named.id, "blouse.jpg", "image/jpeg", _jpeg_bytes())
+
+    assert waiting.category_id == pending.id
+    assert kept.category_id == tops.id

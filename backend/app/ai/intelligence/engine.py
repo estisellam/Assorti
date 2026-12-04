@@ -248,6 +248,8 @@ class FashionIntelligenceEngine:
             editorial_impact=editorial_impact_score,
         )
 
+        from app.ai.providers.personal_brain import taste_for_prompt
+
         return StylistBrief(
             creativity_level=creativity.value,
             creativity_label=creativity.label,
@@ -276,6 +278,7 @@ class FashionIntelligenceEngine:
             warnings=warnings,
             explanation_goals=explanation_goals,
             missing_data=missing_data,
+            taste=taste_for_prompt(wardrobe_context.user_preference_profile),
         )
 
     def _resolve_creativity(

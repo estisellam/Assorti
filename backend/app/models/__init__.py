@@ -7,6 +7,7 @@ from app.models.calendar_event import CalendarEvent
 from app.models.category import Category
 from app.models.clothing_item import ClothingItem
 from app.models.event import Event
+from app.models.invite import Invite
 from app.models.outfit import Outfit
 from app.models.outfit_item import OutfitItem
 from app.models.recommendation_event import RecommendationEvent
@@ -20,6 +21,7 @@ __all__ = [
     "Category",
     "ClothingItem",
     "Event",
+    "Invite",
     "Outfit",
     "OutfitItem",
     "RecommendationEvent",

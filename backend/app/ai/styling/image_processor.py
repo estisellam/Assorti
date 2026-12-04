@@ -12,7 +12,9 @@ import time
 from dataclasses import dataclass
 from uuid import UUID
 
+from app.ai.styling.background_removal import cut_out
 from app.ai.styling.image_ingest import sniff_image_format, validate_image_bytes
+from app.config.settings import settings
 from app.utils.clothing_item_image_storage import (
     save_clothing_item_image,
 )
@@ -20,17 +22,23 @@ from app.utils.clothing_item_image_storage import (
 logger = logging.getLogger(__name__)
 
 MAX_ANALYSIS_EDGE = 1280
-MAX_VISION_EDGE = 768
+MAX_VISION_EDGE = 512
 MAX_DISPLAY_EDGE = 1600
 THUMB_EDGE = 400
 
 _HEIF_READY: bool | None = None
+_TILE_RATIO = 3 / 4
 
 
 class GarmentImageProcessor:
-    """Future background-removal hook. Default is identity."""
+    """Replace the display photo with a local rembg cut-out when that step is enabled."""
 
     def process_display(self, image):  # noqa: ANN001
+        outcome = cut_out(image, enabled=True)
+        if outcome.image is not None:
+            return outcome.image
+        if outcome.reason == "poor_mask":
+            return _center_crop_tile(image)
         return image
 
 
@@ -79,6 +87,37 @@ def _jpeg_bytes(image, *, quality: int) -> bytes:
     return buffer.getvalue()
 
 
+def _png_bytes(image) -> bytes:  # noqa: ANN001
+    buffer = io.BytesIO()
+    image.save(buffer, format="PNG")
+    return buffer.getvalue()
+
+
+def _center_crop_tile(image):  # noqa: ANN001
+    """Centre-crop to the wardrobe frame ratio when a cut-out cannot be trusted."""
+    width, height = image.size
+    if width < 2 or height < 2:
+        return image
+    current = width / height
+    if abs(current - _TILE_RATIO) < 0.02:
+        return image
+    if current > _TILE_RATIO:
+        new_width = max(1, int(round(height * _TILE_RATIO)))
+        left = max(0, (width - new_width) // 2)
+        return image.crop((left, 0, left + new_width, height))
+    new_height = max(1, int(round(width / _TILE_RATIO)))
+    top = max(0, (height - new_height) // 2)
+    return image.crop((0, top, width, top + new_height))
+
+
+def _composite_on_white(image):  # noqa: ANN001
+    from PIL import Image
+
+    background = Image.new("RGB", image.size, (255, 255, 255))
+    background.paste(image, mask=image.getchannel("A"))
+    return background
+
+
 def perceptual_hash(image) -> str:
     from PIL import Image
 
@@ -121,8 +160,9 @@ def normalize_garment_images(
     filename: str | None = None,
     content_type: str | None = None,
     timing: dict[str, object] | None = None,
+    remove_background: bool | None = None,
 ) -> NormalizedGarmentImages:
-    """Decode by magic bytes. Keep original bytes; emit JPEG derivatives when possible."""
+    """Decode by magic bytes. Keep the original. Store a transparent PNG when the background is removed."""
     started = time.perf_counter()
     sniffed = validate_image_bytes(content)
     detected = sniff_image_format(content) or "unknown"
@@ -161,12 +201,33 @@ def normalize_garment_images(
         )
 
     original_width, original_height = image.size
-    processor = GarmentImageProcessor()
-    display_image = processor.process_display(_resize(image, MAX_DISPLAY_EDGE))
-    thumb = _resize(display_image, THUMB_EDGE)
-    vision = _resize(display_image, MAX_VISION_EDGE)
+    display_rgb = _resize(image, MAX_DISPLAY_EDGE)
+    if remove_background is None:
+        remove = settings.remove_background
+    else:
+        remove = remove_background
+    removal_started = time.perf_counter()
+    if remove:
+        display_image = GarmentImageProcessor().process_display(display_rgb)
+    else:
+        display_image = display_rgb
+        logger.info("[garment-image] background_removal=disabled")
+    transparent = getattr(display_image, "mode", "") == "RGBA"
+    if transparent:
+        display_bytes = _png_bytes(display_image)
+        thumb_bytes = _png_bytes(_resize(display_image, THUMB_EDGE))
+        stored_type = "image/png"
+        stored_ext = ".png"
+        hash_image = _composite_on_white(display_image)
+    else:
+        display_bytes = _jpeg_bytes(display_image, quality=88)
+        thumb_bytes = _jpeg_bytes(_resize(display_image, THUMB_EDGE), quality=80)
+        stored_type = "image/jpeg"
+        stored_ext = ".jpg"
+        hash_image = display_image
+    vision = _resize(display_rgb, MAX_VISION_EDGE)
     vision_width, vision_height = vision.size
-    phash = perceptual_hash(display_image)
+    phash = perceptual_hash(hash_image)
     vision_jpeg = _jpeg_bytes(vision, quality=80)
     if timing is not None:
         timing["original_width"] = original_width
@@ -174,16 +235,19 @@ def normalize_garment_images(
         timing["vision_width"] = vision_width
         timing["vision_height"] = vision_height
         timing["vision_jpeg_bytes"] = len(vision_jpeg)
+        timing["background_removal_ms"] = int((time.perf_counter() - removal_started) * 1000)
+        timing["background_removed"] = transparent
         timing["preprocess_ms"] = int((time.perf_counter() - started) * 1000)
+    logger.info("[garment-image] display_format=%s", "PNG" if transparent else "JPEG")
     logger.info("[garment-image] vision_format=JPEG")
     logger.info("[garment-image] vision_ready=true")
     return NormalizedGarmentImages(
         original=content,
-        display=_jpeg_bytes(display_image, quality=88),
-        thumbnail=_jpeg_bytes(thumb, quality=80),
+        display=display_bytes,
+        thumbnail=thumb_bytes,
         vision=vision_jpeg,
-        content_type="image/jpeg",
-        extension=".jpg",
+        content_type=stored_type,
+        extension=stored_ext,
         original_extension=sniffed.extension,
         detected_format=detected,
         vision_ready=True,
@@ -193,7 +257,7 @@ def normalize_garment_images(
 
 
 def save_image_variants(user_id: UUID, stem: str, images: NormalizedGarmentImages) -> dict[str, str]:
-    """Write original (true encoding) plus JPEG display/thumb when decode succeeded."""
+    """Write the original plus a PNG cut-out, or JPEG derivatives when removal is skipped."""
     orig_ext = images.original_extension or ".bin"
     display_ext = images.extension if images.vision_ready else orig_ext
     mapping = {

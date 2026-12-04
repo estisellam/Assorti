@@ -58,6 +58,30 @@ failure (`garment_analysis_vision_truncated`, raising `VisionResponseTruncatedEr
 instead of a generic JSON parse error, so a future context/model change that reintroduces
 truncation is easy to spot in logs.
 
+## Faster vision, and delete stops the job
+
+**Problem:** Classification felt slow, and deleting a garment left the model call running.
+
+**Decision:** Vision requests send `think: false` so qwen3-vl does not spend the call on a hidden thinking trace. The photo sent to the model is resized to a longest edge of 512 (was 768). Deleting a clothing item cancels its queued or in-flight analysis and does not write a result onto the deleted item. `VISION_NUM_CTX` / `VISION_MAX_OUTPUT_TOKENS` stay at 4096 / 768 so the JSON is not truncated.
+
+## Adèle captions, fewer questions, taste on style answers
+
+**Problem:** Hebrew look captions were a fixed luxury template. Vague follow-ups still asked for "boldness" after the occasion was known. Style questions never saw the client's taste or confirmed wardrobe pieces.
+
+**Decision:** Captions are built from the locked pieces, the occasion, and one taste clause (a preferred colour in the look, or no heels). Llama is not asked to write Hebrew. Once an occasion is known — today, tonight, work, or an answer already given — Adèle builds the look. Style answers lead with this client's colours when they already pair. Confirmed wardrobe pieces are loaded for grounded wardrobe questions, and stay out of the LLM payload so ids are not sent.
+
+## Unclassified wardrobe category, and Adèle's taste stays private
+
+**Problem:** A photo that had not been classified yet was saved under Tops, because Tops is the first category. Adèle's fast replies also dropped the learned taste summary, and Hebrew statements such as "אני לא אוהבת אדום" were never stored.
+
+**Decision:** System category `unclassified` ("Unclassified", sort order 10) holds a new photo until classification assigns a real category. It is not the default for a named item, and it is hidden from the manual category picker. Adèle's chat context is sized to the prompt. Her brief gets a short `taste` object (colors, styles, shoes, formality) built from the client's own wardrobe and messages, with recent signals weighted more. Raw chat, garment ids, email, and unknown free-text words are not put in that object. Hebrew likes and dislikes are stored only as the same canonical tokens as English.
+
+## Classification is a hint; Adèle judges what fits now
+
+**Problem:** Season and occasion were stored as one exclusive label and then matched literally. A blazer tagged only "work" lost to a dinner request, and `all_season` never counted as a match. Empty seasons and formality stayed empty when the model skipped them.
+
+**Decision:** The vision prompt (v7) asks for every season and setting the cut can honestly enter, plus a formality number from the cut. When those fields come back empty, they are filled from visible weight and cut, and an existing value is never overwritten. At outfit time Adèle scores the piece against the request in front of her: formality within a step still fits (a work blazer can do dinner), and fabric weight overrides a wrong season label (linen tagged winter still wins a summer day over a wool coat tagged summer).
+
 ## Phase 2: style preferences persisted via a new `taste` key; `bio` added to `profile`
 
 **Problem:** Web's Personal Information, Change Password, and Style Preferences cards in

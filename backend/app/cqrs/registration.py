@@ -5,11 +5,14 @@ from __future__ import annotations
 from app.ai.services.adelle_service import AdelleService
 from app.ai.services.conversation_service import ConversationService
 from app.cqrs.commands.auth import (
+    AcceptTermsCommand,
     ChangePasswordCommand,
+    CreateInviteCommand,
     DeleteAccountCommand,
     DeleteAvatarCommand,
     LoginUserCommand,
     RegisterUserCommand,
+    RegisterWithInviteCommand,
     UpdateProfileCommand,
     UpdateStylePreferencesCommand,
     UploadAvatarCommand,
@@ -62,11 +65,14 @@ from app.cqrs.dispatchers.command_dispatcher import CommandDispatcher
 from app.cqrs.dispatchers.query_dispatcher import QueryDispatcher
 from app.cqrs.handlers.analytics_query_handler import GetDashboardAnalyticsQueryHandler
 from app.cqrs.handlers.auth_command_handler import (
+    AcceptTermsCommandHandler,
     ChangePasswordCommandHandler,
+    CreateInviteCommandHandler,
     DeleteAccountCommandHandler,
     DeleteAvatarCommandHandler,
     LoginUserCommandHandler,
     RegisterUserCommandHandler,
+    RegisterWithInviteCommandHandler,
     UpdateProfileCommandHandler,
     UpdateStylePreferencesCommandHandler,
     UploadAvatarCommandHandler,
@@ -179,6 +185,12 @@ def build_command_dispatcher(
 
     # Auth / profile
     dispatcher.register(RegisterUserCommand, RegisterUserCommandHandler(auth_service).handle)
+    dispatcher.register(CreateInviteCommand, CreateInviteCommandHandler(auth_service).handle)
+    dispatcher.register(
+        RegisterWithInviteCommand,
+        RegisterWithInviteCommandHandler(auth_service).handle,
+    )
+    dispatcher.register(AcceptTermsCommand, AcceptTermsCommandHandler(auth_service).handle)
     dispatcher.register(LoginUserCommand, LoginUserCommandHandler(auth_service).handle)
     dispatcher.register(
         ChangePasswordCommand,

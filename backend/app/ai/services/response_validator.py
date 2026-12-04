@@ -66,6 +66,7 @@ class ValidationContext:
     locked_outfit_confidence: float | None = None
     locked_outfit_reasoning_summary: str | None = None
     locked_outfit_items: tuple[dict[str, str], ...] = ()
+    locked_outfit_taste: dict[str, list[str] | str] | None = None
     user_message: str = ""
     response_locale: str | None = None
 

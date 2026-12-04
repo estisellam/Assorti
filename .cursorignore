@@ -1,0 +1,20 @@
+# Keep Cursor's context small and private (does not affect git)
+.env
+.env.*
+!.env.example
+database/
+uploads/
+*.db
+**/node_modules/
+**/dist/
+**/build/
+.pytest_cache/
+.ruff_cache/
+**/__pycache__/
+mobile/
+desktop/
+assets/
+PUBLICATION_REPORT.md
+docs/design/mockups/
+frontend/public/brand/*.jpg
+frontend/public/brand/*.png

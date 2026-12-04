@@ -64,6 +64,9 @@ class Settings(BaseSettings):
     database_connect_retry_delay_seconds: float = 4.0
 
     api_v1_prefix: str = "/api/v1"
+    # Origin of the web app, used when an owner generates an invite link.
+    public_web_url: str = "http://localhost:5173"
+    invite_ttl_days: int = 14
 
     backend_host: str = "127.0.0.1"
     backend_port: int = 8000
@@ -115,6 +118,9 @@ class Settings(BaseSettings):
     # Per-IP limits on login and chat. Tests disable this; it is on for every real deployment.
     rate_limit_enabled: bool = True
     allow_model_training_export: bool = False
+    # On-machine rembg cut-out stored as the wardrobe image. The original photo is kept.
+    remove_background: bool = True
+    remove_background_model: str = "u2netp"
 
     adelle_temperature: float = 0.35
     adelle_max_conversation_messages: int = 20

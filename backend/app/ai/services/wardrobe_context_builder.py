@@ -375,6 +375,17 @@ class WardrobeContextBuilder:
             )
 
         elif request.intent == AdelleIntent.STYLE_QUESTION:
+            context.wardrobe_items = self._map_items(
+                [
+                    item
+                    for item in self._clothing_item_repository.list_context_items_by_user(
+                        user_id,
+                        limit=options.max_relevant_items,
+                    )
+                    if item.analysis_status == "confirmed"
+                ],
+                locale=request.locale,
+            )
             context.style_knowledge = (
                 self._select_minimal_style_knowledge(request)
                 if options.include_style_knowledge

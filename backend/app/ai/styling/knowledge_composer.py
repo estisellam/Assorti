@@ -105,11 +105,25 @@ _SHOE_HE = {
 }
 
 
+
+def _prefer_taste_colors(
+    partners: tuple[str, ...],
+    taste: dict[str, list[str] | str] | None,
+) -> tuple[str, ...]:
+    """Lead with this client's preferred colors when they already pair."""
+    preferred = [str(color).lower() for color in (taste or {}).get("colors") or []]
+    if not preferred:
+        return partners
+    leading = [color for color in preferred if color in partners]
+    rest = [color for color in partners if color not in leading]
+    return tuple(leading + rest)
+
 def compose_grounded_style_answer(
     message: str,
     plan: StyleQuestionPlan,
     *,
     previous_message: str | None = None,
+    taste: dict[str, list[str] | str] | None = None,
 ) -> GroundedStyleAnswer | None:
     """Return a language-aware knowledge answer, or None if LLM reasoning is required."""
     hebrew = plan.response_language == "he"
@@ -118,7 +132,7 @@ def compose_grounded_style_answer(
     if qtype == StyleQuestionType.COLOR_KNOWLEDGE:
         color = _extract_color(message) or _extract_color(previous_message or "") or "red"
         evening = any(token in combined.lower() or token in combined for token in ("ערב", "evening", "cocktail", "party"))
-        partners = _PAIRINGS.get(color, _PAIRINGS["red"])
+        partners = _prefer_taste_colors(_PAIRINGS.get(color, _PAIRINGS["red"]), taste)
         listed = _list_colors(partners, hebrew=hebrew)
         color_label = _COLOR_HE.get(color, color) if hebrew else color
         if hebrew:
@@ -320,19 +334,26 @@ def compose_wardrobe_color_match(
     *,
     items: list[object],
     language: str,
+    taste: dict[str, list[str] | str] | None = None,
 ) -> GroundedStyleAnswer | None:
     """Name owned pieces that share or complement a requested color. No inventory dump."""
     color = _extract_color(message)
     if color is None:
         return None
-    partners = set(_PAIRINGS.get(color, ())) | {color}
+    partners = set(_prefer_taste_colors(_PAIRINGS.get(color, ()), taste)) | {color}
+    preferred = {str(entry).lower() for entry in (taste or {}).get("colors") or []}
     matches: list[str] = []
+    ranked: list[tuple[int, str]] = []
     for item in items:
         item_color = str(getattr(item, "color", "") or "").lower()
         name = str(getattr(item, "name", "") or "").strip()
         if item_color in partners or color in item_color:
-            if name and name not in matches:
-                matches.append(name)
+            if name:
+                ranked.append((0 if item_color in preferred else 1, name))
+    ranked.sort()
+    for _, name in ranked:
+        if name not in matches:
+            matches.append(name)
         if len(matches) >= 4:
             break
     hebrew = language == "he"

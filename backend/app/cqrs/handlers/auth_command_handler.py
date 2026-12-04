@@ -1,17 +1,20 @@
 """Authentication command handlers delegating to AuthService."""
 
 from app.cqrs.commands.auth import (
+    AcceptTermsCommand,
     ChangePasswordCommand,
+    CreateInviteCommand,
     DeleteAccountCommand,
     DeleteAvatarCommand,
     LoginUserCommand,
     RegisterUserCommand,
+    RegisterWithInviteCommand,
     UpdateProfileCommand,
     UpdateStylePreferencesCommand,
     UploadAvatarCommand,
 )
 from app.models.user import User
-from app.schemas.auth import TokenResponse, UserResponse
+from app.schemas.auth import InviteCreatedResponse, TokenResponse, UserResponse
 from app.services.auth_service import AuthService
 
 
@@ -24,6 +27,39 @@ class RegisterUserCommandHandler:
     def handle(self, command: RegisterUserCommand) -> User:
         """Register a new user."""
         return self._auth_service.register(command.payload)
+
+
+class CreateInviteCommandHandler:
+    """Handle CreateInviteCommand via the auth service."""
+
+    def __init__(self, auth_service: AuthService) -> None:
+        self._auth_service = auth_service
+
+    def handle(self, command: CreateInviteCommand) -> InviteCreatedResponse:
+        """Create an invite link for the authenticated user."""
+        return self._auth_service.create_invite(command.user.id)
+
+
+class RegisterWithInviteCommandHandler:
+    """Handle RegisterWithInviteCommand via the auth service."""
+
+    def __init__(self, auth_service: AuthService) -> None:
+        self._auth_service = auth_service
+
+    def handle(self, command: RegisterWithInviteCommand) -> User:
+        """Register a user from an invite token."""
+        return self._auth_service.register_with_invite(command.token, command.payload)
+
+
+class AcceptTermsCommandHandler:
+    """Handle AcceptTermsCommand via the auth service."""
+
+    def __init__(self, auth_service: AuthService) -> None:
+        self._auth_service = auth_service
+
+    def handle(self, command: AcceptTermsCommand) -> UserResponse:
+        """Record terms acceptance."""
+        return self._auth_service.accept_terms(command.user)
 
 
 class LoginUserCommandHandler:

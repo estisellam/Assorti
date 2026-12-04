@@ -2,6 +2,7 @@ import { http } from "./http";
 import type {
   ChangePasswordPayload,
   ImageTokenResponse,
+  InviteCreatedResponse,
   LoginRequest,
   RegisterRequest,
   StylePreferencesPayload,
@@ -22,6 +23,27 @@ export async function getImageToken(): Promise<ImageTokenResponse> {
 
 export async function register(payload: RegisterRequest): Promise<User> {
   const response = await http.post<User>("/auth/register", payload);
+  return response.data;
+}
+
+export async function createInvite(): Promise<InviteCreatedResponse> {
+  const response = await http.post<InviteCreatedResponse>("/auth/invites");
+  return response.data;
+}
+
+export async function registerWithInvite(
+  token: string,
+  payload: RegisterRequest,
+): Promise<User> {
+  const response = await http.post<User>(
+    `/auth/invites/${encodeURIComponent(token)}/register`,
+    payload,
+  );
+  return response.data;
+}
+
+export async function acceptTerms(): Promise<User> {
+  const response = await http.post<User>("/auth/me/consent");
   return response.data;
 }
 
