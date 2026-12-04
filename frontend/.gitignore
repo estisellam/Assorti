@@ -11,6 +11,9 @@ build/
 # Logs and local tooling
 *.log
 .vite/
+playwright-report/
+test-results/
+blob-report/
 .DS_Store
 .idea/
 .vscode/

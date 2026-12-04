@@ -8,6 +8,8 @@ Branch: `beta-launch`.
 Calendar is no longer a placeholder: a month view assigns one saved outfit to a day
 (`calendar_entries`) and the sidebar link is back. `docs/features/` had no calendar spec.
 
+Playwright covers register, upload, Adèle, language direction, and first-login consent (`npm run test:e2e`).
+
 ## Checklist
 
 - [x] Phase 0 — Setup: CLAUDE.md, docs/LAUNCH_PLAN.md, docs/LAUNCH_PROGRESS.md.
