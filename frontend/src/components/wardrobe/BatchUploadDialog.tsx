@@ -48,7 +48,7 @@ export function BatchUploadDialog({
   const titleId = useId();
   const [showTips, setShowTips] = useState(() => localStorage.getItem(TIPS_KEY) !== "1");
   const [hideTipsNextTime, setHideTipsNextTime] = useState(false);
-  const [status, setStatus] = useState("Choose a photo of several garments.");
+  const [status, setStatus] = useState(t("batch.choose"));
   const [busy, setBusy] = useState(false);
   const [drafts, setDrafts] = useState<DraftItem[] | null>(null);
   const [jobId, setJobId] = useState<string | null>(null);
@@ -65,7 +65,7 @@ export function BatchUploadDialog({
       setJobId(null);
       setBusy(false);
       setError(null);
-      setStatus("Choose a photo of several garments.");
+      setStatus(t("batch.choose"));
       setShowTips(localStorage.getItem(TIPS_KEY) !== "1");
       return;
     }
@@ -86,7 +86,7 @@ export function BatchUploadDialog({
       setJobId(saved.id);
       setShowTips(false);
       setBusy(true);
-      setStatus(saved.message || "Finding items…");
+      setStatus(saved.message || t("batch.finding"));
     }
 
     return subscribeBackgroundWork(() => {
@@ -103,7 +103,7 @@ export function BatchUploadDialog({
         return;
       }
       if (latest.status === "queued" || latest.status === "processing") {
-        setStatus(latest.message || "Finding items…");
+        setStatus(latest.message || t("batch.finding"));
       }
     });
   }, [isOpen]);
@@ -121,7 +121,7 @@ export function BatchUploadDialog({
     }
     setBusy(true);
     setError(null);
-    setStatus("Finding items…");
+    setStatus(t("batch.finding"));
     try {
       let job = await BatchUploadService.start(file);
       trackBatchJob(job);
@@ -130,7 +130,7 @@ export function BatchUploadDialog({
           return;
         }
         trackBatchJob(job);
-        setStatus(job.message || "Finding items…");
+        setStatus(job.message || t("batch.finding"));
         await delay(700);
         if (!openRef.current) {
           return;
@@ -200,9 +200,9 @@ export function BatchUploadDialog({
     <div className={styles.backdrop}>
       <section aria-labelledby={titleId} aria-modal="true" className={styles.dialog} role="dialog">
         <header className={styles.header}>
-          <h2 id={titleId}>Add several items</h2>
+          <h2 id={titleId}>{t("batch.title")}</h2>
           <button className={styles.secondary} onClick={onClose} type="button">
-            Close
+            {t("common.close")}
           </button>
         </header>
 
@@ -258,14 +258,14 @@ export function BatchUploadDialog({
                       }
                     />
                     <label>
-                      Name
+                      {t("batch.name")}
                       <input
                         onChange={(event) => updateDraft(item.id, { name: event.target.value })}
                         value={item.name}
                       />
                     </label>
                     <label>
-                      Category
+                      {t("common.category")}
                       <select
                         onChange={(event) => updateDraft(item.id, { categoryId: event.target.value })}
                         value={item.categoryId}
@@ -318,7 +318,7 @@ export function BatchUploadDialog({
                         onClick={() => updateDraft(item.id, { showOriginal: !item.showOriginal })}
                         type="button"
                       >
-                        {item.showOriginal ? "Show cleaned" : "Show original"}
+                        {item.showOriginal ? t("batch.cleaned") : t("batch.original")}
                       </button>
                       <button className={styles.secondary} onClick={() => setCroppingId(item.id)} type="button">
                         Adjust crop
@@ -328,7 +328,7 @@ export function BatchUploadDialog({
                         onClick={() => updateDraft(item.id, { removed: true })}
                         type="button"
                       >
-                        Remove
+                        {t("common.remove")}
                       </button>
                     </div>
                   </article>
@@ -336,7 +336,7 @@ export function BatchUploadDialog({
               )}
             </div>
             <button className={styles.primary} disabled={busy || visible.length === 0} onClick={() => void saveAll()} type="button">
-              Save all ({visible.length})
+              {t("batch.saveAll", { count: visible.length })}
             </button>
           </>
         ) : null}
@@ -357,9 +357,26 @@ export function BatchUploadDialog({
   );
 }
 
+function matchBatchCategory(item: BatchItem, categories: Category[]): Category | undefined {
+  const hint = (item.category_hint || "").toLowerCase().trim();
+  // A skirt is never a dress, even when the model's bucket hint says dress.
+  if (/skirt|חצאית/i.test(`${item.label} ${hint}`)) {
+    const skirts = categories.find((category) => category.slug === "skirts");
+    if (skirts) {
+      return skirts;
+    }
+  }
+  if (!hint) {
+    return undefined;
+  }
+  return (
+    categories.find((category) => category.slug === hint || category.name.toLowerCase() === hint) ??
+    categories.find((category) => category.name.toLowerCase().includes(hint))
+  );
+}
+
 function toDraft(item: BatchItem, categories: Category[]): DraftItem {
-  const hint = (item.category_hint || "").toLowerCase();
-  const match = categories.find((category) => category.name.toLowerCase().includes(hint) || category.slug === hint);
+  const match = matchBatchCategory(item, categories);
   return {
     id: item.id,
     name: item.label,

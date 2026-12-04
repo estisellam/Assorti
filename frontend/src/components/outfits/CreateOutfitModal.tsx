@@ -18,6 +18,7 @@ import {
 } from "./outfitOptions";
 import { OutfitPreview } from "./OutfitPreview";
 import styles from "./CreateOutfitModal.module.css";
+import { useTranslation } from "react-i18next";
 
 interface CreateOutfitModalProps {
   categories: Category[];
@@ -68,6 +69,7 @@ export function CreateOutfitModal({
   onClose,
   onSubmit,
 }: CreateOutfitModalProps) {
+  const { t } = useTranslation();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [nameError, setNameError] = useState("");
@@ -131,7 +133,7 @@ export function CreateOutfitModal({
     event.preventDefault();
 
     if (!form.name.trim()) {
-      setNameError("Name is required.");
+      setNameError(t("ui.nameRequired"));
       return;
     }
 
@@ -164,11 +166,11 @@ export function CreateOutfitModal({
           <div>
             <span className={styles.kicker}>{isEditing ? "Refine" : "Compose"}</span>
             <h2 id="outfit-modal-title">
-              {isEditing ? "Edit outfit" : "Create outfit"}
+              {isEditing ? t("ui.editOutfit") : t("ui.createOutfit")}
             </h2>
           </div>
           <button
-            aria-label="Close modal"
+            aria-label={t("ui.closeModal")}
             className={styles.closeButton}
             onClick={onClose}
             type="button"
@@ -196,7 +198,7 @@ export function CreateOutfitModal({
                 onChange={(event) => updateField("occasion", event.target.value)}
                 value={form.occasion}
               >
-                <option value="">Any occasion</option>
+                <option value="">{t("ui.anyOccasion")}</option>
                 {outfitOccasionOptions.map((occasion) => (
                   <option key={occasion} value={occasion}>
                     {occasion}
@@ -211,7 +213,7 @@ export function CreateOutfitModal({
                 onChange={(event) => updateField("season", event.target.value)}
                 value={form.season}
               >
-                <option value="">Any season</option>
+                <option value="">{t("ui.anySeason")}</option>
                 {outfitSeasonOptions.map((season) => (
                   <option key={season} value={season}>
                     {season}
@@ -260,7 +262,7 @@ export function CreateOutfitModal({
               Cancel
             </button>
             <button className={styles.primaryButton} disabled={isSaving} type="submit">
-              {isSaving ? "Saving" : isEditing ? "Save changes" : "Create outfit"}
+              {isSaving ? t("ui.saving") : isEditing ? t("ui.saveChanges") : t("ui.createOutfit")}
             </button>
           </div>
         </form>

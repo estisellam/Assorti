@@ -2,8 +2,10 @@ import { useState } from "react";
 
 import { useAuth } from "../../contexts/AuthContext";
 import styles from "./DeleteAccountCard.module.css";
+import { useTranslation } from "react-i18next";
 
 export function DeleteAccountCard() {
+  const { t } = useTranslation();
   const { deleteAccount, user } = useAuth();
   const [isConfirming, setIsConfirming] = useState(false);
   const [confirmationText, setConfirmationText] = useState("");
@@ -35,7 +37,7 @@ export function DeleteAccountCard() {
     try {
       await deleteAccount();
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : "Failed to delete account.");
+      setError(deleteError instanceof Error ? deleteError.message : t("ui.deleteFailed"));
       setIsDeleting(false);
     }
   }
@@ -61,7 +63,7 @@ export function DeleteAccountCard() {
         deletion.
       </p>
       <input
-        aria-label="Confirm account deletion by typing your email"
+        aria-label={t("ui.confirmDeletion")}
         className={styles.confirmInput}
         onChange={(event) => setConfirmationText(event.target.value)}
         value={confirmationText}
@@ -86,7 +88,7 @@ export function DeleteAccountCard() {
           }}
           type="button"
         >
-          {isDeleting ? "Deleting..." : "Permanently Delete"}
+          {isDeleting ? t("ui.deleting") : t("ui.permanentlyDelete")}
         </button>
       </div>
     </div>

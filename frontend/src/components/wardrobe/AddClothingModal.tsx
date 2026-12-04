@@ -281,24 +281,24 @@ export function AddClothingModal({
             onDragOver={(event) => event.preventDefault()}
             onDrop={handleDrop}
           >
-            <span className="srOnly">Upload clothing image</span>
+            <span className="srOnly">{t("ui.uploadImage")}</span>
             {visiblePreviewUrl ? (
-              <img alt="Clothing preview" className={styles.preview} onError={() => setPreviewError("This browser cannot preview this image format (often HEIC). You may still try uploading it, or choose a JPEG or PNG.")} src={visiblePreviewUrl} />
+              <img alt={t("ui.clothingPreview")} className={styles.preview} onError={() => setPreviewError(t("ui.heicPreviewError"))} src={visiblePreviewUrl} />
             ) : (
               <span className={styles.uploadPlaceholder}>
                 <ImagePlus aria-hidden="true" size={30} />
-                <span>Drag image here or browse</span>
+                <span>{t("ui.dragImage")}</span>
               </span>
             )}
             <input accept="image/*" onChange={handleFileChange} type="file" />
           </label>
 
           {droppedImageName ? (
-            <p className={styles.imageNote}>{droppedImageName} selected for preview</p>
+            <p className={styles.imageNote}>{t("ui.selectedForPreview", { name: droppedImageName })}</p>
           ) : null}
           {previewError ? <p className={styles.error} role="status">{previewError}</p> : null}
           {submitError ? <p className={styles.error} role="alert">{submitError}</p> : null}
-          {!isEditing && !selectedImageFile ? <p className={styles.imageNote}>Choose a photo to analyze, or add without a photo.</p> : null}
+          {!isEditing && !selectedImageFile ? <p className={styles.imageNote}>{t("ui.choosePhotoNote")}</p> : null}
 
           {(isEditing || manualMode) ? <>
           <div className={styles.twoColumn}>
@@ -410,8 +410,8 @@ export function AddClothingModal({
             {isEditing || manualMode ? <button className={styles.primaryButton} disabled={isSaving} type="submit">{isSaving ? t("common.saving") : isEditing ? t("addItem.saveChanges") : t("addItem.addItem")}</button> : null}
             {!isEditing && !manualMode && selectedImageFile ? <button className={styles.primaryButton} disabled={isSaving} type="submit">{isSaving ? t("addItem.preparing") : t("addItem.analyze")}</button> : null}
             {!isEditing && !manualMode ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => setManualMode(true)} type="button">{t("addItem.addWithout")}</button> : null}
-            {manualMode && !isEditing ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => setManualMode(false)} type="button">Analyze a photo instead</button> : null}
-            {isEditing && initialItem && onReanalyze ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => void onReanalyze(initialItem)} type="button">Reanalyze image</button> : null}
+            {manualMode && !isEditing ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => setManualMode(false)} type="button">{t("addItem.analyzeInstead")}</button> : null}
+            {isEditing && initialItem && onReanalyze ? <button className={styles.secondaryButton} disabled={isSaving} onClick={() => void onReanalyze(initialItem)} type="button">{t("addItem.reanalyze")}</button> : null}
           </div>
         </form>
       </section>

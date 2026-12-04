@@ -3,6 +3,7 @@ import { AlertTriangle, X } from "lucide-react";
 
 import type { Outfit } from "../../types/outfit";
 import styles from "./DeleteOutfitDialog.module.css";
+import { useTranslation } from "react-i18next";
 
 interface DeleteOutfitDialogProps {
   isDeleting: boolean;
@@ -17,6 +18,7 @@ export function DeleteOutfitDialog({
   onClose,
   onConfirm,
 }: DeleteOutfitDialogProps) {
+  const { t } = useTranslation();
   const confirmRef = useRef<HTMLButtonElement | null>(null);
 
   useEffect(() => {
@@ -55,7 +57,7 @@ export function DeleteOutfitDialog({
         role="dialog"
       >
         <button
-          aria-label="Close modal"
+          aria-label={t("ui.closeModal")}
           className={styles.closeButton}
           onClick={onClose}
           type="button"
@@ -65,7 +67,7 @@ export function DeleteOutfitDialog({
         <div className={styles.iconWrap}>
           <AlertTriangle aria-hidden="true" size={26} />
         </div>
-        <h2 id="delete-outfit-title">Delete this outfit?</h2>
+        <h2 id="delete-outfit-title">{t("ui.deleteOutfitTitle")}</h2>
         <p>{outfit.name} will be permanently removed from your styled looks.</p>
         <div className={styles.actions}>
           <button className={styles.secondaryButton} onClick={onClose} type="button">

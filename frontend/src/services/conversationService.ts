@@ -1,3 +1,4 @@
+import i18n from "../i18n";
 import type { AdelleStructuredResponse } from "../types/stylistResponse";
 import { getRequiredEnv } from "../utils/env";
 import { tokenStorage } from "../utils/token";
@@ -209,7 +210,11 @@ export async function* streamMessage(
         Accept: "text/event-stream",
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
-      body: JSON.stringify({ content, request_id: requestId, locale: "en" }),
+      body: JSON.stringify({
+        content,
+        request_id: requestId,
+        locale: i18n.language.toLowerCase().startsWith("he") ? "he" : "en",
+      }),
       signal,
     },
   );

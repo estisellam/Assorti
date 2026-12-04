@@ -3,6 +3,7 @@ import { useState, type FormEvent } from "react";
 import { ChangePasswordCard } from "./ChangePasswordCard";
 import { DeleteAccountCard } from "./DeleteAccountCard";
 import styles from "./AccountSettings.module.css";
+import { useTranslation } from "react-i18next";
 
 interface AccountSettingsProps {
   email: string;
@@ -12,6 +13,7 @@ interface AccountSettingsProps {
 type OpenSection = "email" | "password" | "delete" | null;
 
 export function AccountSettings({ email, onSaveEmail }: AccountSettingsProps) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState<OpenSection>(null);
   const [emailDraft, setEmailDraft] = useState(email);
   const [emailError, setEmailError] = useState("");
@@ -27,7 +29,7 @@ export function AccountSettings({ email, onSaveEmail }: AccountSettingsProps) {
     event.preventDefault();
 
     if (!emailDraft.includes("@")) {
-      setEmailError("Enter a valid email address.");
+      setEmailError(t("ui.invalidEmail"));
       return;
     }
 
@@ -37,7 +39,7 @@ export function AccountSettings({ email, onSaveEmail }: AccountSettingsProps) {
       await onSaveEmail(emailDraft.trim());
       setOpen(null);
     } catch (saveError) {
-      setEmailError(saveError instanceof Error ? saveError.message : "Failed to change email.");
+      setEmailError(saveError instanceof Error ? saveError.message : t("ui.emailChangeFailed"));
     } finally {
       setIsSaving(false);
     }
@@ -57,7 +59,7 @@ export function AccountSettings({ email, onSaveEmail }: AccountSettingsProps) {
       {open === "email" ? (
         <form className={styles.inlineForm} onSubmit={(event) => void handleEmailSubmit(event)}>
           <label>
-            <span className="srOnly">New email</span>
+            <span className="srOnly">{t("ui.newEmail")}</span>
             <input
               onChange={(event) => setEmailDraft(event.target.value)}
               type="email"
@@ -74,7 +76,7 @@ export function AccountSettings({ email, onSaveEmail }: AccountSettingsProps) {
       <div className={styles.row}>
         <div>
           <span className={styles.label}>Password</span>
-          <p className={styles.value}>Keep your account secure</p>
+          <p className={styles.value}>{t("ui.keepAccountSecure")}</p>
         </div>
         <button className={styles.link} onClick={() => toggle("password")} type="button">
           {open === "password" ? "Cancel" : "Change"}
@@ -88,8 +90,8 @@ export function AccountSettings({ email, onSaveEmail }: AccountSettingsProps) {
 
       <div className={styles.row}>
         <div>
-          <span className={styles.label}>Delete account</span>
-          <p className={styles.value}>Removes your wardrobe, looks and chats for good</p>
+          <span className={styles.label}>{t("ui.deleteAccount")}</span>
+          <p className={styles.value}>{t("ui.deleteAccountBody")}</p>
         </div>
         <button className={styles.linkDanger} onClick={() => toggle("delete")} type="button">
           {open === "delete" ? "Cancel" : "Delete…"}

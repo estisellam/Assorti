@@ -1,6 +1,7 @@
 import type { ClothingItem } from "../../types/clothingItem";
 import { swatchForColor } from "../../utils/colorSwatches";
 import styles from "./WardrobeColorPalette.module.css";
+import { useTranslation } from "react-i18next";
 
 interface WardrobeColorPaletteProps {
   clothingItems: ClothingItem[];
@@ -36,6 +37,7 @@ function computeColorShares(items: ClothingItem[]): ColorShare[] {
 }
 
 export function WardrobeColorPalette({ clothingItems, onSelectColor }: WardrobeColorPaletteProps) {
+  const { t } = useTranslation();
   const shares = computeColorShares(clothingItems);
 
   if (shares.length === 0) {
@@ -43,10 +45,10 @@ export function WardrobeColorPalette({ clothingItems, onSelectColor }: WardrobeC
   }
 
   return (
-    <section aria-label="Your colours">
+    <section aria-label={t("ui.yourColours")}>
       <div className={styles.headingRow}>
-        <h2>Your colours</h2>
-        <p className={styles.hint}>Share of your wardrobe by colour</p>
+        <h2>{t("ui.yourColours")}</h2>
+        <p className={styles.hint}>{t("ui.colourShare")}</p>
       </div>
 
       <div

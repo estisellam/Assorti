@@ -2,6 +2,7 @@ import type { OutfitsFiltersState } from "../../hooks/useOutfitsData";
 import type { OutfitSort } from "../../types/outfit";
 import { outfitOccasionOptions, outfitSeasonOptions } from "./outfitOptions";
 import styles from "./OutfitsFilters.module.css";
+import { useTranslation } from "react-i18next";
 
 interface OutfitsFiltersProps {
   filters: OutfitsFiltersState;
@@ -16,19 +17,20 @@ export function OutfitsFilters({
   onChange,
   onClear,
 }: OutfitsFiltersProps) {
+  const { t } = useTranslation();
   if (!isOpen) {
     return null;
   }
 
   return (
-    <section className={styles.panel} aria-label="Outfit filters">
+    <section className={styles.panel} aria-label={t("ui.outfitFilters")}>
       <label className={styles.field}>
         <span>Season</span>
         <select
           onChange={(event) => onChange({ ...filters, season: event.target.value })}
           value={filters.season}
         >
-          <option value="">All seasons</option>
+          <option value="">{t("ui.allSeasons")}</option>
           {outfitSeasonOptions.map((season) => (
             <option key={season} value={season}>
               {season}
@@ -45,7 +47,7 @@ export function OutfitsFilters({
           }
           value={filters.occasion}
         >
-          <option value="">All occasions</option>
+          <option value="">{t("ui.allOccasions")}</option>
           {outfitOccasionOptions.map((occasion) => (
             <option key={occasion} value={occasion}>
               {occasion}
@@ -55,7 +57,7 @@ export function OutfitsFilters({
       </label>
 
       <label className={styles.field}>
-        <span>Sort by</span>
+        <span>{t("ui.sortBy")}</span>
         <select
           onChange={(event) =>
             onChange({ ...filters, sort: event.target.value as OutfitSort })
@@ -76,7 +78,7 @@ export function OutfitsFilters({
           }
           type="checkbox"
         />
-        <span>Favorites only</span>
+        <span>{t("ui.favoritesOnly")}</span>
       </label>
 
       <button className={styles.clearButton} onClick={onClear} type="button">

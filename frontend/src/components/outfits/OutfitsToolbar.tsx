@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 
 import styles from "./OutfitsToolbar.module.css";
+import { useTranslation } from "react-i18next";
 
 interface OutfitsToolbarProps {
   count: number;
@@ -17,6 +18,7 @@ export function OutfitsToolbar({
   onToggleFilters,
   searchValue,
 }: OutfitsToolbarProps) {
+  const { t } = useTranslation();
   return (
     <header className={styles.toolbar}>
       <div className={styles.titleGroup}>
@@ -28,12 +30,12 @@ export function OutfitsToolbar({
 
       <div className={styles.controls}>
         <label className={styles.search}>
-          <span className="srOnly">Search outfits</span>
+          <span className="srOnly">{t("ui.searchOutfits")}</span>
           <Search aria-hidden="true" size={16} />
           <input
             className={styles.searchInput}
             onChange={(event) => onSearchChange(event.target.value)}
-            placeholder="Search looks, moods..."
+            placeholder={t("ui.searchLooks")}
             type="search"
             value={searchValue}
           />

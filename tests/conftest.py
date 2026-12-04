@@ -13,6 +13,9 @@ os.environ.setdefault("REMOVE_BACKGROUND", "false")
 os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
 # Existing tests create accounts directly; invite-only signup is tested separately.
 os.environ.setdefault("OPEN_REGISTRATION", "true")
+# Keep test runs out of the local development database.
+import tempfile  # noqa: E402
+os.environ["DATABASE_URL"] = f"sqlite:///{tempfile.mkdtemp()}/test.db"
 
 from app.core.security import hash_password  # noqa: E402
 from app.database.database import Base  # noqa: E402

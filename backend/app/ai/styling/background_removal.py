@@ -24,6 +24,9 @@ logger = logging.getLogger(__name__)
 
 _MIN_OPAQUE_FRACTION = 0.015
 _MAX_OPAQUE_FRACTION = 0.97
+# A cloth mask covering less than this share of the photo is usually a partial
+# cut (a sleeve or a hem), so the general model gets a turn.
+_MIN_CLOTH_OPAQUE_FRACTION = 0.12
 # A heel-sized hole means the cloth model latched onto the wrong region.
 _MAX_HOLE_OF_FOREGROUND = 0.04
 _CLOTH_MODEL = "u2net_cloth_seg"
@@ -223,7 +226,7 @@ def _combine_cloth_masks(
 
 def _cloth_mask_is_usable(mask: Image.Image) -> bool:
     coverage = _mask_coverage(mask)
-    if not _MIN_OPAQUE_FRACTION <= coverage <= _MAX_OPAQUE_FRACTION:
+    if not _MIN_CLOTH_OPAQUE_FRACTION <= coverage <= _MAX_OPAQUE_FRACTION:
         logger.info(
             "[garment-image] cloth_mask=rejected opaque_fraction=%.3f",
             coverage,

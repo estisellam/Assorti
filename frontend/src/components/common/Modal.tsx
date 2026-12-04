@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
 
 import styles from "./Modal.module.css";
+import { useTranslation } from "react-i18next";
 
 interface ModalProps {
   isOpen: boolean;
@@ -14,6 +15,7 @@ interface ModalProps {
 }
 
 export function Modal({ isOpen, onClose, title, description, icon, children, footer }: ModalProps) {
+  const { t } = useTranslation();
   const titleId = useId();
   const panelRef = useRef<HTMLDivElement | null>(null);
 
@@ -54,7 +56,7 @@ export function Modal({ isOpen, onClose, title, description, icon, children, foo
         role="dialog"
         tabIndex={-1}
       >
-        <button aria-label="Close modal" className={styles.closeButton} onClick={onClose} type="button">
+        <button aria-label={t("ui.closeModal")} className={styles.closeButton} onClick={onClose} type="button">
           <X aria-hidden="true" size={18} />
         </button>
 

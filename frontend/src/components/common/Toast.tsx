@@ -1,6 +1,7 @@
 import { CheckCircle2, X, XCircle } from "lucide-react";
 
 import styles from "./Toast.module.css";
+import { useTranslation } from "react-i18next";
 
 export type ToastVariant = "success" | "error";
 
@@ -11,6 +12,7 @@ interface ToastProps {
 }
 
 export function Toast({ message, variant, onDismiss }: ToastProps) {
+  const { t } = useTranslation();
   const classes = [styles.toast, styles[variant]].join(" ");
 
   return (
@@ -21,7 +23,7 @@ export function Toast({ message, variant, onDismiss }: ToastProps) {
         <XCircle aria-hidden="true" size={18} />
       )}
       <span>{message}</span>
-      <button aria-label="Dismiss notification" className={styles.dismiss} onClick={onDismiss} type="button">
+      <button aria-label={t("ui.dismissNotification")} className={styles.dismiss} onClick={onDismiss} type="button">
         <X aria-hidden="true" size={14} />
       </button>
     </div>

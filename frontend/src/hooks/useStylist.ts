@@ -21,6 +21,7 @@ import {
   vacationNoteMessage,
   vacationPhotoMessage,
 } from "../components/stylist/vacationNotice";
+import i18n from "../i18n";
 import { getApiErrorMessage } from "../services/http";
 import { getProfileSnapshot } from "../services/profileService";
 import type { Category } from "../types/category";
@@ -52,21 +53,22 @@ interface UseStylistState {
   stopGenerating: () => void;
 }
 
-const assistantIntro: StylistMessage = {
-  id: "assistant-intro",
-  content:
-    "Tell me where you are going, how you want to feel, and any pieces you want to wear. I will shape the look around your wardrobe.",
-  createdAt: new Date().toISOString(),
-  role: "assistant",
-};
+function createAssistantIntro(): StylistMessage {
+  return {
+    id: "assistant-intro",
+    content: i18n.t("stylist.intro"),
+    createdAt: new Date().toISOString(),
+    role: "assistant",
+  };
+}
 
-function createLocalConversation(title = "New styling session"): StylistConversation {
+function createLocalConversation(title = i18n.t("stylist.newSession")): StylistConversation {
   const now = new Date().toISOString();
 
   return {
     id: `conversation-${Date.now()}-${Math.random().toString(16).slice(2)}`,
     backendId: null,
-    messages: [assistantIntro],
+    messages: [createAssistantIntro()],
     title,
     updatedAt: now,
     messagesLoaded: true,

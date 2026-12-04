@@ -5,6 +5,7 @@ import { resolveMediaUrl } from "../../utils/imageUrl";
 import { CroppedGarmentImage } from "../common/CroppedGarmentImage";
 import { getPreviewSlot, previewSlots } from "./outfitOptions";
 import styles from "./OutfitPreview.module.css";
+import { useTranslation } from "react-i18next";
 
 interface OutfitPreviewProps {
   selectedItems: ClothingItem[];
@@ -12,10 +13,11 @@ interface OutfitPreviewProps {
 }
 
 export function OutfitPreview({ selectedItems, onRemove }: OutfitPreviewProps) {
+  const { t } = useTranslation();
   return (
-    <section className={styles.preview} aria-label="Outfit preview">
+    <section className={styles.preview} aria-label={t("ui.outfitPreview")}>
       <div className={styles.header}>
-        <span>Live preview</span>
+        <span>{t("ui.livePreview")}</span>
         <strong>{selectedItems.length} pieces</strong>
       </div>
 
@@ -59,7 +61,7 @@ export function OutfitPreview({ selectedItems, onRemove }: OutfitPreviewProps) {
                   })}
                 </div>
               ) : (
-                <div className={styles.placeholder}>Awaiting piece</div>
+                <div className={styles.placeholder}>{t("ui.awaitingPiece")}</div>
               )}
             </div>
           );

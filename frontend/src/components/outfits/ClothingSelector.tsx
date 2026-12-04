@@ -6,6 +6,7 @@ import type { ClothingItem } from "../../types/clothingItem";
 import { resolveMediaUrl } from "../../utils/imageUrl";
 import { CroppedGarmentImage } from "../common/CroppedGarmentImage";
 import styles from "./ClothingSelector.module.css";
+import { useTranslation } from "react-i18next";
 
 interface ClothingSelectorProps {
   categories: Category[];
@@ -20,6 +21,7 @@ export function ClothingSelector({
   selectedIds,
   onToggle,
 }: ClothingSelectorProps) {
+  const { t } = useTranslation();
   const [searchTerm, setSearchTerm] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [season, setSeason] = useState("");
@@ -47,31 +49,31 @@ export function ClothingSelector({
   );
 
   return (
-    <section className={styles.selector} aria-label="Choose clothing items">
+    <section className={styles.selector} aria-label={t("ui.chooseClothing")}>
       <div className={styles.header}>
         <div>
-          <span>Clothing selector</span>
-          <h3>Choose pieces</h3>
+          <span>{t("ui.clothingSelector")}</span>
+          <h3>{t("ui.choosePieces")}</h3>
         </div>
         <strong>{selectedIds.length} selected</strong>
       </div>
 
       <div className={styles.controls}>
         <label className={styles.search}>
-          <span className="srOnly">Search clothing</span>
+          <span className="srOnly">{t("ui.searchClothing")}</span>
           <Search aria-hidden="true" size={18} />
           <input
             onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search clothing"
+            placeholder={t("ui.searchClothing")}
             type="search"
             value={searchTerm}
           />
         </label>
 
         <label className={styles.selectWrap}>
-          <span className="srOnly">Filter clothing by category</span>
+          <span className="srOnly">{t("ui.filterByCategory")}</span>
           <select onChange={(event) => setCategoryId(event.target.value)} value={categoryId}>
-            <option value="">All categories</option>
+            <option value="">{t("ui.allCategories")}</option>
             {categories.map((category) => (
               <option key={category.id} value={category.id}>
                 {category.name}
@@ -81,9 +83,9 @@ export function ClothingSelector({
         </label>
 
         <label className={styles.selectWrap}>
-          <span className="srOnly">Filter clothing by season</span>
+          <span className="srOnly">{t("ui.filterBySeason")}</span>
           <select onChange={(event) => setSeason(event.target.value)} value={season}>
-            <option value="">All seasons</option>
+            <option value="">{t("ui.allSeasons")}</option>
             {seasons.map((seasonOption) => (
               <option key={seasonOption} value={seasonOption}>
                 {seasonOption}

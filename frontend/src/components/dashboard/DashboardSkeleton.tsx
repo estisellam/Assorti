@@ -1,9 +1,11 @@
 import { Skeleton } from "../common/Skeleton";
 import styles from "./DashboardSkeleton.module.css";
+import { useTranslation } from "react-i18next";
 
 export function DashboardSkeleton() {
+  const { t } = useTranslation();
   return (
-    <div className={styles.page} aria-label="Loading dashboard">
+    <div className={styles.page} aria-label={t("ui.loadingDashboard")}>
       <Skeleton className={styles.header} />
       <div className={styles.topGrid}>
         <Skeleton className={styles.look} />

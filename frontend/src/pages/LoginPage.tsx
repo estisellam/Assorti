@@ -6,6 +6,7 @@ import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { Button } from "../components/common/Button";
 import { Card } from "../components/common/Card";
 import { Input } from "../components/common/Input";
+import { LanguageToggle } from "../components/common/LanguageToggle";
 import { Logo } from "../components/common/Logo";
 import { useAuth } from "../contexts/AuthContext";
 import { routes } from "../routes/paths";
@@ -54,7 +55,12 @@ export function LoginPage() {
       await login({ email, password });
       navigate(redirectTo, { replace: true });
     } catch (loginError) {
-      setError(loginError instanceof Error ? loginError.message : t("auth.unableSignIn"));
+      const message = loginError instanceof Error ? loginError.message : "";
+      setError(
+        /invalid email or password/i.test(message)
+          ? t("auth.invalidCredentials")
+          : message || t("auth.unableSignIn"),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -63,6 +69,7 @@ export function LoginPage() {
   return (
     <main className={styles.page}>
       <Card className={styles.panel}>
+        <LanguageToggle />
         <Logo className={styles.brand} />
         <h1 className={styles.title}>{t("auth.welcome")}</h1>
         <p className={styles.subtitle}>{t("auth.signInSubtitle")}</p>

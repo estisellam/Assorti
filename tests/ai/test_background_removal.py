@@ -96,6 +96,31 @@ def test_cut_out_falls_back_when_the_cloth_mask_has_a_hole(monkeypatch) -> None:
     assert outcome.image.getpixel((5, 5))[3] == 0
 
 
+def test_cut_out_falls_back_when_the_cloth_mask_is_only_a_partial_cut(monkeypatch) -> None:
+    monkeypatch.setattr(settings, "remove_background", True)
+    monkeypatch.setattr(removal, "_session", object())
+    monkeypatch.setattr(removal, "_session_failed", False)
+
+    class _Cloth:
+        def predict(self, image: Image.Image) -> list[Image.Image]:
+            mask = Image.new("L", image.size, 0)
+            for y in range(10, 14):
+                for x in range(10, 20):
+                    mask.putpixel((x, y), 255)
+            return [mask]
+
+    monkeypatch.setattr(removal, "_get_cloth_session", lambda: _Cloth())
+    fake = ModuleType("rembg")
+    fake.remove = lambda data, session=None, **kwargs: _opaque_center(data)  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "rembg", fake)
+
+    outcome = removal.cut_out(Image.new("RGB", (40, 40), "white"), enabled=True)
+
+    assert outcome.reason == "removed"
+    assert outcome.image is not None
+    assert outcome.image.getpixel((20, 20))[3] == 255
+
+
 def test_cut_out_rejects_an_empty_mask(monkeypatch) -> None:
     monkeypatch.setattr(settings, "remove_background", True)
     monkeypatch.setattr(removal, "_session", object())

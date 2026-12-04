@@ -3,8 +3,10 @@ import { useState } from "react";
 import { Button } from "../common/Button";
 import { useAuth } from "../../contexts/AuthContext";
 import styles from "./InviteLinkCard.module.css";
+import { useTranslation } from "react-i18next";
 
 export function InviteLinkCard() {
+  const { t } = useTranslation();
   const { createInvite } = useAuth();
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
@@ -19,7 +21,7 @@ export function InviteLinkCard() {
       setInviteUrl(created.invite_url);
       setExpiresAt(created.expires_at);
     } catch (createError) {
-      setError(createError instanceof Error ? createError.message : "Unable to create an invite link.");
+      setError(createError instanceof Error ? createError.message : t("ui.inviteFailed"));
     } finally {
       setIsCreating(false);
     }
@@ -47,12 +49,12 @@ export function InviteLinkCard() {
       {inviteUrl ? (
         <label className={styles.linkField}>
           Invite link
-          <input aria-label="Invite link" readOnly value={inviteUrl} />
+          <input aria-label={t("ui.inviteLink")} readOnly value={inviteUrl} />
           {expiresLabel ? <span className={styles.expires}>Expires {expiresLabel}.</span> : null}
         </label>
       ) : null}
       <Button disabled={isCreating} onClick={() => void handleCreate()} type="button">
-        {isCreating ? "Creating link" : "Create invite link"}
+        {isCreating ? t("ui.creatingLink") : t("ui.createInviteLink")}
       </Button>
     </div>
   );

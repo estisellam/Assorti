@@ -6,12 +6,14 @@ import { resolveMediaUrl } from "../../utils/imageUrl";
 import { GarmentFrame } from "../common/GarmentFrame";
 import { routes } from "../../routes/paths";
 import styles from "./RecentlyAdded.module.css";
+import { useTranslation } from "react-i18next";
 
 interface RecentlyAddedProps {
   items: ClothingItem[];
 }
 
 export function RecentlyAdded({ items }: RecentlyAddedProps) {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   if (items.length === 0) {
@@ -23,9 +25,9 @@ export function RecentlyAdded({ items }: RecentlyAddedProps) {
     .slice(0, 4);
 
   return (
-    <section aria-label="Recently added">
+    <section aria-label={t("ui.recentlyAdded")}>
       <div className={styles.headingRow}>
-        <h2>Recently added</h2>
+        <h2>{t("ui.recentlyAdded")}</h2>
         <button onClick={() => navigate(routes.wardrobe)} type="button">
           View wardrobe
           <ArrowRight aria-hidden="true" size={16} />
