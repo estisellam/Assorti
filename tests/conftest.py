@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session, sessionmaker
 os.environ.setdefault("REMOVE_BACKGROUND", "false")
 # Many tests log in from the same test client IP; the limiter is tested on its own.
 os.environ.setdefault("RATE_LIMIT_ENABLED", "false")
+# Existing tests create accounts directly; invite-only signup is tested separately.
+os.environ.setdefault("OPEN_REGISTRATION", "true")
 
 from app.core.security import hash_password  # noqa: E402
 from app.database.database import Base  # noqa: E402
