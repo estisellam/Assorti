@@ -115,6 +115,8 @@ class Settings(BaseSettings):
     remote_fashion_url: str = ""
     remote_ai_api_key: str = ""
     allow_public_uploads: bool = False
+    # Open self-service signup. Off for beta: accounts are created only through invite links.
+    open_registration: bool = False
     # Per-IP limits on login and chat. Tests disable this; it is on for every real deployment.
     rate_limit_enabled: bool = True
     allow_model_training_export: bool = False

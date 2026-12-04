@@ -6,7 +6,7 @@ response schemas. Business logic remains in the service layer.
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, File, UploadFile, status
+from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
 
 from app.config.settings import settings
 from app.core.dependencies import CurrentUser, get_command_dispatcher, get_query_dispatcher
@@ -53,6 +53,11 @@ def register_user(
     command_dispatcher: Annotated[CommandDispatcher, Depends(get_command_dispatcher)],
 ) -> UserResponse:
     """Create a new user account."""
+    if not settings.open_registration:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Sign-up is by invite only.",
+        )
     user = command_dispatcher.execute(RegisterUserCommand(payload=payload))
     return UserResponse.model_validate(user)
 
