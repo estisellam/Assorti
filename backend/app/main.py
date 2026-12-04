@@ -12,6 +12,7 @@ from sqlalchemy.exc import DBAPIError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.ai.routers.conversations import router as conversations_router
+from app.api.calendar_entries import router as calendar_entries_router
 from app.api.calendar_events import router as calendar_events_router
 from app.api.auth import router as auth_router
 from app.api.categories import router as categories_router
@@ -87,6 +88,7 @@ app.include_router(clothing_items_router, prefix=settings.api_v1_prefix)
 app.include_router(outfits_router, prefix=settings.api_v1_prefix)
 app.include_router(recommendations_router, prefix=settings.api_v1_prefix)
 app.include_router(wardrobe_analytics_router, prefix=settings.api_v1_prefix)
+app.include_router(calendar_entries_router, prefix=settings.api_v1_prefix)
 app.include_router(calendar_events_router, prefix=settings.api_v1_prefix)
 app.include_router(conversations_router, prefix=settings.api_v1_prefix)
 app.include_router(uploads_router)

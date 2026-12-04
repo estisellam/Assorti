@@ -434,7 +434,18 @@
   "calendar": {
     "title": "Calendar",
     "soonTitle": "Plan your looks, coming soon",
-    "soonBody": "Soon you'll be able to plan looks for upcoming days and events, and look back on what you wore. This page is a placeholder while the feature is being built."
+    "soonBody": "Soon you'll be able to plan looks for upcoming days and events, and look back on what you wore. This page is a placeholder while the feature is being built.",
+    "previous": "Previous month",
+    "next": "Next month",
+    "day": "{{date}}",
+    "dayWithOutfit": "{{date}}, {{outfit}}",
+    "assign": "Assign an outfit",
+    "outfit": "Outfit",
+    "noOutfits": "You don't have a saved outfit yet. Save one, then assign it to a day.",
+    "loading": "Loading calendar",
+    "loadError": "We couldn't load the calendar.",
+    "saveError": "We couldn't save that day.",
+    "clearDay": "Clear this day"
   },
   "a11y": {
     "title": "Accessibility statement",

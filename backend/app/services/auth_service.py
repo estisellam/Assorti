@@ -210,6 +210,7 @@ class AuthService:
 
         from app.models.ai_conversation import AIConversation
         from app.models.ai_message import AIMessage
+        from app.models.calendar_entry import CalendarEntry
         from app.models.calendar_event import CalendarEvent
         from app.models.category import Category
         from app.models.clothing_item import ClothingItem
@@ -269,6 +270,7 @@ class AuthService:
                                          or_(Event.user_id == user_id, Event.user_id.is_(None))))
         session.execute(delete(Event).where(or_(*event_scopes)))
         session.execute(delete(RecommendationEvent).where(RecommendationEvent.user_id == user_id))
+        session.execute(delete(CalendarEntry).where(CalendarEntry.user_id == user_id))
         session.execute(delete(CalendarEvent).where(CalendarEvent.user_id == user_id))
         outfit_ids = list(session.scalars(select(Outfit.id).where(Outfit.user_id == user_id)))
         if outfit_ids:

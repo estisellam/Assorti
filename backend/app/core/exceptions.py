@@ -167,6 +167,17 @@ class CalendarEventNotFoundError(AppError):
         )
 
 
+class CalendarEntryNotFoundError(AppError):
+    """Raised when a day has no outfit assignment for the current user."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            code="CALENDAR_ENTRY_NOT_FOUND",
+            message="No outfit is assigned to that day.",
+            status_code=404,
+        )
+
+
 class OutfitItemAlreadyExistsError(AppError):
     """Raised when an outfit already contains a clothing item."""
 

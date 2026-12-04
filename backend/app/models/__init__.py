@@ -2,6 +2,7 @@
 
 from app.models.ai_conversation import AIConversation
 from app.models.ai_message import AIMessage
+from app.models.calendar_entry import CalendarEntry
 from app.models.calendar_event import CalendarEvent
 from app.models.category import Category
 from app.models.clothing_item import ClothingItem
@@ -14,6 +15,7 @@ from app.models.user import User
 __all__ = [
     "AIConversation",
     "AIMessage",
+    "CalendarEntry",
     "CalendarEvent",
     "Category",
     "ClothingItem",

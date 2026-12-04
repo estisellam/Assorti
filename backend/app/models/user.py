@@ -13,6 +13,7 @@ from app.database.database import Base
 
 if TYPE_CHECKING:
     from app.models.ai_conversation import AIConversation
+    from app.models.calendar_entry import CalendarEntry
     from app.models.calendar_event import CalendarEvent
     from app.models.clothing_item import ClothingItem
     from app.models.outfit import Outfit
@@ -61,5 +62,11 @@ class User(Base):
         back_populates="user",
         cascade="all, delete-orphan",
         # NO ACTION FK on calendar_events.user_id (SQL Server cascade-path limit).
+        passive_deletes=False,
+    )
+    calendar_entries: Mapped[list["CalendarEntry"]] = relationship(
+        back_populates="user",
+        cascade="all, delete-orphan",
+        # NO ACTION FK on calendar_entries.user_id (SQL Server cascade-path limit).
         passive_deletes=False,
     )

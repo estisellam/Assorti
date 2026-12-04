@@ -23,6 +23,10 @@ from app.cqrs.commands.calendar import (
     DeleteCalendarEventCommand,
     UpdateCalendarEventCommand,
 )
+from app.cqrs.commands.calendar_entry import (
+    AssignCalendarEntryCommand,
+    ClearCalendarEntryCommand,
+)
 from app.cqrs.commands.category import (
     CreateCategoryCommand,
     DeleteCategoryCommand,
@@ -77,6 +81,13 @@ from app.cqrs.handlers.calendar_command_handler import (
     CreateCalendarEventCommandHandler,
     DeleteCalendarEventCommandHandler,
     UpdateCalendarEventCommandHandler,
+)
+from app.cqrs.handlers.calendar_entry_command_handler import (
+    AssignCalendarEntryCommandHandler,
+    ClearCalendarEntryCommandHandler,
+)
+from app.cqrs.handlers.calendar_entry_query_handler import (
+    GetCalendarEntriesQueryHandler,
 )
 from app.cqrs.handlers.calendar_query_handler import (
     GetCalendarEventQueryHandler,
@@ -135,6 +146,7 @@ from app.cqrs.queries.analytics import GetDashboardAnalyticsQuery
 from app.cqrs.queries.auth import GetCurrentUserQuery
 from app.cqrs.queries.batch_upload import GetBatchUploadQuery
 from app.cqrs.queries.calendar import GetCalendarEventQuery, GetCalendarEventsQuery
+from app.cqrs.queries.calendar_entry import GetCalendarEntriesQuery
 from app.cqrs.queries.category import GetCategoriesQuery, GetCategoryQuery
 from app.cqrs.queries.clothing import (
     GetClothingQuery,
@@ -144,6 +156,7 @@ from app.cqrs.queries.clothing import (
 from app.cqrs.queries.conversation import GetConversationQuery, ListConversationsQuery
 from app.cqrs.queries.outfit import GetOutfitItemsQuery, GetOutfitQuery, GetOutfitsQuery
 from app.services.auth_service import AuthService
+from app.services.calendar_entry_service import CalendarEntryService
 from app.services.calendar_event_service import CalendarEventService
 from app.services.category_service import CategoryService
 from app.services.clothing_item_service import ClothingItemService
@@ -157,6 +170,7 @@ def build_command_dispatcher(
     clothing_item_service: ClothingItemService,
     outfit_service: OutfitService,
     calendar_event_service: CalendarEventService,
+    calendar_entry_service: CalendarEntryService | None = None,
     conversation_service: ConversationService,
     adelle_service: AdelleService,
 ) -> CommandDispatcher:
@@ -281,6 +295,14 @@ def build_command_dispatcher(
         DeleteCalendarEventCommand,
         DeleteCalendarEventCommandHandler(calendar_event_service).handle,
     )
+    dispatcher.register(
+        AssignCalendarEntryCommand,
+        AssignCalendarEntryCommandHandler(calendar_entry_service).handle,
+    )
+    dispatcher.register(
+        ClearCalendarEntryCommand,
+        ClearCalendarEntryCommandHandler(calendar_entry_service).handle,
+    )
 
     # Conversations / AI
     dispatcher.register(
@@ -314,6 +336,7 @@ def build_query_dispatcher(
     clothing_item_service: ClothingItemService,
     outfit_service: OutfitService,
     calendar_event_service: CalendarEventService,
+    calendar_entry_service: CalendarEntryService | None = None,
     conversation_service: ConversationService,
     get_dashboard_analytics_handler: GetDashboardAnalyticsQueryHandler,
 ) -> QueryDispatcher:
@@ -371,6 +394,10 @@ def build_query_dispatcher(
     dispatcher.register(
         GetCalendarEventQuery,
         GetCalendarEventQueryHandler(calendar_event_service).handle,
+    )
+    dispatcher.register(
+        GetCalendarEntriesQuery,
+        GetCalendarEntriesQueryHandler(calendar_entry_service).handle,
     )
     dispatcher.register(
         ListConversationsQuery,

@@ -11,6 +11,7 @@ const navItems = [
   { key: "nav.home", path: routes.dashboard },
   { key: "nav.wardrobe", path: routes.wardrobe },
   { key: "nav.outfits", path: routes.outfits },
+  { key: "nav.calendar", path: routes.calendar },
   { key: "nav.adele", path: routes.stylist },
 ] as const;
 

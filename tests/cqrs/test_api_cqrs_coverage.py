@@ -101,6 +101,7 @@ def test_command_and_query_registration_covers_domains(db_session) -> None:
     from app.cqrs.queries.outfit import GetOutfitsQuery
     from app.cqrs.registration import build_command_dispatcher, build_query_dispatcher
     from app.events.projections import ClothingItemProjection, OutfitProjection
+    from app.repositories.calendar_entry_repository import CalendarEntryRepository
     from app.repositories.calendar_event_repository import CalendarEventRepository
     from app.repositories.category_repository import CategoryRepository
     from app.repositories.clothing_item_repository import ClothingItemRepository
@@ -109,6 +110,7 @@ def test_command_and_query_registration_covers_domains(db_session) -> None:
     from app.repositories.outfit_repository import OutfitRepository
     from app.repositories.user_repository import UserRepository
     from app.services.auth_service import AuthService
+    from app.services.calendar_entry_service import CalendarEntryService
     from app.services.calendar_event_service import CalendarEventService
     from app.services.category_service import CategoryService
     from app.services.clothing_item_service import ClothingItemService
@@ -146,6 +148,10 @@ def test_command_and_query_registration_covers_domains(db_session) -> None:
         clothing_item_service=clothing_service,
         outfit_service=outfit_service,
         calendar_event_service=calendar_service,
+        calendar_entry_service=CalendarEntryService(
+            CalendarEntryRepository(db_session),
+            outfit_repo,
+        ),
         conversation_service=conversation_service,
         adelle_service=MagicMock(),
     )
@@ -163,6 +169,10 @@ def test_command_and_query_registration_covers_domains(db_session) -> None:
         clothing_item_service=clothing_service,
         outfit_service=outfit_service,
         calendar_event_service=calendar_service,
+        calendar_entry_service=CalendarEntryService(
+            CalendarEntryRepository(db_session),
+            outfit_repo,
+        ),
         conversation_service=conversation_service,
         get_dashboard_analytics_handler=GetDashboardAnalyticsQueryHandler(
             wardrobe_provider,

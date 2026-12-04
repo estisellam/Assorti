@@ -14,6 +14,7 @@ from app.core.exceptions import InactiveUserError, InvalidTokenError
 from app.core.security import decode_access_token
 from app.database.database import get_db
 from app.models.user import User
+from app.repositories.calendar_entry_repository import CalendarEntryRepository
 from app.repositories.calendar_event_repository import CalendarEventRepository
 from app.repositories.category_repository import CategoryRepository
 from app.repositories.clothing_item_repository import ClothingItemRepository
@@ -49,6 +50,7 @@ from app.ai.services.response_validator import ResponseValidator
 from app.ai.services.wardrobe_context_builder import WardrobeContextBuilder
 from app.ai.style_knowledge.provider import StyleKnowledgeProvider, get_style_knowledge_provider
 from app.services.auth_service import AuthService
+from app.services.calendar_entry_service import CalendarEntryService
 from app.services.calendar_event_service import CalendarEventService
 from app.services.category_service import CategoryService
 from app.services.clothing_item_service import ClothingItemService
@@ -213,6 +215,24 @@ def get_calendar_event_service(
 ) -> CalendarEventService:
     """Provide a calendar event service instance."""
     return CalendarEventService(calendar_event_repository, outfit_repository)
+
+
+def get_calendar_entry_repository(
+    db: Annotated[Session, Depends(get_db)],
+) -> CalendarEntryRepository:
+    """Provide a calendar entry repository bound to the current database session."""
+    return CalendarEntryRepository(db)
+
+
+def get_calendar_entry_service(
+    calendar_entry_repository: Annotated[
+        CalendarEntryRepository,
+        Depends(get_calendar_entry_repository),
+    ],
+    outfit_repository: Annotated[OutfitRepository, Depends(get_outfit_repository)],
+) -> CalendarEntryService:
+    """Provide a calendar entry service instance."""
+    return CalendarEntryService(calendar_entry_repository, outfit_repository)
 
 
 def get_outfit_service(
@@ -562,6 +582,10 @@ def get_command_dispatcher(
         CalendarEventService,
         Depends(get_calendar_event_service),
     ],
+    calendar_entry_service: Annotated[
+        CalendarEntryService,
+        Depends(get_calendar_entry_service),
+    ],
     conversation_service: Annotated[
         ConversationService,
         Depends(get_conversation_service),
@@ -575,6 +599,7 @@ def get_command_dispatcher(
         clothing_item_service=clothing_item_service,
         outfit_service=outfit_service,
         calendar_event_service=calendar_event_service,
+        calendar_entry_service=calendar_entry_service,
         conversation_service=conversation_service,
         adelle_service=adelle_service,
     )
@@ -588,6 +613,10 @@ def get_query_dispatcher(
     calendar_event_service: Annotated[
         CalendarEventService,
         Depends(get_calendar_event_service),
+    ],
+    calendar_entry_service: Annotated[
+        CalendarEntryService,
+        Depends(get_calendar_entry_service),
     ],
     conversation_service: Annotated[
         ConversationService,
@@ -607,6 +636,7 @@ def get_query_dispatcher(
         clothing_item_service=clothing_item_service,
         outfit_service=outfit_service,
         calendar_event_service=calendar_event_service,
+        calendar_entry_service=calendar_entry_service,
         conversation_service=conversation_service,
         get_dashboard_analytics_handler=GetDashboardAnalyticsQueryHandler(
             wardrobe_provider,
