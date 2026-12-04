@@ -2,7 +2,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: var(--color-tile);
+  background: var(--color-nav-active);
   animation: pulse 1.6s ease-in-out infinite;
 }
 

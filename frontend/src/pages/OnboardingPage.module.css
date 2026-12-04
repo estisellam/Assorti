@@ -75,7 +75,7 @@
   border-radius: var(--radius-card);
   object-fit: cover;
   object-position: top center;
-  background: var(--color-tile);
+  background: var(--color-surface);
 }
 
 .portrait figcaption {

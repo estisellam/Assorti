@@ -21,10 +21,22 @@
 
 .success {
   background: color-mix(in srgb, var(--color-olive) 92%, transparent);
+  color: var(--color-on-olive);
 }
 
 .error {
   background: color-mix(in srgb, var(--color-error) 92%, transparent);
+  color: var(--color-on-accent);
+}
+
+:global(:root[data-theme="evening"]) .error {
+  color: var(--color-bg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :global(:root:not([data-theme="day"])) .error {
+    color: var(--color-bg);
+  }
 }
 
 .toast span {

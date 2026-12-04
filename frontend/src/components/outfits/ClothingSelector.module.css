@@ -152,7 +152,7 @@
   place-items: center;
   border-radius: 50%;
   background: var(--color-olive);
-  color: var(--color-text);
+  color: var(--color-on-olive);
 }
 
 .itemName,

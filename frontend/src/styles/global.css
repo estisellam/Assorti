@@ -175,7 +175,7 @@ img {
   z-index: 200;
   padding: 12px 20px;
   border-radius: var(--radius-control);
-  background: var(--color-accent);
+  background: var(--color-button-bg);
   color: var(--color-on-accent);
   font-weight: 600;
   transition: top 160ms var(--ease-standard);
@@ -195,8 +195,18 @@ img {
   mix-blend-mode: normal;
 }
 
+:root[data-theme="evening"] {
+  /* Link hover is a light rose in evening. Button text is light too, so the
+     pressed fill stays the dark button color already defined for this theme. */
+  --color-button-primary-pressed: var(--color-button-bg);
+}
+
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="day"]) .garmentPhoto {
     mix-blend-mode: normal;
+  }
+
+  :root:not([data-theme="day"]) {
+    --color-button-primary-pressed: var(--color-button-bg);
   }
 }

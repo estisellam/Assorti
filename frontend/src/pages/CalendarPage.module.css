@@ -20,7 +20,7 @@
   border: 1px solid var(--color-line);
   border-radius: var(--radius-card);
   background: var(--color-surface);
-  color: var(--color-olive-deco);
+  color: var(--color-muted);
   text-align: center;
 }
 

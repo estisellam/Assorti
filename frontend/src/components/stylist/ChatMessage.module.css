@@ -37,7 +37,7 @@
   border-start-end-radius: var(--radius-card);
   border-end-end-radius: var(--radius-card);
   border-end-start-radius: var(--radius-card);
-  background: var(--color-tile);
+  background: var(--color-chip);
   color: var(--color-text);
   font-size: 0.9375rem;
   line-height: 1.65;
@@ -111,7 +111,7 @@
   border-start-end-radius: 4px;
   border-end-end-radius: var(--radius-card);
   border-end-start-radius: var(--radius-card);
-  background: var(--color-accent);
+  background: var(--color-button-bg);
   color: var(--color-on-accent);
   font-size: 0.9375rem;
   line-height: 1.55;

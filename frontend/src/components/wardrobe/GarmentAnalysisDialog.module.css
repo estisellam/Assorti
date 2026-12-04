@@ -5,14 +5,14 @@
 .kicker{color:var(--color-accent);font-family:var(--font-display);font-style:italic;font-size:1rem;font-weight:500}
 .close,.secondary,.primary{min-height:var(--control-h);padding:0 16px;border-radius:var(--radius-control);cursor:pointer;font-size:.8125rem;font-weight:500;letter-spacing:.02em}
 .close,.secondary{border:1px solid var(--color-border);background:transparent;color:var(--color-muted)}
-.primary{border:1px solid transparent;background:var(--color-blush);color:var(--color-on-accent)}
+.primary{border:1px solid transparent;background:var(--color-button-bg);color:var(--color-on-accent)}
 .image{position:sticky;top:83px;align-self:start;box-sizing:border-box;width:100%;max-height:calc(92vh - 83px);padding:8%;object-fit:contain;background:var(--color-tile)}
 .photoCol{position:sticky;top:83px;align-self:start;display:grid;gap:10px}
 .photoCol .image{position:static}
 .photoActions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.photoActions .danger{grid-column:1/-1}
 .danger{border:1px solid color-mix(in srgb, var(--color-error) 42%, transparent);background:color-mix(in srgb, var(--color-error) 12%, transparent);color:var(--color-error)}
 .danger:disabled{cursor:not-allowed;opacity:.58}
-.placeholder{display:grid;place-items:center;gap:8px;aspect-ratio:3/4;width:100%;border:1px dashed var(--color-border-strong);border-radius:var(--radius-frame);background:var(--color-tile);color:var(--color-muted);font-size:.8125rem}
+.placeholder{display:grid;place-items:center;gap:8px;aspect-ratio:3/4;width:100%;border:1px dashed var(--color-border-strong);border-radius:var(--radius-frame);background:var(--color-tile);color:var(--color-olive);font-size:.8125rem}
 .cropOverlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:20px;background:color-mix(in srgb, var(--color-text) 78%, transparent);backdrop-filter:blur(14px)}
 .cropDialog{display:grid;gap:16px;width:min(460px,100%);max-height:92vh;overflow:auto;padding:22px;border:1px solid var(--color-border-strong);border-radius:var(--radius-card);background:var(--color-surface);box-shadow:var(--shadow-strong)}
 .cropDialog h3{margin:0;font:500 var(--fs-h2)/1.2 var(--font-display);color:var(--color-text)}
