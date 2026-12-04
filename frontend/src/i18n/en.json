@@ -120,8 +120,8 @@
   },
   "consent": {
     "title": "Agree to the terms",
-    "draft": "DRAFT — pending legal review.",
-    "body": "You keep the rights to your photos. Assortie stores your account, wardrobe photos, and outfit notes to show your wardrobe and suggest outfits. Suggestions can be wrong and are not professional advice. You can delete your account, which removes that wardrobe data. Do not upload photos you do not have the right to use.",
+    "draft": "Closed beta. The full terms and privacy policy are still being finalized.",
+    "body": "You keep the rights to your photos. Assortie stores your account, wardrobe photos, outfit notes and your chats with Adèle, so it can show your wardrobe and suggest outfits. Suggestions can be wrong and are not professional advice. Deleting your account removes all of this. Only upload photos you have the right to use, and crop out faces and other people first.",
     "agree": "I agree to the terms of use.",
     "saving": "Saving",
     "continue": "Agree and continue",
