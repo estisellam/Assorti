@@ -1,0 +1,115 @@
+# Production stack. Every secret and endpoint comes from the environment.
+# Copy .env.example to an uncommitted .env, fill the production values, then:
+#   docker compose --env-file .env -f docker-compose.prod.yml up -d --build
+# This file does not deploy anything by itself.
+# GET /api/v1/health already reports process and database status. No new app route.
+
+name: assorti-prod
+
+x-backend-env: &backend-env
+  ENVIRONMENT: production
+  DEBUG: "false"
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+  DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+  OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:?Set OLLAMA_BASE_URL}
+  OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+  OLLAMA_VISION_MODEL: ${OLLAMA_VISION_MODEL:-qwen3-vl:2b-instruct}
+  OLLAMA_EMBEDDING_MODEL: ${OLLAMA_EMBEDDING_MODEL:-nomic-embed-text}
+  OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:-10m}
+  OLLAMA_VISION_KEEP_ALIVE: ${OLLAMA_VISION_KEEP_ALIVE:-5m}
+  OLLAMA_LOCK_WAIT_TIMEOUT_SECONDS: ${OLLAMA_LOCK_WAIT_TIMEOUT_SECONDS:-30}
+  VISION_NUM_CTX: ${VISION_NUM_CTX:-4096}
+  VISION_MAX_OUTPUT_TOKENS: ${VISION_MAX_OUTPUT_TOKENS:-768}
+  VISION_PROVIDER: ${VISION_PROVIDER:-ollama}
+  FASHION_REASONING_PROVIDER: ${FASHION_REASONING_PROVIDER:-deterministic}
+  FASHION_REASONING_FALLBACK: ${FASHION_REASONING_FALLBACK:-deterministic}
+  CORS_ORIGINS: ${CORS_ORIGINS:?Set CORS_ORIGINS}
+  PUBLIC_WEB_URL: ${PUBLIC_WEB_URL:?Set PUBLIC_WEB_URL}
+  ALLOW_PUBLIC_UPLOADS: "false"
+  ALLOW_MODEL_TRAINING_EXPORT: "false"
+  REMOVE_BACKGROUND: ${REMOVE_BACKGROUND:-true}
+  REMOVE_BACKGROUND_MODEL: ${REMOVE_BACKGROUND_MODEL:-u2netp}
+  RAG_VECTOR_STORE_PATH: /opt/assorti/database/rag_vectors.json
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: assorti-backend:prod
+    command: ["python", "-m", "alembic", "-c", "/opt/assorti/backend/alembic.ini", "upgrade", "head"]
+    environment: *backend-env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: backend
+    image: assorti-backend:prod
+    init: true
+    environment: *backend-env
+    volumes:
+      - uploads:/opt/assorti/uploads
+      - rag_data:/opt/assorti/database
+      - models:/opt/assorti/models
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    stop_grace_period: 410s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: web
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:?Set VITE_API_BASE_URL}
+    image: assorti-web:prod
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  uploads:
+  rag_data:
+  models:

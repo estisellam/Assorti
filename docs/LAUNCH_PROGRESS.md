@@ -10,6 +10,8 @@ Calendar is no longer a placeholder: a month view assigns one saved outfit to a 
 
 Playwright covers register, upload, Adèle, language direction, and first-login consent (`npm run test:e2e`).
 
+Production stack: `docker-compose.prod.yml` builds the backend and the Nginx web image. Secrets stay in an uncommitted `.env`. Health is `GET /api/v1/health`.
+
 ## Checklist
 
 - [x] Phase 0 — Setup: CLAUDE.md, docs/LAUNCH_PLAN.md, docs/LAUNCH_PROGRESS.md.
