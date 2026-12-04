@@ -111,8 +111,8 @@ class TestOutfitReadinessConversation:
             conversation_seed="conv-1",
         )
         assert result.occasion == "dinner"
-        assert result.is_ready is False
-        assert result.missing_fields == ("boldness",)
+        assert result.is_ready is True
+        assert result.missing_fields == ()
 
     def test_follow_up_ready_without_reasking(self) -> None:
         evaluator = OutfitReadinessEvaluator()

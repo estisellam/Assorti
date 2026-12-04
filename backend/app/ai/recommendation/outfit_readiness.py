@@ -258,6 +258,7 @@ class OutfitReadinessEvaluator:
             and creativity is None
             and not has_color
             and not has_specific_goal
+            and occasion is None
             and outfit_state.pending_field not in {"style", "boldness"}
             and participant_role is None
         ):

@@ -152,9 +152,9 @@ class TestOutfitRequestStateMachine:
             payload=MessageCreateRequest(content="Wedding"),
             wardrobe_context=wardrobe_context,
         )
-        assert result.is_ready is False
+        assert result.is_ready is True
         assert result.occasion == "wedding"
-        assert result.missing_fields == ("boldness",)
+        assert result.missing_fields == ()
 
     def test_does_not_reask_collected_occasion(self) -> None:
         evaluator = OutfitReadinessEvaluator()

@@ -580,27 +580,25 @@ def test_confirmation_after_clarification_generates_outfit(
     seeded_user_and_item,
     db_session,
 ) -> None:
-    """Multi-turn clarification accumulates state and generates once context is complete."""
+    """A known occasion completes a vague outfit request and generates the look."""
     user, item, conversation = seeded_user_and_item
     _seed_full_outfit_wardrobe(db_session, user.id, item.id)
     adelle_service._llm_gateway.complete.return_value = _llm_json(
         assistant_message="Done — a quiet, confident look for you.",
     )
 
-    adelle_service.send_message(
+    clarification = adelle_service.send_message(
         user,
         conversation.id,
         MessageCreateRequest(content="Build me an outfit"),
     )
-    adelle_service.send_message(
-        user,
-        conversation.id,
-        MessageCreateRequest(content="Wedding"),
-    )
+    assert clarification.intent_source == "outfit_clarification"
+    assert clarification.structured_response.generated_outfit is None
+
     response = adelle_service.send_message(
         user,
         conversation.id,
-        MessageCreateRequest(content="Old money"),
+        MessageCreateRequest(content="Wedding"),
     )
 
     assert response.intent == AdelleIntent.OUTFIT_RECOMMENDATION

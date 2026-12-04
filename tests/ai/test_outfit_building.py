@@ -91,9 +91,9 @@ class TestOutfitReadinessEvaluator:
             payload=MessageCreateRequest(content="Build me an outfit"),
             wardrobe_context=_empty_wardrobe_context(history=history),
         )
-        assert result.is_ready is False
+        assert result.is_ready is True
         assert result.occasion == "dinner"
-        assert "boldness" in result.missing_fields
+        assert result.missing_fields == ()
 
     def test_explicit_payload_fields_make_request_ready(self) -> None:
         evaluator = OutfitReadinessEvaluator()

@@ -172,8 +172,8 @@ def test_request_owned_cancel_before_dispatch_releases_exactly_once(boundary,mon
         lock=Lock();gateway._inference_lock=lock
         if boundary=='pre_dispatch':
             original=gateway._wait_for_inference_lock
-            def wait(cancel):
-                elapsed=original(cancel);token_list[0].cancel();return elapsed
+            def wait(cancel, **kwargs):
+                elapsed=original(cancel, **kwargs);token_list[0].cancel();return elapsed
             monkeypatch.setattr(gateway,'_wait_for_inference_lock',wait)
         def source():
             token=begin_request(owner);token_list.append(token)
