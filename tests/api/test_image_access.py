@@ -132,6 +132,37 @@ def test_primary_access_token_is_not_accepted_as_an_image_token(uploads_client, 
     assert response.status_code == 401
 
 
+def test_image_token_is_rejected_as_an_account_session(uploads_client, primary_user):
+    client, _ = uploads_client
+    image_token = create_image_access_token(primary_user.id)
+
+    from app.core.security import decode_access_token
+
+    with pytest.raises(ValueError):
+        decode_access_token(image_token)
+
+    response = client.get(
+        "/api/v1/auth/me",
+        headers={"Authorization": f"Bearer {image_token}"},
+    )
+    assert response.status_code == 401
+
+
+def test_upload_is_forbidden_before_terms_are_accepted(uploads_client, user_repository):
+    client, uploads_root = uploads_client
+    account = user_repository.create(
+        email="pending-terms@example.com",
+        password_hash="hash",
+        display_name="Pending",
+    )
+    public_path = _write_owned_image(uploads_root, account.id)
+    token = create_image_access_token(account.id)
+
+    response = client.get(f"/api/v1{public_path}?token={token}")
+
+    assert response.status_code == 403
+
+
 def test_no_credentials_is_rejected(uploads_client, primary_user):
     client, uploads_root = uploads_client
     public_path = _write_owned_image(uploads_root, primary_user.id)

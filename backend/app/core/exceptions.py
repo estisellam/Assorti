@@ -35,6 +35,28 @@ class DatabaseUnavailableError(AppError):
         )
 
 
+class TermsNotAcceptedError(AppError):
+    """Raised when an account uses the product before accepting the terms."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            code="TERMS_NOT_ACCEPTED",
+            message="Accept the terms of use before continuing.",
+            status_code=403,
+        )
+
+
+class NotOwnerError(AppError):
+    """Raised when a non-owner tries to mint an invite."""
+
+    def __init__(self) -> None:
+        super().__init__(
+            code="NOT_OWNER",
+            message="Only the owner account can create invite links.",
+            status_code=403,
+        )
+
+
 class InvalidInviteError(AppError):
     """Raised when an invite link is missing, expired, or already used."""
 

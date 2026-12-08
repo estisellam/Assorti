@@ -22,7 +22,7 @@ from app.core.exception_handlers import (
     unexpected_error_handler,
     validation_error_handler,
 )
-from app.core.exceptions import AppError, EmailAlreadyRegisteredError, InvalidInviteError
+from app.core.exceptions import AppError, EmailAlreadyRegisteredError, InvalidInviteError, NotOwnerError
 from app.core.security import create_access_token
 from app.cqrs.commands.auth import (
     AcceptTermsCommand,
@@ -122,6 +122,32 @@ def test_expired_invite_is_rejected_and_a_taken_email_does_not_consume_it(
         RegisterRequest(email="guest@example.com", password="password123", display_name="Guest"),
     )
     assert user.email == "guest@example.com"
+
+
+def test_only_the_earliest_account_can_mint_invites(
+    primary_user, secondary_user, user_repository, db_session,
+):
+    primary_user.created_at = datetime.now(timezone.utc) - timedelta(days=1)
+    db_session.commit()
+    service = AuthService(user_repository, invite_repository=InviteRepository(db_session))
+    service.create_invite(primary_user.id)
+    with pytest.raises(NotOwnerError):
+        service.create_invite(secondary_user.id)
+
+
+def test_a_second_consume_of_the_same_invite_changes_no_row(
+    primary_user, user_repository, db_session,
+):
+    service = AuthService(user_repository, invite_repository=InviteRepository(db_session))
+    created = service.create_invite(primary_user.id)
+    token = _token(created.invite_url)
+    body = RegisterRequest(email="guest@example.com", password="password123", display_name="Guest")
+    service.register_with_invite(token, body)
+    with pytest.raises(InvalidInviteError):
+        service.register_with_invite(
+            token,
+            RegisterRequest(email="other@example.com", password="password123", display_name="Other"),
+        )
 
 
 def test_http_invite_signup_and_consent(primary_user, user_repository, db_session):

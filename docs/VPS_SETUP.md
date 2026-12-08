@@ -37,7 +37,7 @@ docker compose --env-file .env -f docker-compose.prod.yml up -d --build
 ## 4. Confirm both health checks
 
 ```sh
-curl -fsS http://127.0.0.1/api/v1/health
+curl -fsSk https://127.0.0.1/api/v1/health
 curl -fsS http://127.0.0.1:11434/api/tags
 ENV_FILE=.env bash scripts/check_vps_health.sh
 ```

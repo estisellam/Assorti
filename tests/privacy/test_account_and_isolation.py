@@ -240,7 +240,7 @@ def test_fashion_payload_excludes_identity_and_wraps_user_text() -> None:
     assert "email" not in payload
 
 
-def test_protected_upload_requires_owner_token(tmp_path, monkeypatch, primary_user) -> None:
+def test_protected_upload_requires_owner_token(tmp_path, monkeypatch, primary_user, user_repository) -> None:
     from fastapi import HTTPException
 
     from app.api.uploads import serve_upload
@@ -254,13 +254,14 @@ def test_protected_upload_requires_owner_token(tmp_path, monkeypatch, primary_us
     target.mkdir(parents=True)
     (target / "a.jpg").write_bytes(b"\xff\xd8\xff\xdb")
     try:
-        serve_upload(f"clothing-items/{user_id}/a.jpg", authorization=None)
+        serve_upload(f"clothing-items/{user_id}/a.jpg", user_repository, authorization=None)
         raise AssertionError("expected 401")
     except HTTPException as exc:
         assert exc.status_code == 401
     token = create_access_token(user_id)
     response = serve_upload(
         f"clothing-items/{user_id}/a.jpg",
+        user_repository,
         authorization=f"Bearer {token}",
     )
     assert str(response.path) == str(target / "a.jpg")
@@ -268,6 +269,7 @@ def test_protected_upload_requires_owner_token(tmp_path, monkeypatch, primary_us
     try:
         serve_upload(
             f"clothing-items/{user_id}/a.jpg",
+            user_repository,
             authorization=f"Bearer {other}",
         )
         raise AssertionError("expected 401")

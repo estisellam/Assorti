@@ -103,7 +103,9 @@ def account(client, name):
     assert client.post("/api/v1/auth/register", json=payload).status_code == 201
     response = client.post("/api/v1/auth/login", json=payload)
     assert response.status_code == 200
-    return {"Authorization": "Bearer " + response.json()["access_token"]}
+    headers = {"Authorization": "Bearer " + response.json()["access_token"]}
+    assert client.post("/api/v1/auth/me/consent", headers=headers).status_code == 200
+    return headers
 
 
 def test_http_registration_login_bad_credentials_and_user_isolation(api):

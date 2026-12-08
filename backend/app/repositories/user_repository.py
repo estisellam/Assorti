@@ -25,6 +25,11 @@ class UserRepository:
         """Return a user by primary key."""
         return self._session.get(User, user_id)
 
+    def earliest_user(self) -> User | None:
+        """Return the account created first. That account is the owner when no email is configured."""
+        statement = select(User).order_by(User.created_at.asc(), User.id.asc()).limit(1)
+        return self._session.scalar(statement)
+
     def get_by_email(self, email: str) -> User | None:
         """Return a user by email address."""
         statement = select(User).where(User.email == email)

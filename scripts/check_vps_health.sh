@@ -21,8 +21,13 @@ if [[ -f "${ENV_FILE}" ]]; then
   fi
 fi
 
-api_url="http://127.0.0.1:${HTTP_PORT}/api/v1/health"
-api_body="$(curl -fsS "${api_url}")"
+https_port="443"
+https_port_line="$(grep -E '^HTTPS_PORT=' "${ENV_FILE}" | tail -n 1 || true)"
+if [[ -n "${https_port_line}" ]]; then
+  https_port="${https_port_line#HTTPS_PORT=}"
+fi
+api_url="https://127.0.0.1:${https_port}/api/v1/health"
+api_body="$(curl -fsSk "${api_url}")"
 printf '%s\n' "${api_body}"
 printf '%s' "${api_body}" | grep -q '"status":"healthy"' || {
   # The response may be pretty-printed.

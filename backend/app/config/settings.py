@@ -117,6 +117,10 @@ class Settings(BaseSettings):
     allow_public_uploads: bool = False
     # Open self-service signup. Off for beta: accounts are created only through invite links.
     open_registration: bool = False
+    # When set, only this email may mint invites. Otherwise the earliest account is the owner.
+    owner_email: str = ""
+    # Immediate peers allowed to supply X-Forwarded-For. Matches the Nginx container address.
+    forwarded_allow_ips: str = "172.28.0.10"
     # Per-IP limits on login and chat. Tests disable this; it is on for every real deployment.
     rate_limit_enabled: bool = True
     allow_model_training_export: bool = False

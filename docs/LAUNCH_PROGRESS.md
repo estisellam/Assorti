@@ -14,6 +14,8 @@ Production stack: `docker-compose.prod.yml` builds the backend and the Nginx web
 
 VPS Ollama: `scripts/setup_vps.sh` installs Docker on Ubuntu 24.04, clones the repo, copies `.env.example`, installs Ollama, and pulls `gemma3:4b`. `scripts/check_vps_health.sh` checks `GET /api/v1/health` and `localhost:11434`. See `docs/VPS_SETUP.md`.
 
+Security: image tokens are not account sessions, rate limits use the proxy-appended client address, Nginx redirects HTTP to HTTPS, and Ollama listens on localhost. Invites are single-use, owner-only, and kept out of the Nginx log. Wardrobe, chat, and uploads require terms acceptance.
+
 ## Checklist
 
 - [x] Phase 0 — Setup: CLAUDE.md, docs/LAUNCH_PLAN.md, docs/LAUNCH_PROGRESS.md.

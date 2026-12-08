@@ -13,6 +13,7 @@ from app.core.dependencies import (
     CurrentUser,
     get_command_dispatcher,
     get_query_dispatcher,
+    require_terms_accepted,
 )
 from app.cqrs.commands.outfit import (
     AddOutfitItemCommand,
@@ -35,7 +36,11 @@ from app.schemas.outfit import (
     OutfitUpdate,
 )
 
-router = APIRouter(prefix="/outfits", tags=["outfits"])
+router = APIRouter(
+    prefix="/outfits",
+    tags=["outfits"],
+    dependencies=[Depends(require_terms_accepted)],
+)
 
 
 @router.get(

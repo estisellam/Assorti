@@ -44,7 +44,7 @@ fi
 install -d /etc/systemd/system/ollama.service.d
 cat > /etc/systemd/system/ollama.service.d/override.conf <<'EOF'
 [Service]
-Environment="OLLAMA_HOST=0.0.0.0:11434"
+Environment="OLLAMA_HOST=127.0.0.1:11434"
 EOF
 systemctl daemon-reload
 systemctl enable ollama
@@ -88,8 +88,24 @@ for key, value in updates.items():
 file.write_text("\n".join(rewritten) + "\n", encoding="utf-8")
 PY
 
-if command -v ufw >/dev/null 2>&1 && ufw status | grep -q 'Status: active'; then
-  ufw deny 11434/tcp >/dev/null
+# The daemon listens on localhost only. Forward the Docker bridge to that port
+# so the backend container can still call ollama.internal, then close 11434
+# to every other source.
+sysctl -w net.ipv4.conf.all.route_localnet=1
+mkdir -p /etc/sysctl.d
+echo 'net.ipv4.conf.all.route_localnet=1' > /etc/sysctl.d/99-assorti-ollama.conf
+if ! iptables -t nat -C PREROUTING -p tcp --dport 11434 -j DNAT --to-destination 127.0.0.1:11434 2>/dev/null; then
+  iptables -t nat -A PREROUTING -p tcp --dport 11434 -j DNAT --to-destination 127.0.0.1:11434
+fi
+apt-get update
+apt-get install -y ufw iptables
+if command -v ufw >/dev/null 2>&1; then
+  ufw allow OpenSSH
+  ufw allow 80/tcp
+  ufw allow 443/tcp
+  ufw allow from 172.16.0.0/12 to any port 11434 proto tcp
+  ufw deny 11434/tcp
+  ufw --force enable
 fi
 
 echo "Ollama is installed and ${MODEL} is pulled."

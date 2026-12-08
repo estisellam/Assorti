@@ -2,13 +2,17 @@
 
 from __future__ import annotations
 
+from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Header, HTTPException, status
+from fastapi import APIRouter, Depends, Header, HTTPException, status
 from fastapi.responses import FileResponse
 
 from app.config.settings import settings
+from app.core.dependencies import get_user_repository
+from app.core.exceptions import TermsNotAcceptedError
 from app.core.security import decode_access_token, decode_image_access_token
+from app.repositories.user_repository import UserRepository
 from app.utils.clothing_item_image_storage import (
     CLOTHING_ITEMS_UPLOAD_SUBDIR,
     USER_AVATARS_UPLOAD_SUBDIR,
@@ -43,6 +47,7 @@ def _subject_from_image_token(token: str | None) -> UUID | None:
 @router.get("/uploads/{rest:path}")
 def serve_upload(
     rest: str,
+    user_repository: Annotated[UserRepository, Depends(get_user_repository)],
     authorization: str | None = Header(default=None),
     token: str | None = None,
 ) -> FileResponse:
@@ -71,6 +76,9 @@ def serve_upload(
     subject = _subject_from_authorization(authorization) or _subject_from_image_token(token)
     if subject is None or owner_id is None or subject != owner_id:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Not authorized")
+    account = user_repository.get_by_id(subject)
+    if account is None or account.terms_accepted_at is None:
+        raise TermsNotAcceptedError()
     from app.ai.cache.account_erasure import require_snapshot_access
     require_snapshot_access(subject)
     owned = resolve_owned_image_path(public_path, user_id=subject, subdir=parts[0])

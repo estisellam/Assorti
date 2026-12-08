@@ -15,6 +15,7 @@ from app.core.dependencies import (
     CurrentUser,
     get_command_dispatcher,
     get_query_dispatcher,
+    require_terms_accepted,
 )
 from app.cqrs.commands.clothing import (
     CreateClothingCommand,
@@ -45,7 +46,11 @@ from app.schemas.clothing_item import (
     ImageCrop,
 )
 
-router = APIRouter(prefix="/clothing-items", tags=["clothing-items"])
+router = APIRouter(
+    prefix="/clothing-items",
+    tags=["clothing-items"],
+    dependencies=[Depends(require_terms_accepted)],
+)
 logger = logging.getLogger(__name__)
 
 

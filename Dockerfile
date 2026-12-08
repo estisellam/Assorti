@@ -46,9 +46,17 @@ RUN mkdir -p /opt/assorti/uploads /opt/assorti/database /opt/assorti/models \
     && chown -R 10001:10001 /opt/assorti
 EXPOSE 8000
 ENTRYPOINT ["/opt/assorti/prod-entrypoint.sh"]
-CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "*"]
+CMD ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "172.28.0.10"]
 
 FROM ${NGINX_IMAGE} AS web
 COPY nginx/nginx.conf /etc/nginx/nginx.conf
 COPY --from=frontend /src/dist /usr/share/nginx/html
-EXPOSE 80
+COPY deploy/nginx-entrypoint.sh /docker-entrypoint.d/40-letsencrypt-certs.sh
+RUN apk add --no-cache openssl \
+    && mkdir -p /etc/nginx/certs /var/www/certbot \
+    && openssl req -x509 -nodes -newkey rsa:2048 -days 30 \
+        -keyout /etc/nginx/certs/privkey.pem \
+        -out /etc/nginx/certs/fullchain.pem \
+        -subj "/CN=localhost" \
+    && chmod 755 /docker-entrypoint.d/40-letsencrypt-certs.sh
+EXPOSE 80 443

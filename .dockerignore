@@ -12,6 +12,7 @@
 !deploy/entrypoint.py
 !deploy/restore_guard.py
 !deploy/prod-entrypoint.sh
+!deploy/nginx-entrypoint.sh
 !nginx/
 !nginx/nginx.conf
 !frontend/

@@ -20,6 +20,9 @@ def test_setup_script_pulls_gemma_and_sets_the_production_url() -> None:
     assert urlparse(url).hostname not in {"ollama", "host.docker.internal"}
     assert "ollama.internal:host-gateway" in _text("docker-compose.prod.yml")
     assert url in _text(".env.example")
+    assert "OLLAMA_HOST=127.0.0.1:11434" in script
+    assert "ufw --force enable" in script
+    assert "0.0.0.0:11434" not in script
 
 
 def test_setup_vps_installs_docker_clones_repo_and_checks_both_endpoints() -> None:

@@ -54,6 +54,10 @@ def decode_access_token(token: str) -> dict[str, str]:
     except JWTError as exc:
         raise ValueError("Invalid token") from exc
 
+    # Scoped tokens (image URLs) must not authenticate account routes.
+    if payload.get("scope"):
+        raise ValueError("Invalid token scope")
+
     subject = payload.get("sub")
     if not isinstance(subject, str) or not subject:
         raise ValueError("Invalid token subject")

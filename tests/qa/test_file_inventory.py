@@ -80,7 +80,7 @@ def test_intent_is_committed_before_any_bytes_and_pending_is_not_served(files, m
         monkeypatch.setattr(settings, 'allow_public_uploads', True)
         from fastapi import HTTPException
         with pytest.raises(HTTPException) as caught:
-            serve_upload(storage_key, authorization=None)
+            serve_upload(storage_key, None, authorization=None)
         assert caught.value.status_code == 404
     monkeypatch.setattr(module, '_write_bytes', check)
     publish_file(owner, storage_key, b'synthetic')

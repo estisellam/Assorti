@@ -2,6 +2,7 @@
 
 import os
 from collections.abc import Iterator
+from datetime import datetime, timezone
 
 import pytest
 from sqlalchemy import create_engine
@@ -58,22 +59,24 @@ def conversation_repository(db_session: Session) -> ConversationRepository:
 
 @pytest.fixture()
 def primary_user(user_repository: UserRepository) -> User:
-    """Create the primary authenticated test user."""
-    return user_repository.create(
+    """Create the primary authenticated test user, with terms already accepted."""
+    user = user_repository.create(
         email="primary@example.com",
         password_hash=hash_password("password123"),
         display_name="Primary User",
     )
+    return user_repository.mark_terms_accepted(user, datetime.now(timezone.utc))
 
 
 @pytest.fixture()
 def secondary_user(user_repository: UserRepository) -> User:
-    """Create a second user for ownership isolation tests."""
-    return user_repository.create(
+    """Create a second user for ownership isolation tests, with terms already accepted."""
+    user = user_repository.create(
         email="secondary@example.com",
         password_hash=hash_password("password123"),
         display_name="Secondary User",
     )
+    return user_repository.mark_terms_accepted(user, datetime.now(timezone.utc))
 
 
 @pytest.fixture(autouse=True)

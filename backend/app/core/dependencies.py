@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from pathlib import Path
 
 from app.config.settings import settings
-from app.core.exceptions import InactiveUserError, InvalidTokenError
+from app.core.exceptions import InactiveUserError, InvalidTokenError, TermsNotAcceptedError
 from app.core.security import decode_access_token
 from app.database.database import get_db
 from app.models.user import User
@@ -685,3 +685,10 @@ def get_current_user(
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
+
+
+def require_terms_accepted(current_user: CurrentUser) -> User:
+    """Block product routes until the account has accepted the terms."""
+    if current_user.terms_accepted_at is None:
+        raise TermsNotAcceptedError()
+    return current_user

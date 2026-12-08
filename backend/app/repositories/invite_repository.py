@@ -3,7 +3,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 from app.models.invite import Invite
@@ -18,6 +18,22 @@ class InviteRepository:
     def get_by_token(self, token: str) -> Invite | None:
         """Return an invite by its secret token."""
         return self._session.scalar(select(Invite).where(Invite.token == token))
+
+    def mark_used_if_open(self, token: str, used_at: datetime) -> Invite | None:
+        """Consume an unused, unexpired invite. A concurrent second call changes no row."""
+        result = self._session.execute(
+            update(Invite)
+            .where(
+                Invite.token == token,
+                Invite.used_at.is_(None),
+                Invite.expires_at > used_at,
+            )
+            .values(used_at=used_at)
+        )
+        if result.rowcount != 1:
+            return None
+        self._session.flush()
+        return self.get_by_token(token)
 
     def create(
         self,

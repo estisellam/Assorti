@@ -6,7 +6,12 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, File, UploadFile
 from pydantic import BaseModel, Field
 
-from app.core.dependencies import CurrentUser, get_command_dispatcher, get_query_dispatcher
+from app.core.dependencies import (
+    CurrentUser,
+    get_command_dispatcher,
+    get_query_dispatcher,
+    require_terms_accepted,
+)
 from app.cqrs.commands.batch_upload import SaveBatchUploadCommand, StartBatchUploadCommand
 from app.cqrs.dispatchers.command_dispatcher import CommandDispatcher
 from app.cqrs.dispatchers.query_dispatcher import QueryDispatcher
@@ -14,7 +19,11 @@ from app.cqrs.queries.batch_upload import GetBatchUploadQuery
 from app.schemas.clothing_item import ClothingItemResponse, ImageCrop
 from app.services.batch_upload_service import BatchItemRecord, BatchJob
 
-router = APIRouter(prefix="/clothing-items/batch", tags=["batch-upload"])
+router = APIRouter(
+    prefix="/clothing-items/batch",
+    tags=["batch-upload"],
+    dependencies=[Depends(require_terms_accepted)],
+)
 
 
 class BatchItemResponse(BaseModel):

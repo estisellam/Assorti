@@ -74,6 +74,8 @@ class AuthService:
 
     def create_invite(self, created_by_user_id: UUID | None) -> InviteCreatedResponse:
         """Create a single-use signup link. The CLI passes no creator."""
+        if created_by_user_id is not None:
+            self._require_owner(created_by_user_id)
         repository = self._require_invite_repository()
         token = secrets.token_urlsafe(32)
         expires_at = datetime.now(timezone.utc) + timedelta(days=settings.invite_ttl_days)
@@ -90,14 +92,14 @@ class AuthService:
     def register_with_invite(self, token: str, payload: RegisterRequest) -> User:
         """Create an account from a single-use invite link."""
         repository = self._require_invite_repository()
-        invite = repository.get_by_token(token.strip())
-        self._require_open_invite(invite)
-        assert invite is not None
         normalized_email = self._normalize_email(payload.email)
         if self._user_repository.get_by_email(normalized_email) is not None:
             raise EmailAlreadyRegisteredError()
 
-        invite.used_at = datetime.now(timezone.utc)
+        used_at = datetime.now(timezone.utc)
+        invite = repository.mark_used_if_open(token.strip(), used_at)
+        if invite is None:
+            raise InvalidInviteError()
         try:
             user = self.register(payload)
         except Exception:
@@ -121,6 +123,22 @@ class AuthService:
         """Build the web signup URL for an invite token."""
         base = settings.public_web_url.rstrip("/")
         return f"{base}/register?invite={quote(token, safe='')}"
+
+    def _require_owner(self, user_id: UUID) -> None:
+        """Allow invite creation only for the configured owner, or the earliest account."""
+        from app.core.exceptions import NotOwnerError
+
+        user = self._user_repository.get_by_id(user_id)
+        if user is None:
+            raise NotOwnerError()
+        configured = settings.owner_email.strip().lower()
+        if configured:
+            if user.email.lower() != configured:
+                raise NotOwnerError()
+            return
+        earliest = self._user_repository.earliest_user()
+        if earliest is None or earliest.id != user.id:
+            raise NotOwnerError()
 
     def _require_invite_repository(self) -> InviteRepository:
         if self._invite_repository is None:

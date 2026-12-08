@@ -25,6 +25,10 @@ def test_prod_compose_takes_secrets_from_the_environment() -> None:
         assert "${" + name + ":?" in text
     assert "replace-with" not in text
     assert "/api/v1/health" in text
+    assert "172.28.0.10" in text
+    assert "TLS_DOMAIN" in text
+    assert "CERTBOT_EMAIL" in text
+    assert "return 301" in _text("nginx/nginx.conf")
 
 
 def test_nginx_serves_the_frontend_and_proxies_the_api() -> None:
@@ -34,6 +38,8 @@ def test_nginx_serves_the_frontend_and_proxies_the_api() -> None:
     assert "location /uploads/" in text
     assert "try_files $uri $uri/ /index.html" in text
     assert "$uri" in text
+    assert "/api/v1/auth/invites/REDACTED/register" in text
+    assert "proxy_set_header X-Forwarded-For $remote_addr" in text
 
 
 def test_dockerfile_builds_backend_and_frontend() -> None:
@@ -45,3 +51,5 @@ def test_dockerfile_builds_backend_and_frontend() -> None:
     assert "VITE_API_BASE_URL" in text
     assert "prod-entrypoint.sh" in text
     assert "setpriv" in _text("deploy/prod-entrypoint.sh")
+    assert '--forwarded-allow-ips", "172.28.0.10"' in text
+    assert '--forwarded-allow-ips", "*"' not in text

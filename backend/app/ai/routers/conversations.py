@@ -25,6 +25,7 @@ from app.core.dependencies import (
     CurrentUser,
     get_command_dispatcher,
     get_query_dispatcher,
+    require_terms_accepted,
 )
 from app.cqrs.commands.conversation import (
     CreateConversationCommand,
@@ -37,7 +38,11 @@ from app.cqrs.dispatchers.command_dispatcher import CommandDispatcher
 from app.cqrs.dispatchers.query_dispatcher import QueryDispatcher
 from app.cqrs.queries.conversation import GetConversationQuery, ListConversationsQuery
 
-router = APIRouter(prefix="/conversations", tags=["conversations"])
+router = APIRouter(
+    prefix="/conversations",
+    tags=["conversations"],
+    dependencies=[Depends(require_terms_accepted)],
+)
 
 DEFAULT_PAGE = 1
 DEFAULT_PAGE_SIZE = 20
@@ -134,6 +139,7 @@ def update_conversation(
 @router.post(
     "/{conversation_id}/messages",
     response_model=SendMessageResponse,
+    dependencies=[Depends(limit("chat_stream", 30, 60))],
     summary="Send a message to Adèle",
 )
 def send_message(

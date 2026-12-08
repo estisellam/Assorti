@@ -4,13 +4,17 @@ from __future__ import annotations
 
 from typing import Annotated
 
-from app.core.dependencies import CurrentUser, get_query_dispatcher
+from app.core.dependencies import CurrentUser, get_query_dispatcher, require_terms_accepted
 from app.cqrs.dispatchers.query_dispatcher import QueryDispatcher
 from app.cqrs.queries.analytics import GetDashboardAnalyticsQuery
 from app.schemas.wardrobe_analytics import WardrobeDashboardAnalyticsResponse
 from fastapi import APIRouter, Depends
 
-router = APIRouter(prefix="/wardrobe", tags=["wardrobe-analytics"])
+router = APIRouter(
+    prefix="/wardrobe",
+    tags=["wardrobe-analytics"],
+    dependencies=[Depends(require_terms_accepted)],
+)
 
 
 @router.get(
