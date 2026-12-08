@@ -120,6 +120,36 @@ python tests/deployment/validate_compose.py
 
 The offline runner uses temporary storage, an in-memory database, disabled opt-in network/PG checks and excludes `integration` tests. The startup smoke test mocks Ollama warmup. Skipped live-service tests are not passes. Check the private validation notes for actual results and limits.
 
+## Production VPS (Ubuntu 24.04)
+
+A Hetzner CX22 (2 vCPU, 4 GB RAM, 40 GB disk) or an equivalent Ubuntu 24.04 server can run the production Compose stack. Ollama runs on the host. Leave port 11434 closed in the Hetzner firewall; allow SSH, 80, and 443.
+
+1. On the new server, as root:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/estisellam/Assorti/beta-launch/scripts/setup_vps.sh | bash
+```
+
+The script installs Docker Engine and the Compose plugin, clones `beta-launch` into `/opt/assorti`, copies `.env.example` to `.env` when `.env` is missing, installs Ollama, pulls `gemma3:4b`, and checks `http://127.0.0.1:11434`. It also adds 4 GB of swap when the machine has none. It does not overwrite an existing `.env`.
+
+2. Edit `/opt/assorti/.env`. Replace `SECRET_KEY`, `POSTGRES_PASSWORD`, and `DATABASE_URL` with real values, and set `CORS_ORIGINS`, `PUBLIC_WEB_URL`, and `VITE_API_BASE_URL` to the public site. The script sets `OLLAMA_BASE_URL=http://ollama.internal:11434` and `OLLAMA_MODEL=gemma3:4b`. Do not commit `.env`.
+
+3. Start the app from `/opt/assorti`:
+
+```sh
+docker compose --env-file .env -f docker-compose.prod.yml up -d --build
+```
+
+4. Confirm the API and Ollama:
+
+```sh
+curl -fsS http://127.0.0.1/api/v1/health
+curl -fsS http://127.0.0.1:11434/api/tags
+ENV_FILE=.env bash scripts/check_vps_health.sh
+```
+
+`GET /api/v1/health` must report `"status": "healthy"`. The Ollama tag list must include `gemma3:4b`. `scripts/check_vps_health.sh` checks both, and it also calls Ollama from inside the backend container.
+
 ## Troubleshooting
 
 - Backend import fails: run from root with `PYTHONPATH=backend` and the activated Python environment; install from `requirements.txt`.

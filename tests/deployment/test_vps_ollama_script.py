@@ -22,6 +22,18 @@ def test_setup_script_pulls_gemma_and_sets_the_production_url() -> None:
     assert url in _text(".env.example")
 
 
+def test_setup_vps_installs_docker_clones_repo_and_checks_both_endpoints() -> None:
+    script = _text("scripts/setup_vps.sh")
+    assert "https://get.docker.com" in script
+    assert "git clone" in script
+    assert ".env.example" in script
+    assert "gemma3:4b" in script
+    assert "24.04" in script
+    assert "/api/v1/health" in script
+    assert "127.0.0.1:11434" in script
+    assert "setup_vps.sh" in _text("README.md")
+
+
 def test_health_script_checks_backend_and_ollama() -> None:
     script = _text("scripts/check_vps_health.sh")
     assert "/api/v1/health" in script

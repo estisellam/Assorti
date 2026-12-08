@@ -12,7 +12,7 @@ Playwright covers register, upload, Adèle, language direction, and first-login 
 
 Production stack: `docker-compose.prod.yml` builds the backend and the Nginx web image. Secrets stay in an uncommitted `.env`. Health is `GET /api/v1/health`.
 
-VPS Ollama: `scripts/setup_vps_ollama.sh` installs Ollama on Ubuntu, pulls `gemma3:4b`, and sets `OLLAMA_BASE_URL`. `scripts/check_vps_health.sh` checks the API and Ollama. See `docs/VPS_SETUP.md`.
+VPS Ollama: `scripts/setup_vps.sh` installs Docker on Ubuntu 24.04, clones the repo, copies `.env.example`, installs Ollama, and pulls `gemma3:4b`. `scripts/check_vps_health.sh` checks `GET /api/v1/health` and `localhost:11434`. See `docs/VPS_SETUP.md`.
 
 ## Checklist
 
