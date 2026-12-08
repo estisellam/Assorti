@@ -82,4 +82,11 @@
   .panel {
     grid-template-columns: 1fr;
   }
+
+  .field,
+  .field select,
+  .clearButton,
+  .check {
+    font-size: 1rem;
+  }
 }

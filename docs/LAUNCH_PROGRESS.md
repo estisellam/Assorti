@@ -1098,3 +1098,7 @@ Batch upload ("Add several items") is in on `beta-launch`:
 ### Session — Hebrew UI — 2026-12-02
 
 Web UI strings live in `frontend/src/i18n/en.json` and `he.json` (`react-i18next`). The browser language is used when it starts with `he`; the choice is stored in `localStorage` (`assorti.locale`) and can be switched with EN / עב in the sidebar and on the profile appearance card. Hebrew sets `html lang="he" dir="rtl"`. Garment category and tag keys stay English; only the labels change. Adèle's reply text is unchanged. Tests: `frontend/src/i18n/i18n.test.ts` (locale detection, fallback, category labels) plus the existing frontend suite forced to English.
+
+### Session — responsive layout — 2026-12-08
+
+Small screens keep the same screens as desktop. Below 768px, body type is 16px and controls are at least 44px. The phone bar includes Home, Wardrobe, Outfits, Calendar, add-a-photo, and Adèle, and scrolls if the labels need more room; Profile and Log out stay in the header. Adèle's portrait stays visible on tablet and phone, chat no longer forces a 720px panel, and the batch-review grid is one column on a phone. `npm test`: 139 passed. The signed-in Home, Wardrobe, Chat, and Profile screens were not opened in the browser because the local API was not running.

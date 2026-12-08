@@ -65,13 +65,23 @@
 
   --control-height: var(--control-h);
   --control-height-lg: var(--input-h);
-  --tap-min: 32px;
+  --tap-min: 44px;
 
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --sidebar-width: 240px;
 
   font-family: var(--font-sans);
   color: var(--color-text);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --fs-body: 16px;
+    --control-h: 44px;
+    --input-h: 44px;
+    --tap-min: 44px;
+    --fs-h1: 30px;
+  }
 }
 
 * {

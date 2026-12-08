@@ -162,3 +162,25 @@
 .menuItemDanger {
   color: var(--color-error);
 }
+
+@media (max-width: 768px) {
+  .favoriteButton,
+  .menuTrigger {
+    width: 44px;
+    height: 44px;
+  }
+
+  .menuTrigger {
+    opacity: 1;
+  }
+
+  .menuItem {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+
+  .name,
+  .category {
+    font-size: 1rem;
+  }
+}

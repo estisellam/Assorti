@@ -98,12 +98,29 @@
   margin-top: 10px;
 }
 
-@media (max-width: 560px) {
+@media (max-width: 768px) {
   .page {
     padding: 18px;
   }
 
   .panel {
     padding: 30px 22px;
+  }
+
+  .subtitle,
+  .switchPrompt,
+  .footer a,
+  .hint,
+  .fieldError {
+    font-size: 1rem;
+  }
+
+  .switchPrompt a,
+  .footer a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding-inline: 8px;
   }
 }

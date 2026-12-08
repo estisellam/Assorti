@@ -111,3 +111,12 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+
+@media (max-width: 768px) {
+  .chip,
+  .addChip,
+  .addForm input {
+    min-height: 44px;
+    font-size: 1rem;
+  }
+}

@@ -1,4 +1,4 @@
-import { Camera, Home, MessageCircleHeart, Shirt } from "lucide-react";
+import { CalendarDays, Camera, Home, MessageCircleHeart, Shirt, Sparkles } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { NavLink, useNavigate } from "react-router-dom";
 
@@ -27,6 +27,22 @@ export function BottomNav() {
       >
         <Shirt aria-hidden="true" size={22} />
         <span>{t("nav.wardrobe")}</span>
+      </NavLink>
+      <NavLink
+        aria-label={t("nav.outfits")}
+        className={({ isActive }) => [styles.link, isActive ? styles.linkActive : ""].join(" ")}
+        to={routes.outfits}
+      >
+        <Sparkles aria-hidden="true" size={22} />
+        <span>{t("nav.outfits")}</span>
+      </NavLink>
+      <NavLink
+        aria-label={t("nav.calendar")}
+        className={({ isActive }) => [styles.link, isActive ? styles.linkActive : ""].join(" ")}
+        to={routes.calendar}
+      >
+        <CalendarDays aria-hidden="true" size={22} />
+        <span>{t("nav.calendar")}</span>
       </NavLink>
       <button
         aria-label={t("nav.addPhoto")}

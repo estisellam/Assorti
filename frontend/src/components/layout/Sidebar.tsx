@@ -65,7 +65,9 @@ export function Sidebar() {
           {t("nav.logout")}
         </button>
 
-        <LanguageToggle />
+        <div className={styles.footerLanguage}>
+          <LanguageToggle />
+        </div>
 
         <NavLink className={styles.footerLink} to={routes.accessibility}>
           {t("nav.accessibility")}

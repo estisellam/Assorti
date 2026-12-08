@@ -164,8 +164,36 @@
   font-size: 0.75rem;
 }
 
-@media (max-width: 720px) {
+@media (max-width: 768px) {
   .chat {
-    min-height: 720px;
+    min-height: 0;
+    grid-template-rows: auto minmax(240px, 55dvh) auto auto auto;
+  }
+
+  .header,
+  .footnote {
+    padding-inline: 16px;
+  }
+
+  .newButton,
+  .sendButton {
+    min-height: 44px;
+    min-width: 44px;
+    font-size: 1rem;
+  }
+
+  .subtitle,
+  .footnote {
+    font-size: 1rem;
+  }
+
+  .attachButton {
+    width: 44px;
+    height: 44px;
+  }
+
+  .inputWrap textarea {
+    min-height: 44px;
+    font-size: 1rem;
   }
 }
