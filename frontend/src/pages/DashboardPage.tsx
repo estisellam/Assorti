@@ -6,6 +6,7 @@ import { AskAdeleCard } from "../components/dashboard/AskAdeleCard";
 import { DashboardHeader } from "../components/dashboard/DashboardHeader";
 import { DashboardSkeleton } from "../components/dashboard/DashboardSkeleton";
 import { RecentlyAdded } from "../components/dashboard/RecentlyAdded";
+import { TodayStrip } from "../components/dashboard/TodayStrip";
 import { TodaysLook } from "../components/dashboard/TodaysLook";
 import { WardrobeColorPalette } from "../components/dashboard/WardrobeColorPalette";
 import { useAuth } from "../contexts/AuthContext";
@@ -66,6 +67,10 @@ export function DashboardPage() {
           itemCount={data.stats.clothingItems}
           outfitCount={data.stats.outfits}
         />
+      </section>
+
+      <section className={styles.section}>
+        <TodayStrip />
       </section>
 
       <section className={styles.section}>

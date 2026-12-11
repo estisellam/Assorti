@@ -166,7 +166,11 @@
     "colours": "הצבעים שלכם",
     "colourHint": "התפלגות הארון לפי צבע",
     "loading": "טוען את הבית",
-    "colourShare": "{{color}} {{percent}}%"
+    "colourShare": "{{color}} {{percent}}%",
+    "todayStrip": "היום",
+    "planned": "מתוכנן להיום",
+    "nothingPlanned": "אין תכנון. פתחו את היומן",
+    "temperature": "{{value}}°"
   },
   "wardrobe": {
     "title": "ארון",
@@ -873,5 +877,14 @@
     "deleting": "מוחקים...",
     "permanentlyDelete": "מחיקה לצמיתות",
     "loadingDashboard": "טוען את לוח הבקרה"
+  },
+  "weather": {
+    "clear": "בהיר",
+    "partly_cloudy": "מעונן חלקית",
+    "cloudy": "מעונן",
+    "fog": "ערפל",
+    "rain": "גשם",
+    "snow": "שלג",
+    "storm": "סערה"
   }
 }

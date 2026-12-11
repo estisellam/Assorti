@@ -166,7 +166,11 @@
     "colours": "Your colours",
     "colourHint": "Share of your wardrobe by colour",
     "loading": "Loading dashboard",
-    "colourShare": "{{color}} {{percent}}%"
+    "colourShare": "{{color}} {{percent}}%",
+    "todayStrip": "Today",
+    "planned": "Planned today",
+    "nothingPlanned": "Nothing planned. Open calendar",
+    "temperature": "{{value}}°C"
   },
   "wardrobe": {
     "title": "Wardrobe",
@@ -873,5 +877,14 @@
     "deleting": "Deleting...",
     "permanentlyDelete": "Permanently Delete",
     "loadingDashboard": "Loading dashboard"
+  },
+  "weather": {
+    "clear": "Clear",
+    "partly_cloudy": "Partly cloudy",
+    "cloudy": "Cloudy",
+    "fog": "Fog",
+    "rain": "Rain",
+    "snow": "Snow",
+    "storm": "Storm"
   }
 }

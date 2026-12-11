@@ -22,6 +22,7 @@ from app.api.clothing_items import router as clothing_items_router
 from app.api.outfits import router as outfits_router
 from app.api.recommendations import router as recommendations_router
 from app.api.uploads import router as uploads_router
+from app.api.weather import router as weather_router
 from app.api.wardrobe_analytics import router as wardrobe_analytics_router
 from app.config.settings import settings
 from app.utils.clothing_item_image_storage import get_uploads_root
@@ -110,6 +111,7 @@ app.include_router(recommendations_router, prefix=settings.api_v1_prefix)
 app.include_router(wardrobe_analytics_router, prefix=settings.api_v1_prefix)
 app.include_router(calendar_entries_router, prefix=settings.api_v1_prefix)
 app.include_router(calendar_events_router, prefix=settings.api_v1_prefix)
+app.include_router(weather_router, prefix=settings.api_v1_prefix)
 app.include_router(conversations_router, prefix=settings.api_v1_prefix)
 app.include_router(uploads_router)
 

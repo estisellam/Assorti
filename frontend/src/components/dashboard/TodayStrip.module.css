@@ -1,0 +1,36 @@
+.strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 56px;
+  padding: 0;
+}
+
+.block {
+  min-width: 0;
+}
+
+.label {
+  margin: 0 0 4px;
+  color: var(--color-muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.value,
+.muted {
+  margin: 0;
+  color: var(--color-text);
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.muted {
+  color: var(--color-muted);
+}
+
+.value:hover,
+.muted:hover {
+  color: var(--color-accent);
+}
