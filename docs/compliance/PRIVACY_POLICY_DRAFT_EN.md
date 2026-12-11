@@ -16,6 +16,8 @@ Photos: processed to describe clothing. The software is not designed to recogniz
 
 We do not sell personal data. Current mobile/backend code does not include advertising or third-party analytics SDKs.
 
+Weather: if you enter a city in your profile, only the city name is sent from the Assorti server to Open-Meteo to show current weather. Nothing else about you is sent (no email, name, photos, or your IP address; the request comes from our server). You can remove the city any time in your profile. **LEGAL REVIEW.**
+
 Storage: on the server you configure. International transfers: **none in default local setup; LEGAL REVIEW if you host or process outside Israel.**
 
 Retention: kept while the account exists unless you delete an item or the account. After account deletion, personal rows and files are removed; some technical event records may remain without email or user id (**LEGAL REVIEW**). Logs/backups: **DECISION REQUIRED**.

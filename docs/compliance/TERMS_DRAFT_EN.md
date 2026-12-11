@@ -10,4 +10,6 @@ Likely clauses for counsel to draft: account responsibilities; acceptable use (y
 
 Prohibited: using the service as medical, legal, or financial advice.
 
+Weather: the city you enter in your profile is sent to an external weather provider (Open-Meteo) to show a forecast; no accuracy guarantee. **LEGAL REVIEW.**
+
 Hosted Terms URL: **not published (release blocker for stores).**
