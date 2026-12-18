@@ -7,6 +7,7 @@ from app.core.dependencies import (
     CurrentUser,
     get_command_dispatcher,
     get_query_dispatcher,
+    require_terms_accepted,
 )
 from app.cqrs.commands.calendar_entry import (
     AssignCalendarEntryCommand,
@@ -22,7 +23,11 @@ from app.schemas.calendar_entry import (
 )
 from fastapi import APIRouter, Depends, Query, status
 
-router = APIRouter(prefix="/calendar-entries", tags=["calendar-entries"])
+router = APIRouter(
+    prefix="/calendar-entries",
+    tags=["calendar-entries"],
+    dependencies=[Depends(require_terms_accepted)],
+)
 
 
 @router.get(

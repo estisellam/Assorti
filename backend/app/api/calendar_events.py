@@ -9,7 +9,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, status
 
-from app.core.dependencies import CurrentUser, get_command_dispatcher, get_query_dispatcher
+from app.core.dependencies import (
+    CurrentUser,
+    get_command_dispatcher,
+    get_query_dispatcher,
+    require_terms_accepted,
+)
 from app.cqrs.commands.calendar import (
     CreateCalendarEventCommand,
     DeleteCalendarEventCommand,
@@ -25,7 +30,11 @@ from app.schemas.calendar_event import (
     CalendarEventUpdate,
 )
 
-router = APIRouter(prefix="/calendar-events", tags=["calendar-events"])
+router = APIRouter(
+    prefix="/calendar-events",
+    tags=["calendar-events"],
+    dependencies=[Depends(require_terms_accepted)],
+)
 
 
 @router.get(

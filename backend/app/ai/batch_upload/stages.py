@@ -17,6 +17,7 @@ import httpx
 from PIL import Image, ImageOps
 
 from app.ai.batch_upload.types import Box, Detection
+from app.utils.image_guard import open_upload_image
 
 MAX_ITEMS = 10
 SHOE_LABELS = {"shoe", "shoes", "sneaker", "sneakers", "boot", "boots", "sandal", "sandals", "heel", "heels", "loafer", "loafers"}
@@ -44,7 +45,7 @@ _DETECT_PROMPT = (
 
 def strip_metadata(content: bytes) -> bytes:
     """Re-encode so EXIF, including GPS, is not stored."""
-    with Image.open(io.BytesIO(content)) as image:
+    with open_upload_image(content) as image:
         clean = ImageOps.exif_transpose(image).convert("RGB")
         buffer = io.BytesIO()
         clean.save(buffer, format="PNG")

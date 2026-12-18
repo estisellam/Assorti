@@ -60,7 +60,8 @@ class WeatherService:
             return cached[1]
         snapshot = self._fetch(city.strip())
         if len(self._cache) >= MAX_CACHE_ENTRIES:
-            self._cache.clear()
+            oldest = min(self._cache, key=lambda name: self._cache[name][0])
+            del self._cache[oldest]
         self._cache[key] = (now, snapshot)
         return snapshot
 

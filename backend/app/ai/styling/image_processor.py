@@ -57,10 +57,12 @@ def heif_decoder_available() -> bool:
 
 
 def _open_image(content: bytes):
-    from PIL import Image, ImageOps
+    from PIL import ImageOps
+
+    from app.utils.image_guard import open_upload_image
 
     heif_decoder_available()
-    image = Image.open(io.BytesIO(content))
+    image = open_upload_image(content)
     image = ImageOps.exif_transpose(image)
     if image.mode not in {"RGB", "L"}:
         image = image.convert("RGB")

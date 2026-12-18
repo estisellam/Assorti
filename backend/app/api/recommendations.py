@@ -7,7 +7,13 @@ from fastapi import APIRouter, Depends, status
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.core.dependencies import CurrentUser, get_conversation_repository, get_clothing_item_repository, get_user_repository
+from app.core.dependencies import (
+    CurrentUser,
+    get_clothing_item_repository,
+    get_conversation_repository,
+    get_user_repository,
+    require_terms_accepted,
+)
 from app.database.database import get_db
 from app.models.recommendation_event import RecommendationEvent
 from app.repositories.clothing_item_repository import ClothingItemRepository
@@ -15,7 +21,11 @@ from app.repositories.conversation_repository import ConversationRepository
 from app.repositories.user_repository import UserRepository
 from app.ai.styling.personalization import signals_from_events
 
-router = APIRouter(prefix="/recommendations", tags=["recommendations"])
+router = APIRouter(
+    prefix="/recommendations",
+    tags=["recommendations"],
+    dependencies=[Depends(require_terms_accepted)],
+)
 
 _RATING_EVENT = {
     "up": "OUTFIT_LIKED",

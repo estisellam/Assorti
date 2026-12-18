@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from app.core.dependencies import require_terms_accepted
+from app.core.rate_limit import limit
 from app.models.user import User
 from app.services.weather_service import weather_service
 from fastapi import APIRouter, Depends
@@ -29,7 +30,12 @@ def _profile_city(user: User) -> str:
     return ""
 
 
-@router.get("", response_model=WeatherResponse, summary="Current weather for the profile city")
+@router.get(
+    "",
+    response_model=WeatherResponse,
+    summary="Current weather for the profile city",
+    dependencies=[Depends(limit("weather", 30, 60))],
+)
 def get_weather(
     current_user: Annotated[User, Depends(require_terms_accepted)],
 ) -> WeatherResponse:

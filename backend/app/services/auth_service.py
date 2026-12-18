@@ -194,13 +194,12 @@ class AuthService:
 
         from PIL import Image, ImageOps, UnidentifiedImageError
         from app.core.exceptions import InvalidImageTypeError
+        from app.utils.image_guard import open_upload_image
 
         try:
             with warnings.catch_warnings():
                 warnings.simplefilter("error", Image.DecompressionBombWarning)
-                with Image.open(BytesIO(content)) as image:
-                    if image.width * image.height > 20_000_000:
-                        raise InvalidImageTypeError()
+                with open_upload_image(content) as image:
                     image.load()
                     pixels = ImageOps.exif_transpose(image).convert("RGB")
                     pixels.thumbnail((1024, 1024))

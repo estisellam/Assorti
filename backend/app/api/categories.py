@@ -9,7 +9,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, status
 
-from app.core.dependencies import CurrentUser, get_command_dispatcher, get_query_dispatcher
+from app.core.dependencies import (
+    CurrentUser,
+    get_command_dispatcher,
+    get_query_dispatcher,
+    require_terms_accepted,
+)
 from app.cqrs.commands.category import (
     CreateCategoryCommand,
     DeleteCategoryCommand,
@@ -25,7 +30,11 @@ from app.schemas.category import (
     CategoryUpdate,
 )
 
-router = APIRouter(prefix="/categories", tags=["categories"])
+router = APIRouter(
+    prefix="/categories",
+    tags=["categories"],
+    dependencies=[Depends(require_terms_accepted)],
+)
 
 
 @router.get(
