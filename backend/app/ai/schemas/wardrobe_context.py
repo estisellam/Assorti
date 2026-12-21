@@ -221,6 +221,8 @@ class WardrobeContext(BaseModel):
     goal_profile: GoalProfile | None = None
     style_knowledge: StyleKnowledgeContext | None = None
     conversation_history: list[ConversationHistoryEntry] = Field(default_factory=list)
+    # Looks from the past week in other conversations; used only for diversity scoring.
+    recent_looks: list[ConversationHistoryEntry] = Field(default_factory=list, exclude=True)
     item_evaluation_metadata: ItemEvaluationMetadata | None = None
     calendar_event: CalendarEventContext | None = None
     scheduled_events: list[CalendarEventContext] = Field(default_factory=list)
@@ -257,3 +259,18 @@ def _rebuild_forward_refs() -> None:
 
 
 _rebuild_forward_refs()
+
+
+def diversity_history(context: "WardrobeContext") -> list[ConversationHistoryEntry]:
+    """Past-week looks followed by this conversation's history, oldest first."""
+    seen = {
+        frozenset(entry.generated_outfit_item_ids)
+        for entry in context.conversation_history
+        if entry.generated_outfit_item_ids
+    }
+    earlier = [
+        entry
+        for entry in context.recent_looks
+        if frozenset(entry.generated_outfit_item_ids) not in seen
+    ]
+    return [*earlier, *context.conversation_history]

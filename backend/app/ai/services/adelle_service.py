@@ -3928,8 +3928,10 @@ class AdelleService:
             user_message,
             history=wardrobe_context.conversation_history,
         )
+        from app.ai.schemas.wardrobe_context import diversity_history
+
         diversity_context = build_diversity_context(
-            wardrobe_context.conversation_history,
+            diversity_history(wardrobe_context),
             items_by_id=items_by_id,
             repeat_requested=repeat_requested,
         )

@@ -1,11 +1,13 @@
 """Outfit data access layer."""
 
 from dataclasses import dataclass
+from datetime import date, datetime
 from uuid import UUID
 
 from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session, joinedload
 
+from app.models.calendar_entry import CalendarEntry
 from app.models.clothing_item import ClothingItem
 from app.models.outfit import Outfit
 from app.models.outfit_item import OutfitItem
@@ -83,6 +85,46 @@ class OutfitRepository:
             Outfit.id.asc(),
         ).limit(limit)
         return list(self._session.scalars(statement).unique().all())
+
+    def list_recent_item_sets(
+        self,
+        user_id: UUID,
+        *,
+        since: datetime,
+        limit: int = 12,
+    ) -> list[tuple[datetime, list[UUID]]]:
+        """Return garment-id sets of looks created or scheduled since `since`, oldest first.
+
+        Covers outfits saved in any conversation and outfits planned on the calendar,
+        so recommendations can avoid repeating recent days across conversations.
+        """
+        found: dict[UUID, tuple[datetime, list[UUID]]] = {}
+        created = self._session.scalars(
+            select(Outfit)
+            .options(self._items_load_option())
+            .where(Outfit.user_id == user_id, Outfit.created_at >= since)
+            .order_by(Outfit.created_at.desc())
+            .limit(limit)
+        ).unique()
+        for outfit in created:
+            found[outfit.id] = (outfit.created_at, [link.clothing_item_id for link in outfit.outfit_items])
+        entries = self._session.execute(
+            select(CalendarEntry.entry_date, Outfit)
+            .join(Outfit, Outfit.id == CalendarEntry.outfit_id)
+            .options(self._items_load_option())
+            .where(
+                CalendarEntry.user_id == user_id,
+                CalendarEntry.entry_date >= since.date(),
+                CalendarEntry.entry_date <= date.today(),
+            )
+            .order_by(CalendarEntry.entry_date.desc())
+            .limit(limit)
+        ).unique()
+        for entry_date, outfit in entries:
+            when = datetime.combine(entry_date, datetime.min.time(), tzinfo=since.tzinfo)
+            found[outfit.id] = (when, [link.clothing_item_id for link in outfit.outfit_items])
+        ordered = sorted(found.values(), key=lambda row: row[0].replace(tzinfo=None))
+        return [row for row in ordered if row[1]][-limit:]
 
     def create(self, user_id: UUID, outfit_data: dict[str, object]) -> Outfit:
         """Persist a new outfit."""

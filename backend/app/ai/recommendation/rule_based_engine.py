@@ -10,6 +10,7 @@ from uuid import UUID
 from app.ai.intelligence.schemas import StylistBrief
 from app.ai.recommendation.engine import OutfitCandidate
 from app.ai.recommendation.outfit_clustering import select_diverse_candidates
+from app.ai.schemas.wardrobe_context import diversity_history
 from app.ai.recommendation.outfit_diversity import (
     DiversityContext,
     build_diversity_context,
@@ -194,7 +195,7 @@ class RuleBasedOutfitCandidateEngine:
             return [], diagnostics
         repeat_requested = wants_repeat_outfit(history=wardrobe_context.conversation_history)
         diversity_context = build_diversity_context(
-            wardrobe_context.conversation_history,
+            diversity_history(wardrobe_context),
             items_by_id=items_by_id,
             repeat_requested=repeat_requested,
         )

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime
+from datetime import date, datetime, timedelta, timezone
 from uuid import UUID
 
 from app.ai.cache.account_erasure import erase_account_snapshots, require_snapshot_access
@@ -112,6 +112,7 @@ class WardrobeContextBuilder:
         if self._wardrobe_context_cache is not None:
             storable = context.model_copy(deep=True)
             storable.conversation_history = []
+            storable.recent_looks = []
             storable.calendar_event = None
             storable.scheduled_events = []
             storable.styling_target_date = None
@@ -410,6 +411,8 @@ class WardrobeContextBuilder:
         context: WardrobeContext,
         request: WardrobeContextRequest,
     ) -> None:
+        recent_looks = self._recent_cross_session_looks(request.authenticated_user_id)
+        context.recent_looks = recent_looks
         if request.conversation_id is None:
             return
 
@@ -434,6 +437,26 @@ class WardrobeContextBuilder:
             conversation_history_entry_from_message(message)
             for message in messages
             if not self._is_poisoned_assistant_message(message)
+        ]
+
+    _RECENT_LOOKS_DAYS = 7
+
+    def _recent_cross_session_looks(self, user_id: UUID) -> list[ConversationHistoryEntry]:
+        """Looks from the past week (saved or planned), so new chats do not repeat them."""
+        since = datetime.now(timezone.utc) - timedelta(days=self._RECENT_LOOKS_DAYS)
+        try:
+            rows = self._outfit_repository.list_recent_item_sets(user_id, since=since)
+        except Exception:
+            return []
+        return [
+            ConversationHistoryEntry(
+                role="assistant",
+                content="",
+                created_at=created_at,
+                outfit_generated=True,
+                generated_outfit_item_ids=item_ids,
+            )
+            for created_at, item_ids in rows
         ]
 
     @staticmethod
