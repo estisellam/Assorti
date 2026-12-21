@@ -68,6 +68,7 @@ def build_generated_outfit_metadata(
     reasoning_summary: str | None,
     wardrobe_decision_notes: list[str],
     refinement_kind: str | None = None,
+    locale: str | None = None,
 ) -> dict[str, str | None]:
     """Return name, palette, style family, and stylist notes for a generated outfit."""
     pieces = tuple(items_by_id[item_id] for item_id in item_ids if item_id in items_by_id)

@@ -84,3 +84,20 @@ def test_build_generated_outfit_metadata_bundle_uses_wardrobe_decision_notes() -
     )
     assert metadata["name"]
     assert "white shirt" in str(metadata["stylist_notes"]).lower()
+
+
+def test_build_generated_outfit_metadata_bundle_accepts_locale() -> None:
+    from app.ai.services.adelle_service import AdelleService
+
+    top = _item(name="White Shirt", category="Tops", color="White")
+    bottom = _item(name="Black Trousers", category="Bottoms", color="Black")
+    metadata = AdelleService._build_generated_outfit_metadata_bundle(
+        item_ids=(top.id, bottom.id),
+        items_by_id={top.id: top, bottom.id: bottom},
+        wardrobe_items=[top, bottom],
+        occasion="office",
+        style="classic",
+        season="Fall",
+        locale="he",
+    )
+    assert metadata["name"]
