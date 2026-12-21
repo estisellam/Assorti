@@ -570,6 +570,8 @@ def get_adelle_service(
             rag_top_k=settings.rag_top_k,
             rag_top_k_outfit=settings.rag_top_k_outfit,
             max_output_tokens=settings.adelle_max_output_tokens,
+            fashion_reasoning_llm_final_pass=settings.fashion_reasoning_llm_final_pass,
+            fashion_reasoning_top_k=settings.fashion_reasoning_top_k,
         ),
         fashion_intelligence_engine=fashion_intelligence_engine,
         few_shot_selector=few_shot_selector,

@@ -111,6 +111,10 @@ class Settings(BaseSettings):
     vision_provider: str = "ollama"
     fashion_reasoning_provider: str = "deterministic"
     fashion_reasoning_fallback: str = "deterministic"
+    # Behind the scenes, Adele's model makes the final pick among the top engine candidates.
+    # Falls back to the deterministic winner on timeout or any error.
+    fashion_reasoning_llm_final_pass: bool = True
+    fashion_reasoning_top_k: int = 4
     remote_vision_url: str = ""
     remote_fashion_url: str = ""
     remote_ai_api_key: str = ""

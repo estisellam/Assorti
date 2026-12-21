@@ -131,6 +131,8 @@ class AdelleServiceConfig:
     rag_top_k: int = 5
     rag_top_k_outfit: int = 2
     max_output_tokens: int = 384
+    fashion_reasoning_llm_final_pass: bool = False
+    fashion_reasoning_top_k: int = 4
 
 
 
@@ -2452,6 +2454,7 @@ class AdelleService:
             season=updated_outfit.season,
             reasoning_summary=message,
             refinement_kind=refinement.refinement_kind if refinement is not None else None,
+            locale=infer_response_locale(payload),
         )
         generated_outfit = GeneratedOutfitRecommendation(
             item_ids=list(updated_outfit.item_ids),
@@ -2752,6 +2755,7 @@ class AdelleService:
                 style=updated_outfit.style,
                 season=updated_outfit.season,
                 reasoning_summary=message,
+                locale=infer_response_locale(payload),
             )
             generated_outfit = GeneratedOutfitRecommendation(
                 item_ids=list(outfit_items_for_card),
@@ -2879,6 +2883,7 @@ class AdelleService:
             occasion=active_outfit.occasion,
             style=active_outfit.style,
             season=active_outfit.season,
+            locale=infer_response_locale(payload),
         )
         outfit_name = str(metadata.get("name") or "Saved look")
         saved_outfit_id: UUID | None = None
@@ -3654,17 +3659,37 @@ class AdelleService:
                 evaluation_reports=evaluation_reports,
                 items_by_id=engine_items_by_id,
             )
-            winner = candidates[selection.selected_candidate_index]
+            selected_index = selection.selected_candidate_index
+            winner = candidates[selected_index]
             reasoning = build_deterministic_reasoning_result(
                 candidates=candidates,
                 evaluation_reports=evaluation_reports,
-                selected_candidate_index=selection.selected_candidate_index,
+                selected_candidate_index=selected_index,
             )
+            llm_pick = self._llm_final_pass(
+                user_message=user_message,
+                occasion=occasion,
+                season=season,
+                style=style,
+                stylist_brief=stylist_brief,
+                briefs=briefs,
+                evaluation_reports=evaluation_reports,
+                wardrobe_context=wardrobe_context,
+                candidates=candidates,
+                user_constraints=user_constraints,
+                deterministic_index=selected_index,
+                items_by_id=engine_items_by_id,
+            )
+            if llm_pick is not None:
+                selected_index, reasoning = llm_pick
+                winner = candidates[selected_index]
+                if timing is not None:
+                    timing.mark("fashion_reasoning_final_pass_completed")
             selection_ctx = OutfitSelectionContext(
                 candidates=tuple(candidates),
                 briefs=tuple(briefs),
                 evaluation_reports=tuple(evaluation_reports),
-                selected_index=selection.selected_candidate_index,
+                selected_index=selected_index,
                 reasoning=reasoning,
             )
             self._log_outfit_selection_pipeline(
@@ -3675,7 +3700,7 @@ class AdelleService:
                 candidates=candidates,
                 briefs=briefs,
                 evaluation_reports=evaluation_reports,
-                selected_index=selection.selected_candidate_index,
+                selected_index=selected_index,
                 outfit_candidate=winner,
             )
             return (
@@ -3773,8 +3798,104 @@ class AdelleService:
             selection_ctx,
         )
 
+    def _llm_final_pass(
+        self,
+        *,
+        user_message: str,
+        occasion: str | None,
+        season: str | None,
+        style: str | None,
+        stylist_brief: object,
+        briefs: list,
+        evaluation_reports: list,
+        wardrobe_context: WardrobeContext,
+        candidates: list[OutfitCandidate],
+        user_constraints: object | None,
+        deterministic_index: int,
+        items_by_id: dict,
+    ) -> tuple[int, object] | None:
+        """Let Adele's model make the final pick among the top engine candidates.
+
+        Runs behind the scenes: the user never sees this reasoning. Every
+        candidate already satisfies the hard constraints, so the model only
+        chooses. Any failure returns None and the deterministic winner stands.
+        """
+        agent = self._fashion_reasoning_agent
+        if (
+            agent is None
+            or not self._config.fashion_reasoning_llm_final_pass
+            or len(candidates) < 2
+            or getattr(agent, "_llm_gateway", None) is None
+        ):
+            return None
+        try:
+            from app.ai.recommendation.outfit_validator import select_first_exclusive_valid_candidate
+
+            scores = {report.candidate_index: report.overall_score for report in evaluation_reports}
+            order = sorted(
+                range(len(candidates)),
+                key=lambda index: scores.get(index, candidates[index].score * 10.0),
+                reverse=True,
+            )
+            top = order[: max(2, self._config.fashion_reasoning_top_k)]
+            if deterministic_index not in top:
+                top = [deterministic_index, *top[:-1]]
+            remap = {original: position for position, original in enumerate(top)}
+            request = self._build_reasoning_request(
+                user_message=user_message,
+                occasion=occasion,
+                season=season,
+                style=style,
+                stylist_brief=stylist_brief,
+                briefs=briefs,
+                evaluation_reports=evaluation_reports,
+                wardrobe_context=wardrobe_context,
+                candidates=candidates,
+                user_constraints=user_constraints,
+            )
+            by_index = {brief.candidate_index: brief for brief in request.candidates}
+            subset = request.model_copy(
+                update={
+                    "candidates": [
+                        by_index[original].model_copy(update={"candidate_index": remap[original]})
+                        for original in top
+                    ],
+                    "evaluation_reports": [
+                        report.model_copy(update={"candidate_index": remap[report.candidate_index]})
+                        for report in request.evaluation_reports
+                        if report.candidate_index in remap
+                    ],
+                    "diversity_briefs": [
+                        brief.model_copy(update={"candidate_index": remap[brief.candidate_index]})
+                        for brief in request.diversity_briefs
+                        if brief.candidate_index in remap
+                    ],
+                }
+            )
+            result = agent._select_with_llm(subset, agent._build_knowledge(subset))
+            if result.selected_candidate_index >= len(top):
+                return None
+            original_index = top[result.selected_candidate_index]
+            if not select_first_exclusive_valid_candidate(
+                [candidates[original_index]], items_by_id=items_by_id
+            ):
+                return None
+            result = result.model_copy(
+                update={
+                    "selected_candidate_index": original_index,
+                    "rejected_candidate_indexes": [
+                        index for index in top if index != original_index
+                    ],
+                }
+            )
+            return original_index, result
+        except Exception:
+            logger.warning("fashion_reasoning_final_pass_failed", exc_info=True)
+            return None
+
     @staticmethod
     def _build_reasoning_request(
+
         *,
         user_message: str,
         occasion: str | None,
@@ -4729,6 +4850,7 @@ class AdelleService:
         reasoning_summary: str | None = None,
         excluded_colors: tuple[str, ...] = (),
         refinement_kind: str | None = None,
+        locale: str | None = None,
     ) -> dict[str, str | None]:
         """Build outfit metadata with deterministic wardrobe decision notes."""
         from app.ai.services.outfit_metadata_builder import build_generated_outfit_metadata
@@ -4750,6 +4872,7 @@ class AdelleService:
                 excluded_colors=excluded_colors,
             ),
             refinement_kind=refinement_kind,
+            locale=locale,
         )
 
     def _enrich_generated_outfit_response(
@@ -4806,6 +4929,7 @@ class AdelleService:
             occasion=resolved_occasion,
             style=resolved_style,
             season=resolved_season,
+            locale=locale,
             reasoning_summary=(
                 fashion_reasoning.short_explanation if fashion_reasoning is not None else None
             ),

@@ -92,7 +92,7 @@ class AdeleFashionReasoningAgent:
                     LLMMessage(role="system", content=REASONING_SYSTEM_PROMPT),
                     LLMMessage(role="user", content=user_prompt),
                 ),
-                temperature=0.2,
+                temperature=0.4,
                 response_format="json",
                 max_output_tokens=512,
             )
