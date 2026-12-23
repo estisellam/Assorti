@@ -48,6 +48,18 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+      - name: Install pinned beta runtime lock
+        run: pip install -r backend/requirements.beta.txt
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Install mobile dependencies (taxonomy parity test)
+        working-directory: mobile
+        run: npm ci --ignore-scripts
+
       - name: Run Ruff lint
         run: ruff check backend/app/cqrs tests/cqrs --ignore E501
 
